@@ -97,7 +97,7 @@ ADK의 그래프 기반 에이전트 워크플로를 사용하면 더 정밀한 
 
 === "Kotlin"
 
-    ADK Kotlin에서는 `workflow` 빌더가 그래프의 에지를 선언하고, `chain`이 `Start`와 각 노드를 순서대로 연결합니다. `LlmAgent`는 그 자체로 노드이므로 그래프에 바로 들어갑니다. `node()` 함수는 코드 단계를 타입이 지정된 노드로 래핑하며 `inputSchema` 및 `outputSchema` 계약을 설정할 수 있습니다. 각 노드의 출력은 다음 노드의 입력으로 전달되므로 세션 상태에 기록할 필요가 없습니다.
+    ADK Kotlin에서는 `workflow` 함수가 블록 내에 선언된 에지로부터 `Workflow`를 생성하며, `chain`이 `Start`와 각 노드를 순서대로 연결합니다. `LlmAgent`는 그 자체로 노드이며, `node`는 함수를 타입이 지정된 입력과 출력을 가진 노드로 래핑합니다. 각 노드의 출력은 다음 노드의 입력으로 전달되며, 에이전트 노드는 이 입력을 사용자 메시지로 수신합니다.
 
     ```kotlin
     --8<-- "examples/kotlin/snippets/graphs/index/GetStarted.kt:get-started"
@@ -180,7 +180,7 @@ ADK의 그래프 기반 에이전트 워크플로를 사용하면 더 정밀한 
 
 === "Kotlin"
 
-    ADK Kotlin에서 라우터 노드는 `context.routes`를 설정하여 라우트를 선택하고, `route { }` 블록이 각 라우트 값을 처리할 노드에 매핑합니다. 둘 이상의 라우트를 선택하면 일치하는 모든 브랜치로 디스패치되므로, 이 예제의 분류기는 둘 이상의 카테고리를 반환할 수 있습니다.
+    ADK Kotlin에서 라우터 노드는 `context.routes`를 설정하여 나가는 에지(outgoing edge)를 선택하고, `route { }` 블록이 각 라우트 값을 처리할 노드에 매핑합니다. 둘 이상의 라우트를 설정하면 일치하는 모든 브랜치가 실행되므로, 이 예제의 분류기는 둘 이상의 카테고리를 반환할 수 있습니다.
 
     ```kotlin
     --8<-- "examples/kotlin/snippets/graphs/index/ProcessPipeline.kt:process-pipeline"

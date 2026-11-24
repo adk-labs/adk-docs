@@ -97,7 +97,7 @@ ADK のグラフベースのエージェントワークフローを使用する�
 
 === "Kotlin"
 
-    ADK Kotlin では、`workflow` ビルダーがグラフのエッジを宣言し、`chain` が `Start` と各ノードを順番に接続します。`LlmAgent` はそれ自体がノードであるため、そのままグラフに配置できます。`node()` 関数はコードステップを型付きノードとしてラップし、`inputSchema` および `outputSchema` の契約を設定できます。各ノードの出力は次のノードに入力として渡されるため、セッション状態への書き込みは不要です。
+    ADK Kotlin では、`workflow` 関数がブロック内で宣言されたエッジから `Workflow` を構築し、`chain` が `Start` と各ノードを順番に接続します。`LlmAgent` はそれ自体がノードであり、`node` は関数を型付きの入力と出力を持つノードとしてラップします。各ノードの出力は次のノードに入力として渡され、エージェントノードはその入力をユーザーメッセージとして受け取ります。
 
     ```kotlin
     --8<-- "examples/kotlin/snippets/graphs/index/GetStarted.kt:get-started"
@@ -180,7 +180,7 @@ ADK のグラフベースのエージェントワークフローを使用する�
 
 === "Kotlin"
 
-    ADK Kotlin では、ルーターノードは `context.routes` を設定してルートを選択し、`route { }` ブロックが各ルート値を処理するノードにマッピングします。複数のルートを選択すると一致するすべてのブランチにディスパッチされるため、この例の分類器は複数のカテゴリを返すことができます。
+    ADK Kotlin では、ルーターノードは `context.routes` を設定して出力エッジを選択し、`route { }` ブロックが各ルート値を処理するノードにマッピングします。複数のルートを設定すると一致するすべてのブランチが実行されるため、この例の分類器は複数のカテゴリを返すことができます。
 
     ```kotlin
     --8<-- "examples/kotlin/snippets/graphs/index/ProcessPipeline.kt:process-pipeline"

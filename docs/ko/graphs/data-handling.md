@@ -332,7 +332,9 @@
     --8<-- "examples/go/snippets/graphs/data-handling/main.go:input-output-schema"
     ```
 
-    **사전 구축된 워크플로 에이전트**: `llmagent.Config`에서 `InputSchema` 및 `OutputSchema`를 설정하세요. `OutputSchema`는 모델이 스키마와 일치하는 JSON 객체로 응답하도록 강제합니다(`OutputSchema`가 설정된 경우 에이전트는 도구를 사용할 수 없습니다). 다운스트림 에이전트가 `Instruction`에서 `{key}`를 통해 참조할 수 있도록 JSON 문자열을 상태에 저장하려면 `OutputKey`를 사용하세요.
+    함수 노드와 동적 노드는 타입 매개변수로부터 스키마를 추론하지 않습니다. JSON 스키마에 대해 입력을 검증하려면 `workflow.NewFunctionNodeWithSchema`와 같은 `WithSchema` 생성자 변형을 사용하세요.
+
+    **사전 구축된 워크플로 에이전트**: `llmagent.Config`에서 `InputSchema` 및 `OutputSchema`를 설정하세요. `OutputSchema` 필드는 모델이 스키마와 일치하는 JSON 객체로 응답하도록 강제합니다. 다운스트림 에이전트가 `Instruction`에서 `{key}`를 통해 참조할 수 있도록 JSON 문자열을 상태에 저장하려면 `OutputKey`를 사용하세요.
 
 ## 에이전트에서 구조화된 데이터에 액세스하기
 

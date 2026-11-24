@@ -236,6 +236,8 @@ ADK でグラフベースワークフローを始めるには、[グラフベー
     -   `workflow.BoolRoute(true)` — ブール値に一致
     -   `workflow.Default` — 同じソースノード上の他のどのルートにも一致しない場合に一致
 
+    ADK Go はルートを文字列として比較するため、ノードは `workflow.IntRoute(2)` に対して `Routes: []string{"2"}`、`workflow.BoolRoute(true)` に対して `[]string{"true"}` のように、整数値やブール値のルート値を文字列形式で発行します。
+
     次のパターンは Python ルーターの Go 版です:
 
     ```go
@@ -419,6 +421,12 @@ ADK でグラフベースワークフローを始めるには、[グラフベー
 
     ```go
     --8<-- "examples/go/snippets/graphs/routes/main.go:nested-workflows"
+    ```
+
+    エージェントでラップせずにグラフをネストするには、`workflow.NewWorkflowNode` でノードを直接作成します。このノードの出力は、内側グラフの単一の終端（ターミナル）ノードの出力になります（複数の終端ノードが出力を生成した場合、ワークフローは `workflow.ErrMultipleOutputs` で失敗します）:
+
+    ```go
+    --8<-- "examples/go/snippets/graphs/routes/main.go:workflow-node"
     ```
 
 === "Kotlin"

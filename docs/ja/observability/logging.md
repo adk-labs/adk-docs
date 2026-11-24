@@ -60,10 +60,10 @@ adk web --log_level DEBUG path/to/your/agents_dir
 export OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=true
 ```
 
-この変数で使用可能な値は、`NO_CONTENT`、`EVENT_ONLY`、`SPAN_ONLY`、`SPAN_AND_EVENT` です。ブール値の `true` または `1` は、出力されるログイベントにコンテンツを記録する `EVENT_ONLY` を意味します。これら4つ以外の値は `NO_CONTENT` にフォールバックします。推論スパン（inference span）にコンテンツを記録するには、`SPAN_ONLY` および `SPAN_AND_EVENT` で `OTEL_SEMCONV_STABILITY_OPT_IN=gen_ai_latest_experimental` も必要です。
+この変数で使用可能な値は、`NO_CONTENT`、`EVENT_ONLY`、`SPAN_ONLY`、`SPAN_AND_EVENT` です。ブール値の `true` または `1` は、出力されるログイベントにコンテンツを記録する `EVENT_ONLY` を意味します。これら4つ以外の値は `NO_CONTENT` にフォールバックします。`SPAN_ONLY` および `SPAN_AND_EVENT` は推論スパン（inference span）にコンテンツを記録するため、エクスポートされるトレースにもプロンプトとレスポンスの内容が含まれます。
 
 !!! warning
-    `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` 設定は、ユーザープロンプトとエージェントレスポンスの全内容をログに記録します。これはデバッグに役立ちますが、機密データや個人情報（PII）が取得される可能性があります。本番環境では、これを false に設定するか、適切なデータ処理ポリシーが整備されていることを確認してください。
+    `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` 設定は、ユーザープロンプトとエージェントレスポンスの全内容をログに記録し、設定値と ADK の言語によってはエクスポートされるトレーススパンにも記録します。これはデバッグに役立ちますが、機密データや個人情報（PII）が取得される可能性があります。本番環境では、これを `NO_CONTENT` に設定するか、適切なデータ処理ポリシーが整備されていることを確認してください。
 
 ### ADK WebでのOTLPエクスポート
 

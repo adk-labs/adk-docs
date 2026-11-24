@@ -60,10 +60,10 @@ adk web --log_level DEBUG path/to/your/agents_dir
 export OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=true
 ```
 
-이 변수에 사용할 수 있는 값은 `NO_CONTENT`, `EVENT_ONLY`, `SPAN_ONLY`, `SPAN_AND_EVENT`입니다. 불리언 `true` 또는 `1`은 방출된 로그 이벤트에 콘텐츠를 기록하는 `EVENT_ONLY`를 의미하며, 이 네 가지 이외의 값은 `NO_CONTENT`로 폴백됩니다. 추론 스팬(inference span)에 콘텐츠를 기록하려면 `SPAN_ONLY` 및 `SPAN_AND_EVENT`에 `OTEL_SEMCONV_STABILITY_OPT_IN=gen_ai_latest_experimental`도 필요합니다.
+이 변수에 사용할 수 있는 값은 `NO_CONTENT`, `EVENT_ONLY`, `SPAN_ONLY`, `SPAN_AND_EVENT`입니다. 불리언 `true` 또는 `1`은 방출된 로그 이벤트에 콘텐츠를 기록하는 `EVENT_ONLY`를 의미하며, 이 네 가지 이외의 값은 `NO_CONTENT`로 폴백됩니다. `SPAN_ONLY` 및 `SPAN_AND_EVENT` 값은 추론 스팬(inference span)에 콘텐츠를 기록하므로 내보낸 트레이스에도 프롬프트와 응답 내용이 포함됩니다.
 
 !!! warning
-    `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` 설정은 사용자 프롬프트 및 에이전트 응답의 전체 내용을 기록합니다. 이는 디버깅에 유용하지만 민감한 데이터나 개인 식별 정보(PII)가 캡처될 수 있습니다. 프로덕션 환경에서는 이를 false로 설정하거나 적절한 데이터 처리 정책이 마련되어 있는지 확인하세요.
+    `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` 설정은 사용자 프롬프트 및 에이전트 응답의 전체 내용을 로그에 기록하며, 설정 값과 ADK 언어에 따라 내보낸 트레이스 스팬에도 기록합니다. 이는 디버깅에 유용하지만 민감한 데이터나 개인 식별 정보(PII)가 캡처될 수 있습니다. 프로덕션 환경에서는 이 값을 `NO_CONTENT`로 설정하거나 적절한 데이터 처리 정책이 마련되어 있는지 확인하세요.
 
 ### ADK Web에서 OTLP 내보내기
 

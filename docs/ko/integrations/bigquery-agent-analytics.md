@@ -291,7 +291,7 @@ ADK Python v2.13.0 및 Go는 아래의 28가지 이벤트 유형을 지원하고
     제공되므로 통합(integrations) 아티팩트를 추가합니다.
 
     ```kotlin title="build.gradle.kts"
-    implementation("com.google.adk:google-adk-kotlin-integrations:1.5.0")
+    implementation("com.google.adk:google-adk-kotlin-integrations:1.6.0")
     ```
 
     ```kotlin title="BigQueryAnalyticsExample.kt"

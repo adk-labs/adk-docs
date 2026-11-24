@@ -214,19 +214,20 @@ Model Context Protocol (MCP) 및 ADK로 구축을 시작할 때 이러한 주요
     )
 
     func createFilesystemAgent(ctx context.Context) (agent.Agent, error) {
-        // 1. CommandTransport 및 AllowedToolsPredicate를 사용하여 MCP Toolset 초기화
+        // 1. CommandTransport를 사용하여 MCP Toolset 초기화
         mcpTools, err := mcptoolset.New(mcptoolset.Config{
             Transport: &mcp.CommandTransport{
                 Command: exec.Command("npx", "-y", "@modelcontextprotocol/server-filesystem", "./accessible_files"),
             },
-            ToolFilter: tool.AllowedToolsPredicate([]string{"list_directory", "read_file"}),
         })
         if err != nil {
             return nil, fmt.Errorf("failed to create mcp toolset: %w", err)
         }
+        // 에이전트에 필요한 도구만 제공
+        mcpTools = tool.FilterToolset(mcpTools, tool.AllowedToolsPredicate([]string{"list_directory", "read_file"}))
 
         // 2. Gemini model.LLM 인스턴스 초기화
-        llm, err := gemini.NewModel(ctx, "gemini-2.0-flash", nil)
+        llm, err := gemini.NewModel(ctx, "gemini-flash-latest", nil)
         if err != nil {
             return nil, fmt.Errorf("failed to create gemini model: %w", err)
         }
@@ -248,6 +249,44 @@ Model Context Protocol (MCP) 및 ADK로 구축을 시작할 때 이러한 주요
         }
         fmt.Printf("Successfully created agent: %s\n", ag.Name())
     }
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    import com.google.adk.kt.agents.Instruction
+    import com.google.adk.kt.agents.LlmAgent
+    import com.google.adk.kt.models.Gemini
+    import com.google.adk.kt.tools.ToolFilter
+    import com.google.adk.kt.tools.mcp.McpConnectionParameters
+    import com.google.adk.kt.tools.mcp.McpToolset
+    // ServerParameters는 MCP Java SDK에 포함되어 있습니다. ADK Kotlin은 이를 컴파일 타임에
+    // 전이적으로 제공하지 않으므로 io.modelcontextprotocol.sdk:mcp 의존성을 추가하세요.
+    import io.modelcontextprotocol.client.transport.ServerParameters
+    import java.io.File
+
+    val TARGET_FOLDER: String = File("./accessible_files").absolutePath
+
+    val rootAgent =
+        LlmAgent(
+            name = "filesystem_assistant",
+            model = Gemini(name = "gemini-flash-latest"),
+            instruction = Instruction("Help users manage local files."),
+            toolsets =
+                listOf(
+                    McpToolset.McpToolsetConfig(
+                        stdioConnectionParams =
+                            McpConnectionParameters.Stdio(
+                                serverParameters =
+                                    ServerParameters.builder("npx")
+                                        .args("-y", "@modelcontextprotocol/server-filesystem", TARGET_FOLDER)
+                                        .build(),
+                            ),
+                        // 선택 사항: 에이전트에 제공할 특정 도구 선택
+                        toolFilter = ToolFilter.allowList("list_directory", "read_file"),
+                    ).toToolset(),
+                ),
+        )
     ```
     
 ---
@@ -331,6 +370,39 @@ Model Context Protocol (MCP) 및 ADK로 구축을 시작할 때 이러한 주요
         ],
     });
     ```
+
+=== "Kotlin"
+
+    ```kotlin
+    import com.google.adk.kt.agents.Instruction
+    import com.google.adk.kt.agents.LlmAgent
+    import com.google.adk.kt.models.Gemini
+    import com.google.adk.kt.tools.mcp.McpConnectionParameters
+    import com.google.adk.kt.tools.mcp.McpToolset
+    import java.time.Duration
+
+    val API_KEY: String = System.getenv("GOOGLE_MAPS_API_KEY") ?: error("Set GOOGLE_MAPS_API_KEY")
+
+    val rootAgent =
+        LlmAgent(
+            name = "travel_planner",
+            model = Gemini(name = "gemini-flash-latest"),
+            instruction = Instruction("Plan travel routes and search locations using Google Maps."),
+            toolsets =
+                listOf(
+                    McpToolset.McpToolsetConfig(
+                        streamableHttpConnectionParams =
+                            McpConnectionParameters.StreamableHttp(
+                                url = "https://mapstools.googleapis.com/mcp",
+                                // Content-Type 및 Accept 헤더는 전송 계층에서 자동으로 설정됩니다.
+                                headers = mapOf("X-Goog-Api-Key" to API_KEY),
+                                timeout = Duration.ofSeconds(5),
+                                readTimeout = Duration.ofSeconds(300),
+                            ),
+                    ).toToolset(),
+                ),
+        )
+    ```
      
 ---
 
@@ -388,6 +460,28 @@ MCP 서버에 인증이 필요한 경우 `McpToolset`은 자격 증명 주입 �
         },
         timeout: 5,
     });
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    import com.google.adk.kt.tools.mcp.McpConnectionParameters
+    import com.google.adk.kt.tools.mcp.McpToolset
+    import java.time.Duration
+
+    // 헤더를 통한 Bearer 토큰 인증 구성
+    val toolset =
+        McpToolset.McpToolsetConfig(
+            // 구버전 프로토콜 서버에는 Sse를 사용하고, 가급적 StreamableHttp를 권장합니다.
+            // 만료되는 토큰의 경우 고정 헤더 대신 toToolset(headerProvider = { ... })을 사용하세요.
+            sseConnectionParams =
+                McpConnectionParameters.Sse(
+                    url = "https://mcp-server.example.com",
+                    sseEndpoint = "/sse",
+                    headers = mapOf("Authorization" to "Bearer ${System.getenv("MCP_AUTH_TOKEN")}"),
+                    timeout = Duration.ofSeconds(5),
+                ),
+        ).toToolset()
     ```
     
 ---

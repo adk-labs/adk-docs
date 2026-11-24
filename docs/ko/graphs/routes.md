@@ -236,6 +236,8 @@ ADK의 그래프 기반 워크플로는 에이전트 로직을 실행 노드와 
     -   `workflow.BoolRoute(true)` — 불리언 값과 일치
     -   `workflow.Default` — 동일한 소스 노드의 다른 어떤 라우트와도 일치하지 않을 때 매칭
 
+    ADK Go는 라우트를 문자열로 비교하므로, 노드는 `workflow.IntRoute(2)`에 대해 `Routes: []string{"2"}` 또는 `workflow.BoolRoute(true)`에 대해 `[]string{"true"}`와 같이 정수 및 불리언 라우트 값을 문자열 형태로 방출합니다.
+
     다음 패턴은 Python 라우터의 Go 버전입니다:
 
     ```go
@@ -419,6 +421,12 @@ ADK의 그래프 기반 워크플로는 에이전트 로직을 실행 노드와 
 
     ```go
     --8<-- "examples/go/snippets/graphs/routes/main.go:nested-workflows"
+    ```
+
+    에이전트로 래핑하지 않고 그래프를 중첩하려면 `workflow.NewWorkflowNode`로 노드를 직접 생성하세요. 이 노드의 출력은 내부 그래프의 단일 터미널(종단) 노드의 출력이 됩니다(여러 터미널 노드가 출력을 생성하면 워크플로는 `workflow.ErrMultipleOutputs` 오류로 실패합니다):
+
+    ```go
+    --8<-- "examples/go/snippets/graphs/routes/main.go:workflow-node"
     ```
 
 === "Kotlin"

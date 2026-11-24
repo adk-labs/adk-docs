@@ -332,7 +332,9 @@
     --8<-- "examples/go/snippets/graphs/data-handling/main.go:input-output-schema"
     ```
 
-    **事前構築済みワークフローエージェント**: `llmagent.Config` で `InputSchema` と `OutputSchema` を設定します。`OutputSchema` は、スキーマに一致する JSON オブジェクトで応答するようモデルに強制します（`OutputSchema` が設定されている場合、エージェントはツールを使用できません）。ダウンストリームエージェントが `Instruction` 内の `{key}` を介して参照できるように JSON 文字列を状態に保存するには、`OutputKey` を使用します。
+    関数ノードおよび動的ノードは型パラメータからスキーマを推論しません。JSON スキーマに対して入力を検証するには、`workflow.NewFunctionNodeWithSchema` などの `WithSchema` 付きコンストラクタを使用してください。
+
+    **事前構築済みワークフローエージェント**: `llmagent.Config` で `InputSchema` と `OutputSchema` を設定します。`OutputSchema` フィールドは、スキーマに一致する JSON オブジェクトで応答するようモデルに強制します。ダウンストリームエージェントが `Instruction` 内の `{key}` を介して参照できるように JSON 文字列を状態に保存するには、`OutputKey` を使用します。
 
 ## エージェントで構造化データにアクセスする
 
