@@ -111,8 +111,8 @@ ADK Kotlin エージェントプロジェクトでは、`build.gradle.kts` プ�
 
 ```kotlin title="my_agent/build.gradle.kts (partial)"
 dependencies {
-    implementation("com.google.adk:google-adk-kotlin-core:1.6.0")
-    ksp("com.google.adk:google-adk-kotlin-processor:1.6.0")
+    implementation("com.google.adk:google-adk-kotlin-core:1.7.0")
+    ksp("com.google.adk:google-adk-kotlin-processor:1.7.0")
 }
 ```
 
@@ -132,9 +132,9 @@ dependencies {
     }
 
     dependencies {
-        implementation("com.google.adk:google-adk-kotlin-core:1.6.0")
-        implementation("com.google.adk:google-adk-kotlin-webserver:1.6.0")
-        ksp("com.google.adk:google-adk-kotlin-processor:1.6.0")
+        implementation("com.google.adk:google-adk-kotlin-core:1.7.0")
+        implementation("com.google.adk:google-adk-kotlin-webserver:1.7.0")
+        ksp("com.google.adk:google-adk-kotlin-processor:1.7.0")
     }
 
     kotlin {
@@ -241,9 +241,9 @@ ADK Web インターフェースでエージェントを実行するには、
 
 ```kotlin title="my_agent/build.gradle.kts (add to dependencies)"
 dependencies {
-    implementation("com.google.adk:google-adk-kotlin-core:1.6.0")
-    implementation("com.google.adk:google-adk-kotlin-webserver:1.6.0")
-    ksp("com.google.adk:google-adk-kotlin-processor:1.6.0")
+    implementation("com.google.adk:google-adk-kotlin-core:1.7.0")
+    implementation("com.google.adk:google-adk-kotlin-webserver:1.7.0")
+    ksp("com.google.adk:google-adk-kotlin-processor:1.7.0")
 }
 ```
 

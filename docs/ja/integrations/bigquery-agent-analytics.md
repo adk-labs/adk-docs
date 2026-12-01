@@ -291,7 +291,7 @@ ADK Python v2.13.0 と Go は以下の 28 個のイベントタイプをサポ�
     提供されているため、統合（integrations）アーティファクトを追加します。
 
     ```kotlin title="build.gradle.kts"
-    implementation("com.google.adk:google-adk-kotlin-integrations:1.6.0")
+    implementation("com.google.adk:google-adk-kotlin-integrations:1.7.0")
     ```
 
     ```kotlin title="BigQueryAnalyticsExample.kt"

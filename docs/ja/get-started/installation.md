@@ -154,8 +154,8 @@ hide:
     }
 
     dependencies {
-        implementation("com.google.adk:google-adk-kotlin-core:1.6.0")
-        ksp("com.google.adk:google-adk-kotlin-processor:1.6.0")
+        implementation("com.google.adk:google-adk-kotlin-core:1.7.0")
+        ksp("com.google.adk:google-adk-kotlin-processor:1.7.0")
     }
     ```
 
