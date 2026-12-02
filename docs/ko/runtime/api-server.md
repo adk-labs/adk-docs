@@ -137,15 +137,15 @@ parent_folder/
 API 서버가 계속 실행 중인 상태에서 새 터미널 창이나 탭을 열고 다음을 사용하여 에이전트와 새 세션을 생성합니다.
 
 ```shell
-curl -X POST http://localhost:8000/apps/my_sample_agent/users/u_123/sessions/s_123 \
+curl -X POST http://localhost:8000/apps/my_sample_agent/users/u_123/sessions \
   -H "Content-Type: application/json" \
-  -d '{"key1": "value1", "key2": 42}'
+  -d '{"sessionId": "s_123", "state": {"key1": "value1", "key2": 42}}'
 ```
 
-무슨 일이 일어나는지 분석해 보겠습니다.
+요청 내용을 자세히 살펴보겠습니다.
 
-* `http://localhost:8000/apps/my_sample_agent/users/u_123/sessions/s_123`: 이 주소는 에이전트 폴더 이름인 `my_sample_agent` 에이전트에 대해 사용자 ID(`u_123`)와 세션 ID(`s_123`)로 새 세션을 생성합니다. `my_sample_agent`를 여러분의 에이전트 폴더 이름으로 바꿀 수 있습니다. `u_123`은 특정 사용자 ID로, `s_123`은 특정 세션 ID로 바꿀 수 있습니다.
-* `{"key1": "value1", "key2": 42}`: 이 부분은 선택 사항입니다. 세션을 생성할 때 에이전트의 기존 상태(dict)를 사용자 정의하는 데 사용할 수 있습니다.
+* `http://localhost:8000/apps/my_sample_agent/users/u_123/sessions`: 에이전트 폴더 이름인 `my_sample_agent` 에이전트에 대해 사용자 ID(`u_123`)의 새 세션을 생성합니다. `my_sample_agent`는 실제 에이전트 폴더 이름으로, `u_123`은 특정 사용자 ID로 바꿀 수 있습니다.
+* `{"sessionId": "s_123", "state": {"key1": "value1", "key2": 42}}`: 이 요청 본문에는 선택적인 `sessionId`와 에이전트의 선택적인 초기 상태(`state`)를 지정합니다. `sessionId`를 생략하면 API 서버가 `400 Bad Request` 오류를 반환합니다.
 
 성공적으로 생성되면 세션 정보가 반환되어야 합니다. 출력은 다음과 유사하게 나타나야 합니다.
 

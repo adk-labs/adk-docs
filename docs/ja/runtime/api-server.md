@@ -137,15 +137,15 @@ parent_folder/
 APIサーバーを実行したまま、新しいターミナルウィンドウまたはタブを開き、以下を使用してエージェントとの新しいセッションを作成します。
 
 ```shell
-curl -X POST http://localhost:8000/apps/my_sample_agent/users/u_123/sessions/s_123 \
+curl -X POST http://localhost:8000/apps/my_sample_agent/users/u_123/sessions \
   -H "Content-Type: application/json" \
-  -d '{"key1": "value1", "key2": 42}'
+  -d '{"sessionId": "s_123", "state": {"key1": "value1", "key2": 42}}'
 ```
 
-何が起こっているかを分解してみましょう。
+リクエストの内容を確認しましょう。
 
-* `http://localhost:8000/apps/my_sample_agent/users/u_123/sessions/s_123`: これは、エージェントフォルダーの名前であるエージェント `my_sample_agent` に対して、ユーザーID (`u_123`) とセッションID (`s_123`) を持つ新しいセッションを作成します。`my_sample_agent` は自分のエージェントフォルダーの名前に置き換えることができます。`u_123` は特定のユーザーIDに、`s_123` は特定のセッションIDに置き換えることができます。
-* `{"key1": "value1", "key2": 42}`: これはオプションです。セッション作成時にエージェントの既存の状態 (dict) をカスタマイズするために使用できます。
+* `http://localhost:8000/apps/my_sample_agent/users/u_123/sessions`: エージェントフォルダーの名前である `my_sample_agent` に対して、ユーザー ID (`u_123`) の新しいセッションを作成します。`my_sample_agent` は実際のエージェントフォルダー名に、`u_123` は特定のユーザー ID に置き換えることができます。
+* `{"sessionId": "s_123", "state": {"key1": "value1", "key2": 42}}`: このリクエストボディでは、任意の `sessionId` とエージェントの任意の初期状態（`state`）を指定します。`sessionId` を省略すると、API サーバーは `400 Bad Request` エラーを返します。
 
 セッションが正常に作成された場合、セッション情報が返されるはずです。出力は次のようになります。
 
