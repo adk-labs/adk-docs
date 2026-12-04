@@ -71,7 +71,7 @@ Gemini モデルには2つのバックエンドのいずれかを介してアク
 | **セットアップ** | API キーのみ | Cloud プロジェクトのセットアップ |
 | **制限** | [セッション時間と同時実行数](#platform-limits-and-quotas) | [セッション時間と同時実行数](#platform-limits-and-quotas) |
 
-`GOOGLE_GENAI_USE_ENTERPRISE` 環境変数（AI Studio は `FALSE`、Agent Platform は `TRUE`）で切り替えます。コードの変更は不要です。セットアップについては[クイックスタート](get-started/streaming-python.md)を参照してください。
+`GOOGLE_GENAI_USE_ENTERPRISE` 環境変数（AI Studio は `FALSE`、Agent Platform は `TRUE`）で切り替えます。コードの変更は不要です。セットアップについては[クイックスタート](get-started/index.md)を参照してください。
 
 !!! note "Agent Platform: Live API モデルでは `global` ロケーションはサポートされていません"
 

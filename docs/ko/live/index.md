@@ -1,7 +1,7 @@
 # 라이브 및 음성 에이전트
 
 <div class="language-support-tag">
-    <span class="lst-supported">ADK에서 지원</span><span class="lst-python">Python v0.5.0</span><span class="lst-java">Java v0.2.0</span><span class="lst-preview">실험적 기능</span>
+    <span class="lst-supported">ADK에서 지원</span><span class="lst-python">Python v0.5.0</span><span class="lst-java">Java v0.2.0</span><span class="lst-kotlin">Kotlin v1.6.0</span><span class="lst-preview">실험적 기능</span>
 </div>
 
 ADK는 라이브 및 음성 에이전트를 구축하기 위한 프레임워크입니다. 라이브 에이전트는 사용자와 열린 양방향 연결을 유지합니다. 메시지를 보내고 답장을 기다리는 대신 사용자와 에이전트가 동시에 말하고, 듣고, 응답하며, 실제 대화에서 사람들이 서로 말을 끊는 것처럼 사용자가 에이전트의 말을 중간에 끊을(interrupt) 수 있습니다. 라이브 에이전트는 텍스트, 오디오, 비디오 입력을 수락하고 텍스트 또는 음성으로 응답합니다.
@@ -32,7 +32,7 @@ ADK는 라이브 및 음성 에이전트를 구축하기 위한 프레임워크�
     첫 번째 라이브 에이전트를 만들고 브라우저에서 대화해 보세요.
 
     - [여기서 시작](get-started/index.md) — 언어를 선택하고 에이전트 구축하기
-    - [Python](get-started/streaming-python.md) 또는 [Java](get-started/streaming-java.md)로 바로 이동
+    - [Python](get-started/streaming-python.md), [Java](get-started/streaming-java.md), 또는 [Kotlin](get-started/streaming-kotlin.md)으로 바로 이동
     - [아키텍처 선택](architectures/index.md): [음성 대 음성(speech-to-speech)](architectures/speech-to-speech.md) 또는 [캐스케이드(cascade)](architectures/cascade.md)
 
 -   :material-book-open-variant: **개발 가이드**

@@ -1,7 +1,7 @@
 # ライブエージェントと音声エージェント
 
 <div class="language-support-tag">
-    <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python v0.5.0</span><span class="lst-java">Java v0.2.0</span><span class="lst-preview">プレビュー</span>
+    <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python v0.5.0</span><span class="lst-java">Java v0.2.0</span><span class="lst-kotlin">Kotlin v1.6.0</span><span class="lst-preview">プレビュー</span>
 </div>
 
 ADK はライブエージェントと音声エージェントを構築するためのフレームワークです。ライブエージェントはユーザーと双方向の常時接続を維持します。メッセージを送信して返信を待つのではなく、ユーザーとエージェントの双方が同時に話し、聞き、応答します。また、実際の会話で人間同士が遮るように、ユーザーはエージェントの発話途中に割り込んで中断（interrupt）することができます。ライブエージェントはテキスト、音声、動画の入力を受け付け、テキストまたは音声で応答します。
@@ -32,7 +32,7 @@ ADK はライブエージェントと音声エージェントを構築するた�
     最初のライブエージェントを構築し、ブラウザで対話してみましょう。
 
     - [ここから開始](get-started/index.md) — 言語を選択して構築する
-    - [Python](get-started/streaming-python.md) または [Java](get-started/streaming-java.md) へ直接移動
+    - [Python](get-started/streaming-python.md)、[Java](get-started/streaming-java.md)、または [Kotlin](get-started/streaming-kotlin.md) へ直接移動
     - [アーキテクチャの選択](architectures/index.md): [Speech-to-speech](architectures/speech-to-speech.md) または [カスケード (Cascade)](architectures/cascade.md)
 
 -   :material-book-open-variant: **開発ガイド**

@@ -8,7 +8,7 @@ catalog_tags: ["code", "google"]
 # ADK 向け Environment Toolset
 
 <div class="language-support-tag">
-  <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python v1.29.0</span>
+  <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python v1.29.0</span><span class="lst-kotlin">Kotlin v1.4.0</span>
 </div>
 
 特にコーディングやファイル操作のように、複数のエージェント要求にまたがって
@@ -20,34 +20,72 @@ Environment Toolset は、ADK エージェントで使用するローカルま�
 ADK はこのフレームワーク向けに [***LocalEnvironment***](#local-environment)
 実装を提供しています。
 
+!!! example "Kotlin における実験的機能"
+    Environment Toolset 機能は ADK Kotlin では実験的機能です。この機能は今後のリリースで変更される可能性があり、本番環境での使用は推奨されません。
+
 ## はじめに
 
 ***EnvironmentToolset*** に ***LocalEnvironment*** インスタンスを追加して、
 エージェントがローカル環境とやり取りできるようにします。
 
-```python
-from google.adk import Agent
-from google.adk.environment import LocalEnvironment
-from google.adk.tools.environment import EnvironmentToolset
+=== "Python"
 
-root_agent = Agent(
-    model="gemini-flash-latest",
-    name="my_agent",
-    instruction="""
-    あなたはローカル環境を使ってコマンド実行とファイル I/O を行える
-    便利な AI アシスタントです。環境のルールとユーザーの指示に従ってください。
-    """,
-    tools=[
-        EnvironmentToolset(
-            environment=LocalEnvironment(),
-        ),
-    ],
-)
-```
+    ```python
+    from google.adk import Agent
+    from google.adk.environment import LocalEnvironment
+    from google.adk.tools.environment import EnvironmentToolset
 
-完全な実装例は
-[Local environment sample](https://github.com/google/adk-python/tree/main/contributing/samples/local_environment)
-を参照してください。
+    root_agent = Agent(
+        model="gemini-flash-latest",
+        name="my_agent",
+        instruction="""
+        You are a helpful AI assistant that can use the local environment
+        to execute commands and file I/O. Follow the rules of the
+        environment and the user's instructions.
+        """,
+        tools=[
+            EnvironmentToolset(
+                environment=LocalEnvironment(),
+            ),
+        ],
+    )
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    import com.google.adk.kt.agents.Instruction
+    import com.google.adk.kt.agents.LlmAgent
+    import com.google.adk.kt.annotations.ExperimentalEnvironmentApi
+    import com.google.adk.kt.environment.LocalEnvironment
+    import com.google.adk.kt.models.Gemini
+    import com.google.adk.kt.tools.environment.EnvironmentToolset
+
+    @OptIn(ExperimentalEnvironmentApi::class)
+    val rootAgent =
+        LlmAgent(
+            model = Gemini(name = "gemini-flash-latest"),
+            name = "my_agent",
+            instruction =
+                Instruction(
+                    """
+                    You are a helpful AI assistant that can use the local environment
+                    to execute commands and file I/O. Follow the rules of the
+                    environment and the user's instructions.
+                    """.trimIndent(),
+                ),
+            toolsets =
+                listOf(
+                    EnvironmentToolset(
+                        environment = LocalEnvironment(),
+                    ),
+                ),
+        )
+    ```
+
+完全な実装例については、以下のコードサンプルを参照してください:
+- Python: [Local environment sample](https://github.com/google/adk-python/tree/main/contributing/samples/environment_and_skills/local_environment)
+- Kotlin: [LocalEnvironmentDemoAgent](https://github.com/google/adk-kotlin/blob/main/examples/src/main/kotlin/com/google/adk/kt/examples/environment/LocalEnvironmentDemoAgent.kt)
 
 ### エージェントで試す
 
@@ -90,12 +128,25 @@ its contents, and finally execute it using a command.
 
 次のコードサンプルは、***LocalEnvironment*** オブジェクトにこれらのオプションを設定する方法を示します。
 
-```python
-local_environment=LocalEnvironment(
-    working_dir="/tmp/my_agent_workspace",
-    env_vars={"PORT": "8080", "LOG_LEVEL": "DEBUG"},
-)
-```
+=== "Python"
+
+    ```python
+    local_environment=LocalEnvironment(
+        working_dir="/tmp/my_agent_workspace",
+        env_vars={"PORT": "8080", "LOG_LEVEL": "DEBUG"},
+    )
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    @OptIn(ExperimentalEnvironmentApi::class)
+    val localEnvironment =
+        LocalEnvironment(
+            workingDir = "/tmp/my_agent_workspace",
+            envVars = mapOf("PORT" to "8080", "LOG_LEVEL" to "DEBUG"),
+        )
+    ```
 
 ### ファイル操作
 
@@ -112,9 +163,6 @@ local_environment=LocalEnvironment(
     ローカル環境でターミナルコマンドを実行すると、その環境のデータが失われたり、
     コードやアプリケーションの実行に影響したりする可能性があります。ファイル変更や
     コマンド実行を許可する前に、人的な承認チェックを導入することを検討してください。
-
-***LocalEnvironment*** で実行されるコマンドは `asyncio.create_subprocess_shell` を使うため、
-長時間実行タスク中でもエージェントは応答性を保てます。
 
 ### ファイルの永続化 {#file-persistence}
 

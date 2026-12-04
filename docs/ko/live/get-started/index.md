@@ -24,6 +24,14 @@
 
     [:octicons-arrow-right-24: Java 빠른 시작](streaming-java.md)
 
+-   :simple-kotlin:{ .lg .middle } **Kotlin**
+
+    ---
+
+    Gradle을 설정하고, 음성 에이전트를 구축한 후 `AdkDevServer`에서 실행해 보세요.
+
+    [:octicons-arrow-right-24: Kotlin 빠른 시작](streaming-kotlin.md)
+
 </div>
 
 ## 다음 단계

@@ -71,7 +71,7 @@ Gemini 모델은 두 백엔드 중 하나를 통해 접근합니다. ADK는 동�
 | **설정** | API 키만 필요 | Cloud 프로젝트 설정 필요 |
 | **한도** | [세션 지속 시간 및 동시성](#platform-limits-and-quotas) | [세션 지속 시간 및 동시성](#platform-limits-and-quotas) |
 
-코드 변경 없이 `GOOGLE_GENAI_USE_ENTERPRISE` 환경 변수(`FALSE`는 AI Studio, `TRUE`는 Agent Platform)로 전환합니다. 설정 방법은 [빠른 시작](get-started/streaming-python.md)을 참고하세요.
+코드 변경 없이 `GOOGLE_GENAI_USE_ENTERPRISE` 환경 변수(`FALSE`는 AI Studio, `TRUE`는 Agent Platform)로 전환합니다. 설정 방법은 [빠른 시작](get-started/index.md)을 참고하세요.
 
 !!! note "Agent Platform: Live API 모델에는 `global` 위치가 지원되지 않음"
 

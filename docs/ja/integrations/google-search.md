@@ -8,7 +8,7 @@ catalog_tags: ["search","google"]
 # ADK 向け Gemini API Google Search ツール
 
 <div class="language-support-tag">
-  <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python v0.1.0</span><span class="lst-typescript">TypeScript v0.2.0</span><span class="lst-go">Go v0.1.0</span><span class="lst-java">Java v0.2.0</span>
+  <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python v0.1.0</span><span class="lst-typescript">TypeScript v0.2.0</span><span class="lst-go">Go v0.1.0</span><span class="lst-java">Java v0.2.0</span><span class="lst-kotlin">Kotlin v0.1.0</span>
 </div>
 
 `google_search` ツールを使うと、エージェントは Google Search を利用して Web 検索を実行できます。`google_search` ツールは Gemini モデルとのみ互換です。ツールの詳細は [Google Search グラウンディングの理解](/ja/grounding/google_search_grounding/) を参照してください。
@@ -55,4 +55,10 @@ catalog_tags: ["search","google"]
 
     ```java
     --8<-- "examples/java/snippets/src/main/java/tools/GoogleSearchAgentApp.java:full_code"
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    --8<-- "examples/kotlin/snippets/tools/built-in-tools/GoogleSearchAgentApp.kt:full_code"
     ```

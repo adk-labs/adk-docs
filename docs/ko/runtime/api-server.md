@@ -1,7 +1,7 @@
 # API 서버 사용하기
 
 <div class="language-support-tag">
-  <span class="lst-supported">ADK에서 지원</span><span class="lst-python">Python v0.1.0</span><span class="lst-typescript">TypeScript v0.2.0</span><span class="lst-go">Go v0.1.0</span><span class="lst-java">Java v0.1.0</span>
+  <span class="lst-supported">ADK에서 지원</span><span class="lst-python">Python v0.1.0</span><span class="lst-typescript">TypeScript v0.2.0</span><span class="lst-go">Go v0.1.0</span><span class="lst-java">Java v0.1.0</span><span class="lst-kotlin">Kotlin v0.1.0</span>
 </div>
 
 에이전트를 배포하기 전에 의도한 대로 작동하는지 테스트해야 합니다. 개발 환경에서 에이전트를 테스트하는 가장 쉬운 방법은 ADK API 서버를 사용하는 것입니다.
@@ -15,17 +15,16 @@
 === "Go"
 
     ```go
-    go run agent.go web api
+    go run agent.go web -port 8000 api
     ```
 
 === "Java"
 
-    포트 번호를 업데이트해야 합니다.
     === "Maven"
         Maven으로 ADK 웹 서버를 컴파일하고 실행합니다.
         ```console
         mvn compile exec:java \
-         -Dexec.args="--adk.agents.source-dir=src/main/java/agents --server.port=8080"
+         -Dexec.args="--adk.agents.source-dir=src/main/java/agents --server.port=8000"
         ```
     === "Gradle"
         Gradle의 경우, `build.gradle` 또는 `build.gradle.kts` 빌드 파일의 플러그인 섹션에 다음 Java 플러그인이 있어야 합니다.
@@ -43,7 +42,7 @@
             dependsOn classes
             classpath = sourceSets.main.runtimeClasspath
             mainClass = 'com.google.adk.web.AdkWebServer'
-            args '--adk.agents.source-dir=src/main/java/agents', '--server.port=8080'
+            args '--adk.agents.source-dir=src/main/java/agents', '--server.port=8000'
         }
         ```
 
@@ -52,10 +51,48 @@
         gradle runADKWebServer
         ```
 
+=== "Kotlin"
 
-    Java에서는 Dev UI와 API 서버가 함께 번들로 제공됩니다.
+    빌드에 ADK 웹서버 라이브러리를 추가하고 에이전트의 `main` 함수에서 `AdkApiServer`를 시작합니다.
 
-이 명령어는 로컬 웹 서버를 시작하며, 여기서 cURL 명령을 실행하거나 API 요청을 보내 에이전트를 테스트할 수 있습니다.
+    ```kotlin title="build.gradle.kts (add to dependencies)"
+    dependencies {
+        implementation("com.google.adk:google-adk-kotlin-webserver:1.5.0")
+        // ...
+    }
+    application {
+        mainClass.set(
+            project.findProperty("mainClass") as? String
+                ?: "com.example.agent.MainKt"
+        )
+    }
+    ```
+
+    ```kotlin title="Main.kt"
+    import com.google.adk.kt.webserver.AdkApiServer
+    import com.google.adk.kt.webserver.AdkServerConfig
+
+    fun main() {
+        // ... build your agent, rootAgent ...
+        // inMemory() serves rootAgent under its name, keeping session and
+        // artifact state in the process.
+        AdkApiServer(AdkServerConfig.inMemory(rootAgent, port = 8000)).start(wait = true)
+    }
+    ```
+
+    예를 들어 Gradle `application` 플러그인으로 main 클래스를 실행합니다.
+
+    ```shell
+    gradle run
+    ```
+
+    ADK Kotlin 서버는 요청에서 앱 이름으로 사용되는 에이전트의 `name` 아래에서 에이전트를 제공합니다.
+
+이 명령어는 로컬 웹 서버를 시작하며, cURL 명령을 실행하거나 API 요청을 보내 에이전트를 테스트할 수 있습니다. 일반적으로 서버는 `http://localhost:8000`에서 사용할 수 있습니다.
+
+!!! tip "Go 및 Kotlin 기본 포트: 8080"
+
+    ADK Go와 ADK Kotlin은 포트를 설정하지 않으면 기본적으로 포트 `8080`을 사용합니다.
 
 !!! tip "고급 사용법 및 디버깅"
 
@@ -70,67 +107,6 @@ parent_folder/
 └── my_sample_agent/
     └── agent.py (또는 Agent.java)
 ```
-
-**로컬 서버 시작**
-
-다음으로, 위에 나열된 명령을 사용하여 로컬 서버를 시작합니다.
-
-출력은 다음과 유사하게 나타나야 합니다.
-
-=== "Python"
-
-    ```shell
-    INFO:     Started server process [12345]
-    INFO:     Waiting for application startup.
-    INFO:     Application startup complete.
-    INFO:     Uvicorn running on http://localhost:8000 (Press CTRL+C to quit)
-    ```
-
-=== "TypeScript"
-
-    ```shell
-    +-----------------------------------------------------------------------------+
-    | ADK Web Server started                                                      |
-    |                                                                             |
-    | For local testing, access at http://localhost:8000.                         |
-    +-----------------------------------------------------------------------------+
-    ```
-
-=== "Go"
-
-    ```shell
-    2025/01/01 00:00:00 Starting the web server: &{port:8080 ...}
-    2025/01/01 00:00:00 Web servers starts on http://localhost:8080
-    2025/01/01 00:00:00        api:  you can access API using http://localhost:8080/api
-    2025/01/01 00:00:00        api:      for instance: http://localhost:8080/api/list-apps
-    ```
-
-    !!! note "Go: 기본 포트 및 경로 접두사"
-
-        Go API 서버는 기본적으로 포트 **8080**(8000이 아님)을 사용하며 모든 REST 엔드포인트를 기본적으로 **`/api`** 경로 접두사 아래에서 제공합니다. 아래의 모든 예제 `curl` 명령어를 이에 맞게 조정하세요:
-
-    | Python/TypeScript/Java | Go |
-    |---|---|
-    | `http://localhost:8000/list-apps` | `http://localhost:8080/api/list-apps` |
-    | `http://localhost:8000/apps/…` | `http://localhost:8080/api/apps/…` |
-    | `http://localhost:8000/run` | `http://localhost:8080/api/run` |
-    | `http://localhost:8000/run_sse` | `http://localhost:8080/api/run_sse` |
-
-    포트는 `web` 하위 명령어의 `-port` 플래그로 변경할 수 있으며, 접두사는 `api` 하위 명령어의 `-path_prefix` 플래그로 변경할 수 있습니다. 예시:
-
-    ```shell
-    go run agent.go web -port 8000 api -path_prefix ""
-    ```
-
-=== "Java"
-
-    ```shell
-    2025-05-13T23:32:08.972-06:00  INFO 37864 --- [ebServer.main()] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8080 (http) with context path '/'
-    2025-05-13T23:32:08.980-06:00  INFO 37864 --- [ebServer.main()] com.google.adk.web.AdkWebServer          : Started AdkWebServer in 1.15 seconds (process running for 2.877)
-    2025-05-13T23:32:08.981-06:00  INFO 37864 --- [ebServer.main()] com.google.adk.web.AdkWebServer          : AdkWebServer application started successfully.
-    ```
-
-이제 서버가 로컬에서 실행 중입니다. 이후의 모든 명령어에서 올바른 **_포트 번호_**를 사용해야 합니다.
 
 **새 세션 생성**
 
@@ -244,9 +220,7 @@ curl -X POST http://localhost:8000/run \
 }'
 ```
 
-!!! info
-
-    `/run_sse`를 사용하는 경우, 각 이벤트가 사용 가능해지는 즉시 볼 수 있습니다.
+`/run_sse`를 사용하는 경우, 각 이벤트가 사용 가능해지는 즉시 볼 수 있습니다.
 
 ## 통합
 

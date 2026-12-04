@@ -24,6 +24,14 @@
 
     [:octicons-arrow-right-24: Java クイックスタート](streaming-java.md)
 
+-   :simple-kotlin:{ .lg .middle } **Kotlin**
+
+    ---
+
+    Gradle をセットアップし、音声エージェントを構築して、`AdkDevServer` で実行します。
+
+    [:octicons-arrow-right-24: Kotlin クイックスタート](streaming-kotlin.md)
+
 </div>
 
 ## 次のステップ

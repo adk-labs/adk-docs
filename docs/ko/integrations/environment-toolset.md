@@ -8,7 +8,7 @@ catalog_tags: ["code", "google"]
 # ADK용 Environment Toolset
 
 <div class="language-support-tag">
-  <span class="lst-supported">ADK에서 지원</span><span class="lst-python">Python v1.29.0</span>
+  <span class="lst-supported">ADK에서 지원</span><span class="lst-python">Python v1.29.0</span><span class="lst-kotlin">Kotlin v1.4.0</span>
 </div>
 
 특히 코딩과 파일 작업처럼 여러 에이전트 요청에 걸쳐 유지되는
@@ -19,33 +19,72 @@ Environment Toolset은 ADK 에이전트와 함께 사용할 로컬 또는 원격
 구성하고 활용하기 위한 일반 프레임워크로 설계되었습니다.
 ADK는 [***LocalEnvironment***](#local-environment) 구현을 이 프레임워크용으로 제공합니다.
 
+!!! example "Kotlin 실험적 기능"
+    Environment Toolset 기능은 ADK Kotlin에서 실험적 기능입니다. 이 기능은 향후 릴리스에서 변경될 수 있으며 프로덕션 환경에서의 사용은 권장되지 않습니다.
+
 ## 시작하기
 
 ***EnvironmentToolset***에 ***LocalEnvironment*** 인스턴스를 추가해
 에이전트가 로컬 환경과 상호작용하도록 활성화합니다.
 
-```python
-from google.adk import Agent
-from google.adk.environment import LocalEnvironment
-from google.adk.tools.environment import EnvironmentToolset
+=== "Python"
 
-root_agent = Agent(
-    model="gemini-flash-latest",
-    name="my_agent",
-    instruction="""
-    당신은 로컬 환경을 사용해 명령 실행과 파일 I/O를 수행할 수 있는
-    유용한 AI 어시스턴트입니다. 환경의 규칙과 사용자의 지시를 따르세요.
-    """,
-    tools=[
-        EnvironmentToolset(
-            environment=LocalEnvironment(),
-        ),
-    ],
-)
-```
+    ```python
+    from google.adk import Agent
+    from google.adk.environment import LocalEnvironment
+    from google.adk.tools.environment import EnvironmentToolset
 
-전체 구현 예시는
-[Local environment sample](https://github.com/google/adk-python/tree/main/contributing/samples/local_environment)을 참고하세요.
+    root_agent = Agent(
+        model="gemini-flash-latest",
+        name="my_agent",
+        instruction="""
+        You are a helpful AI assistant that can use the local environment
+        to execute commands and file I/O. Follow the rules of the
+        environment and the user's instructions.
+        """,
+        tools=[
+            EnvironmentToolset(
+                environment=LocalEnvironment(),
+            ),
+        ],
+    )
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    import com.google.adk.kt.agents.Instruction
+    import com.google.adk.kt.agents.LlmAgent
+    import com.google.adk.kt.annotations.ExperimentalEnvironmentApi
+    import com.google.adk.kt.environment.LocalEnvironment
+    import com.google.adk.kt.models.Gemini
+    import com.google.adk.kt.tools.environment.EnvironmentToolset
+
+    @OptIn(ExperimentalEnvironmentApi::class)
+    val rootAgent =
+        LlmAgent(
+            model = Gemini(name = "gemini-flash-latest"),
+            name = "my_agent",
+            instruction =
+                Instruction(
+                    """
+                    You are a helpful AI assistant that can use the local environment
+                    to execute commands and file I/O. Follow the rules of the
+                    environment and the user's instructions.
+                    """.trimIndent(),
+                ),
+            toolsets =
+                listOf(
+                    EnvironmentToolset(
+                        environment = LocalEnvironment(),
+                    ),
+                ),
+        )
+    ```
+
+전체 구현 예시는 다음 코드 예제를 참고하세요:
+- Python: [Local environment sample](https://github.com/google/adk-python/tree/main/contributing/samples/environment_and_skills/local_environment)
+- Kotlin: [LocalEnvironmentDemoAgent](https://github.com/google/adk-kotlin/blob/main/examples/src/main/kotlin/com/google/adk/kt/examples/environment/LocalEnvironmentDemoAgent.kt)
 
 ### 에이전트와 함께 사용해 보기
 
@@ -89,12 +128,25 @@ its contents, and finally execute it using a command.
 
 다음 코드 샘플은 ***LocalEnvironment*** 객체에 이러한 옵션을 설정하는 방법을 보여 줍니다.
 
-```python
-local_environment=LocalEnvironment(
-    working_dir="/tmp/my_agent_workspace",
-    env_vars={"PORT": "8080", "LOG_LEVEL": "DEBUG"},
-)
-```
+=== "Python"
+
+    ```python
+    local_environment=LocalEnvironment(
+        working_dir="/tmp/my_agent_workspace",
+        env_vars={"PORT": "8080", "LOG_LEVEL": "DEBUG"},
+    )
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    @OptIn(ExperimentalEnvironmentApi::class)
+    val localEnvironment =
+        LocalEnvironment(
+            workingDir = "/tmp/my_agent_workspace",
+            envVars = mapOf("PORT" to "8080", "LOG_LEVEL" to "DEBUG"),
+        )
+    ```
 
 ### 파일 작업
 
@@ -111,9 +163,6 @@ local_environment=LocalEnvironment(
     로컬 환경에서 터미널 명령을 실행하면 해당 환경의 데이터가 손실되거나
     코드와 애플리케이션 실행에 영향을 줄 수 있습니다. 파일 변경과 명령 실행을
     허용하기 전에 사람의 승인 절차를 도입하는 것을 고려하세요.
-
-***LocalEnvironment***에서 실행되는 명령은 `asyncio.create_subprocess_shell`을 사용하므로
-장시간 실행 작업 중에도 에이전트가 계속 반응할 수 있습니다.
 
 ### 파일 영구 저장 {#file-persistence}
 
