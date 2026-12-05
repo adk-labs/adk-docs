@@ -8,13 +8,10 @@ catalog_tags: ["google"]
 # ADK용 Google Cloud Eventarc 도구
 
 <div class="language-support-tag">
-  <span class="lst-supported">ADK에서 지원</span><span class="lst-python">Python v2.6.0</span><span class="lst-preview">실험적 기능 (Experimental)</span>
+  <span class="lst-supported">ADK에서 지원</span><span class="lst-python">Python v2.6.0</span>
 </div>
 
 `EventarcToolset`을 사용하면 에이전트가 [Google Cloud Eventarc](https://cloud.google.com/eventarc)와 상호작용하여 비동기식으로 구조화된 [CloudEvents](https://cloudevents.io)를 Eventarc 메시지 버스(Message Bus)로 게시할 수 있습니다. 이 도구 세트는 호출 간 연결 풀링 및 캐싱 기능을 기본 제공하며, 일반적인 목적의 이벤트 게시 및 도메인 특화된 스키마 강제 이벤트 도구를 모두 지원합니다.
-
-!!! example "실험적 기능 (Experimental)"
-    이 기능은 실험적이며 향후 릴리스에서 업데이트될 수 있습니다.
 
 ## 사전 요구 사항 (Prerequisites)
 

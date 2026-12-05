@@ -1,15 +1,17 @@
 # エージェント向け Visual Builder
 
 <div class="language-support-tag">
-  <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python v1.18.0</span><span class="lst-preview">実験的</span>
+  <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python v1.18.0</span><span class="lst-deprecated">非推奨</span>
 </div>
 
 ADK Visual Builderは、ADKエージェントを作成および管理するための視覚的なワークフロー設計環境を提供するWebベースのツールです。これを使用すると、初心者向けのグラフィカルインターフェースでエージェントを設計、構築、テストでき、エージェントの構築を支援するAI搭載アシスタントも含まれています。
 
 ![Visual Agent Builder](../assets/visual-builder.png)
 
-!!! example "実験的機能 (Experimental)"
-    Visual Builder機能は実験的なリリースです。[フィードバック](https://github.com/google/adk-python/issues/new?template=feature_request.md)をお待ちしています！
+!!! failure "非推奨"
+
+    Visual Builder 機能は ADK Python v2.15.0 リリースで非推奨になりました。
+    新しい ADK エージェントの構築にはこのツールを使用しないでください。
 
 ## 始める (Get started)
 

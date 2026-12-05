@@ -1,15 +1,17 @@
 # 에이전트용 Visual Builder
 
 <div class="language-support-tag">
-  <span class="lst-supported">ADK에서 지원</span><span class="lst-python">Python v1.18.0</span><span class="lst-preview">실험적</span>
+  <span class="lst-supported">ADK에서 지원</span><span class="lst-python">Python v1.18.0</span><span class="lst-deprecated">지원 중단됨</span>
 </div>
 
 ADK Visual Builder는 ADK 에이전트를 생성하고 관리하기 위한 시각적 워크플로 설계 환경을 제공하는 웹 기반 도구입니다. 이 도구를 사용하면 초보자에게 친숙한 그래픽 인터페이스에서 에이전트를 설계, 구축 및 테스트할 수 있으며, 에이전트 구축을 돕는 AI 기반 어시스턴트가 포함되어 있습니다.
 
 ![Visual Agent Builder](../assets/visual-builder.png)
 
-!!! example "실험적 기능 (Experimental)"
-    Visual Builder 기능은 실험적 릴리스입니다. 여러분의 [피드백](https://github.com/google/adk-python/issues/new?template=feature_request.md)을 환영합니다!
+!!! failure "지원 중단됨(Deprecated)"
+
+    Visual Builder 기능은 ADK Python v2.15.0 릴리스부터 지원이 중단되었습니다.
+    새 ADK 에이전트를 구축하는 데 이 도구를 사용하지 마세요.
 
 ## 시작하기 (Get started)
 
