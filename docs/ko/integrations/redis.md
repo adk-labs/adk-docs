@@ -13,18 +13,22 @@ catalog_tags: ["data","mcp"]
 
 [adk-redis 통합](https://github.com/redis-developer/adk-redis)은 ADK
 에이전트를 [Redis](https://redis.io/)에 연결합니다. 이를 통해 Redis
-인덱스 위의 RedisVL 기반 검색 도구, [Redis Agent Memory Server](https://github.com/redis/agent-memory-server)를
-통한 영구 세션 및 장기 메모리, LLM 응답과 도구 결과를 위한 시맨틱 캐시를
-사용할 수 있습니다. Redis는 관리형 서비스 또는 자체 호스팅(RediSearch
-모듈이 활성화된 Redis 8.4 이상)으로 실행할 수 있습니다.
+인덱스 위의 RedisVL 기반 검색 도구, 영구 세션 및 장기 메모리, LLM 응답과
+도구 결과를 위한 시맨틱 캐시를 사용할 수 있습니다. 세션과 메모리는
+관리형 [Redis Agent Memory](https://redis.io/docs/latest/integrate/google-adk/redis-agent-memory/)(기본값)
+또는 자체 호스팅 [Agent Memory Server](https://github.com/redis/agent-memory-server)에서
+실행되며, 서비스별로 `backend` 필드를 통해 선택합니다. Redis는 관리형 서비스
+또는 자체 호스팅(RediSearch 모듈이 활성화된 Redis 8.4 이상)으로 실행할 수
+있습니다.
 
 이 통합을 사용하는 방법은 여러 가지입니다.
 
 | 접근 방식 | 설명 |
 |----------|------|
 | **RedisVL MCP** | ADK의 네이티브 `McpToolset`을 실행 중인 [`rvl mcp`](https://docs.redisvl.com/en/latest/user_guide/how_to_guides/mcp.html) 서버에 연결합니다. 스키마 인식 필터와 반환 필드 힌트가 있는 `search-records`(vector / fulltext / hybrid) 및 `upsert-records`를 제공합니다. |
-| **Session + Memory 서비스** | Agent Memory Server를 백엔드로 사용하는 ADK `BaseSessionService` 및 `BaseMemoryService` 구현인 `RedisWorkingMemorySessionService`와 `RedisLongTermMemoryService`입니다. |
-| **Sessions + Memory MCP** | ADK의 네이티브 `McpToolset`을 SSE를 통해 [Agent Memory Server](https://github.com/redis/agent-memory-server)의 MCP 엔드포인트에 연결합니다. 에이전트가 `search_long_term_memory`, `create_long_term_memories`, `memory_prompt`에 직접 도구로 접근할 수 있습니다. |
+| **Session + Memory 서비스** | ADK의 `BaseSessionService` 및 `BaseMemoryService`를 구현하는 `RedisSessionMemoryService`와 `RedisLongTermMemoryService`입니다. 관리형 Redis Agent Memory(기본값) 또는 자체 호스팅 Agent Memory Server를 백엔드로 사용하며 `backend` 필드로 선택합니다. |
+| **메모리 도구(Memory tools)** | LLM이 장기 메모리를 검색, 생성 및 관리할 수 있게 해주는 여섯 가지 `BaseTool` 하위 클래스(`SearchMemoryTool`, `CreateMemoryTool`, `GetMemoryTool`, `UpdateMemoryTool`, `DeleteMemoryTool`, `MemoryPromptTool`)입니다. 두 백엔드 모두에서 동작합니다. |
+| **Sessions + Memory MCP** | ADK의 네이티브 `McpToolset`을 SSE를 통해 [Agent Memory Server](https://github.com/redis/agent-memory-server)의 MCP 엔드포인트에 연결합니다. 에이전트가 `search_long_term_memory`, `create_long_term_memories`, `memory_prompt`에 직접 도구로 접근할 수 있습니다. 자체 호스팅 백엔드 전용입니다. |
 | **검색 도구(Search tools)** | RedisVL 쿼리로 바인딩된 인덱스를 검색하는 다섯 가지 `BaseTool` 하위 클래스(`RedisVectorSearchTool`, `RedisHybridSearchTool`, `RedisRangeSearchTool`, `RedisTextSearchTool`, `RedisSQLSearchTool`)입니다. |
 
 ## 사용 사례
@@ -45,8 +49,13 @@ catalog_tags: ["data","mcp"]
 
 - Python 3.10 이상
 - RediSearch 모듈이 활성화된 Redis 8.4 이상 또는 [Redis Cloud](https://redis.io/cloud/)
-- 세션 및 메모리 서비스의 경우: 로컬 또는 환경에서 실행 중인
-  [Redis Agent Memory Server](https://github.com/redis/agent-memory-server)
+- 세션 및 메모리 서비스의 경우, 다음 메모리 백엔드 중 하나:
+    - 관리형
+      [Redis Agent Memory](https://redis.io/docs/latest/integrate/google-adk/redis-agent-memory/)
+      (기본값): API 기본 URL, API 키 및 스토어 ID를 제공합니다.
+    - 자체 호스팅
+      [Agent Memory Server](https://github.com/redis/agent-memory-server):
+      로컬 또는 환경에서 실행됩니다.
 - LangCache 캐시 제공자의 경우: [Redis LangCache](https://redis.io/langcache)
   캐시와 API 키
 
@@ -112,9 +121,12 @@ pip install 'redisvl[mcp]>=0.18.2'
 
 === "Sessions + Memory"
 
-    REST 기반 세션 및 메모리 서비스를 통해 [Agent Memory Server](https://github.com/redis/agent-memory-server)를
-    ADK `Runner`에 연결합니다. 단기 작업 메모리(working memory)는 자동 요약을 통해 세션별
-    상태를 관리하고, 장기 메모리(long-term memory)는 세션 간 하이브리드 검색을 제공합니다.
+    세션 및 메모리 서비스를 ADK `Runner`에 연결합니다. 두 서비스 모두 `backend`
+    필드로 백엔드를 선택하며, 관리형 [Redis Agent Memory](https://redis.io/docs/latest/integrate/google-adk/redis-agent-memory/)를
+    사용하는 `"redis-agent-memory"`(기본값) 또는 자체 호스팅
+    [Agent Memory Server](https://github.com/redis/agent-memory-server)를
+    사용하는 `"opensource-agent-memory"`를 지정할 수 있습니다. 작업 메모리(working memory)는
+    세션별 상태를 처리하고, 장기 메모리(long-term memory)는 세션 간 검색을 제공합니다.
 
     ```python
     from google.adk.agents import Agent
@@ -123,19 +135,27 @@ pip install 'redisvl[mcp]>=0.18.2'
     from adk_redis import (
         RedisLongTermMemoryService,
         RedisLongTermMemoryServiceConfig,
-        RedisWorkingMemorySessionService,
-        RedisWorkingMemorySessionServiceConfig,
+        RedisSessionMemoryService,
+        RedisSessionMemoryServiceConfig,
     )
 
-    session_service = RedisWorkingMemorySessionService(
-        config=RedisWorkingMemorySessionServiceConfig(
-            api_base_url="http://localhost:8000",
+    # Managed Redis Agent Memory (the default backend).
+    session_service = RedisSessionMemoryService(
+        config=RedisSessionMemoryServiceConfig(
+            backend="redis-agent-memory",
+            api_base_url="https://your-endpoint.redis.io",
+            api_key="...",
+            store_id="...",
+            default_namespace="my_app",
         ),
     )
     memory_service = RedisLongTermMemoryService(
         config=RedisLongTermMemoryServiceConfig(
-            api_base_url="http://localhost:8000",
-            recency_boost=True,
+            backend="redis-agent-memory",
+            api_base_url="https://your-endpoint.redis.io",
+            api_key="...",
+            store_id="...",
+            default_namespace="my_app",
         ),
     )
 
@@ -150,6 +170,55 @@ pip install 'redisvl[mcp]>=0.18.2'
         agent=root_agent,
         session_service=session_service,
         memory_service=memory_service,
+    )
+    ```
+
+    !!! note "자체 호스팅 백엔드"
+
+        자체 호스팅 Agent Memory Server를 사용하려면
+        `backend="opensource-agent-memory"`를 설정하고, `api_base_url`을
+        서버 주소(예: `http://localhost:8000`)로 지정한 뒤, 서버에서 요구하지
+        않는 한 `api_key`와 `store_id`는 생략하세요. 자동 요약과 최신성 가중
+        검색(`recency_boost=True`)은 자체 호스팅 백엔드에서 사용할 수 있습니다.
+
+=== "Memory tools"
+
+    `BaseTool` 하위 클래스를 사용하여 LLM이 장기 메모리를 직접 제어할 수
+    있게 합니다. 에이전트가 메모리를 언제 검색, 생성, 업데이트 또는 삭제할지
+    스스로 결정합니다. 도구들은 `MemoryToolConfig`를 공유하며 동일한 `backend`
+    필드를 통해 두 백엔드 모두에서 동작합니다.
+
+    ```python
+    from google.adk.agents import Agent
+
+    from adk_redis import (
+        CreateMemoryTool,
+        DeleteMemoryTool,
+        MemoryPromptTool,
+        MemoryToolConfig,
+        SearchMemoryTool,
+        UpdateMemoryTool,
+    )
+
+    config = MemoryToolConfig(
+        backend="redis-agent-memory",
+        api_base_url="https://your-endpoint.redis.io",
+        api_key="...",
+        store_id="...",
+        default_namespace="my_app",
+    )
+
+    root_agent = Agent(
+        model="gemini-flash-latest",
+        name="redis_memory_tools_agent",
+        instruction="Search memory before answering. Store important facts.",
+        tools=[
+            SearchMemoryTool(config=config),
+            CreateMemoryTool(config=config),
+            UpdateMemoryTool(config=config),
+            DeleteMemoryTool(config=config),
+            MemoryPromptTool(config=config),
+        ],
     )
     ```
 
@@ -350,8 +419,8 @@ pip install 'redisvl[mcp]>=0.18.2'
 
 서비스 | 설명
 ------- | -----------
-`RedisWorkingMemorySessionService` | Agent Memory Server의 단기 작업 메모리를 백엔드로 사용하는 `BaseSessionService`입니다. 컨텍스트 윈도우가 초과되면 자동 요약합니다.
-`RedisLongTermMemoryService` | 최신성 가중 시맨틱 검색(recency-boosted semantic search)을 지원하는 Agent Memory Server 장기 메모리 기반 `BaseMemoryService`입니다.
+`RedisSessionMemoryService` | 관리형 Redis Agent Memory 또는 자체 호스팅 Agent Memory Server 작업 메모리를 백엔드로 사용하는 `BaseSessionService`입니다. 자체 호스팅 백엔드는 컨텍스트 윈도우가 초과되면 자동 요약합니다.
+`RedisLongTermMemoryService` | 관리형 Redis Agent Memory 또는 자체 호스팅 Agent Memory Server 장기 메모리를 백엔드로 사용하는 `BaseMemoryService`입니다. 최신성 가중 시맨틱 검색(recency-boosted semantic search)은 자체 호스팅 백엔드에서 사용할 수 있습니다.
 
 ### 캐시 제공자
 
@@ -367,6 +436,7 @@ pip install 'redisvl[mcp]>=0.18.2'
 - [adk-redis 문서](https://redis-developer.github.io/adk-redis/)
 - [redis.io의 ADK + Redis](https://redis.io/docs/latest/integrate/google-adk/)
 - [실행 가능한 예제](https://github.com/redis-developer/adk-redis/tree/main/examples)
-- [Redis Agent Memory Server](https://github.com/redis/agent-memory-server)
+- [관리형 Redis Agent Memory](https://redis.io/docs/latest/integrate/google-adk/redis-agent-memory/)
+- [Agent Memory Server (자체 호스팅)](https://github.com/redis/agent-memory-server)
 - [RedisVL 문서](https://docs.redisvl.com)
 - [Redis LangCache](https://redis.io/langcache)

@@ -2,7 +2,7 @@
 catalog_title: Reflect and Retry Plugin
 catalog_description: 失敗したツール呼び出しを自動で再試行します
 catalog_icon: /integrations/assets/adk.png
-catalog_tags: ["google"]
+catalog_tags: ["google", "resilience"]
 ---
 # リフレクトおよび再試行ツールプラグイン
 
@@ -21,32 +21,57 @@ catalog_tags: ["google"]
 
 以下に示すように、ADKプロジェクトのAppオブジェクトのプラグイン設定にこのプラグインを追加して、ADKワークフローに追加します。
 
-```python
-from google.adk.apps.app import App
-from google.adk.plugins import ReflectAndRetryToolPlugin
+=== "Python"
 
-app = App(
-    name="my_app",
-    root_agent=root_agent,
-    plugins=[
-        ReflectAndRetryToolPlugin(max_retries=3),
-    ],
-)
-```
+    ```python
+    from google.adk.apps.app import App
+    from google.adk.plugins import ReflectAndRetryToolPlugin
 
-この構成では、エージェントによって呼び出されたツールがエラーを返した場合、リクエストが更新され、ツールごとに最大3回まで再試行されます。
+    app = App(
+        name="my_app",
+        root_agent=root_agent,
+        plugins=[
+            ReflectAndRetryToolPlugin(max_retries=3),
+        ],
+    )
+    ```
+
+=== "Go"
+
+    ```go
+    import (
+    	"google.golang.org/adk/v2/plugin/retryandreflect"
+    	"google.golang.org/adk/v2/runner"
+    )
+
+    // ... create rootAgent and sessionService ...
+
+    r, err := runner.New(runner.Config{
+    	AppName:        "my_app",
+    	Agent:          rootAgent,
+    	SessionService: sessionService,
+    	PluginConfig: runner.PluginConfig{
+    		Plugins: []*plugin.Plugin{
+    			retryandreflect.MustNew(retryandreflect.WithMaxRetries(3)),
+    		},
+    	},
+    })
+    ```
+
+
+この構成では、エージェントによって呼び出されたツールがエラーで*失敗*した場合、リクエストが更新されてツールごとに最大 3 回まで再試行されます（合計最大 4 回試行）。一方、それ以外は正常な結果の中で問題を報告するツールはデフォルトでは再試行されません。これを有効にする方法については、[高度な構成](#advanced-configuration)を参照してください。
 
 ## 構成設定
 
 リフレクトおよび再試行プラグインには、次の構成オプションがあります。
 
 *   **`max_retries`**: （オプション）システムがエラー以外の応答を受信するために行う追加の試行の合計数。デフォルト値は3です。
-*   **`throw_exception_if_retry_exceeded`**: （オプション）`False`に設定すると、最後の再試行が失敗してもシステムはエラーを発生させません。デフォルト値は`True`です。
-*   **`tracking_scope`**: （オプション）
+*   **`throw_exception_if_retry_exceeded`**: （オプション）`False`に設定すると、最後の再試行が失敗してもシステムはエラーを発生させません。デフォルト値は`True`です。Go における同等のオプションである`WithErrorIfRetryExceeded`はデフォルト値が`false`であるため、再試行回数を使い切ると Python は元のエラーを発生させるのに対し、Go はモデルにそのツールの使用を中止するよう伝えるメッセージを返します。
+*   **`tracking_scope`**: （オプション）`google.adk.plugins.reflect_retry_tool_plugin`からインポートされる`TrackingScope`の値です。
     *   **`TrackingScope.INVOCATION`**: 単一の呼び出しとユーザー全体のツールの障害を追跡します。この値はデフォルトです。
     *   **`TrackingScope.GLOBAL`**: すべての呼び出しとすべてのユーザー全体のツールの障害を追跡します。
 
-### 高度な構成
+### 高度な構成 {#advanced-configuration}
 
 `ReflectAndRetryToolPlugin`クラスを拡張することで、このプラグインの動作をさらに変更できます。次のコードサンプルは、エラーステータスの応答を選択することによる動作の単純な拡張を示しています。
 

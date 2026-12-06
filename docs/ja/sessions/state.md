@@ -103,6 +103,22 @@
     # "猫についての短い物語を、テーマ：friendshipに焦点を当てて書いてください。"
     ```
 
+=== "TypeScript"
+
+    ```typescript
+    import { LlmAgent } from "@google/adk";
+
+    const storyGenerator = new LlmAgent({
+        name: "StoryGenerator",
+        model: "gemini-flash-latest",
+        instruction: "Write a short story about a cat, focusing on the theme: {topic}."
+    });
+
+    // session.state['topic'] が "friendship" に設定されていると仮定すると、LLM は
+    // 次の指示を受け取ります:
+    // "Write a short story about a cat, focusing on the theme: friendship."
+    ```
+
 === "Go"
 
     ```go
@@ -116,13 +132,13 @@
 
     LlmAgent storyGenerator = LlmAgent.builder()
         .name("StoryGenerator")
-        .model("gemini-flash-latest")
-        .instruction("猫についての短い物語を、テーマは " + topic + " に焦点を当てて書いてください。")
+        .model(geminiModel)
+        .instruction("Write a short story about a cat, focusing on the theme: " + topic)
         .build();
 
     // session.state().put("topic", "friendship") と仮定すると、LLM は
     // 次の指示を受け取ります:
-    // "猫についての短い物語を、テーマは friendship に焦点を当てて書いてください。"
+    // "Write a short story about a cat, focusing on the theme: friendship."
     ```
 
 === "Kotlin"
@@ -325,8 +341,9 @@
     print(f"初期状態: {session.state}")
 
     # --- エージェントの実行 ---
-    # Runnerがappend_eventの呼び出しを処理し、output_keyを使用して
-    # state_deltaを自動的に作成します。
+    # エージェントは output_key を使用して、生成するイベントの state_delta に
+    # レスポンスを書き込みます。Runner はそのイベントを append_event に渡し、
+    # セッション状態にデルタを適用します。
     user_message = Content(parts=[Part(text="Hello")])
     for event in runner.run(user_id=user_id,
                             session_id=session_id,
@@ -335,21 +352,72 @@
           print(f"エージェントが応答しました。") # 応答テキストはevent.contentにもあります
 
     # --- 更新された状態の確認 ---
-    updated_session = await session_service.get_session(app_name=APP_NAME, user_id=USER_ID, session_id=session_id)
+    updated_session = await session_service.get_session(app_name=app_name, user_id=user_id, session_id=session_id)
     print(f"エージェント実行後の状態: {updated_session.state}")
-    # 期待される出力例: {'last_greeting': 'こんにちは！何かお手伝いできることはありますか？'}
+    # 期待される出力例: {'last_greeting': 'Hello there! How can I help you today?'}
     ```
 
-=== "Java"
+=== "TypeScript"
 
-    ```java
-    --8<-- "examples/java/snippets/src/main/java/state/GreetingAgentExample.java:full_code"
+    ```typescript
+    import { LlmAgent, Runner, InMemorySessionService, isFinalResponse } from "@google/adk";
+    import { Content } from "@google/genai";
+
+    // outputKey でエージェントを定義
+    const greetingAgent = new LlmAgent({
+        name: "Greeter",
+        model: "gemini-flash-latest",
+        instruction: "Generate a short, friendly greeting.",
+        outputKey: "last_greeting" // 応答を state['last_greeting'] に保存
+    });
+
+    // --- Runner と Session のセットアップ ---
+    const appName = "state_app";
+    const userId = "user1";
+    const sessionId = "session1";
+    const sessionService = new InMemorySessionService();
+    const runner = new Runner({
+        agent: greetingAgent,
+        appName: appName,
+        sessionService: sessionService
+    });
+    const session = await sessionService.createSession({
+        appName,
+        userId,
+        sessionId
+    });
+    console.log(`Initial state: ${JSON.stringify(session.state)}`);
+
+    // --- エージェントの実行 ---
+    // Runner が appendEvent の呼び出しを処理し、outputKey を使用して
+    // stateDelta を自動的に作成します。
+    const userMessage: Content = { parts: [{ text: "Hello" }] };
+    for await (const event of runner.runAsync({
+        userId,
+        sessionId,
+        newMessage: userMessage
+    })) {
+        if (isFinalResponse(event)) {
+          console.log("Agent responded."); // 応答テキストは event.content にもあります
+        }
+    }
+
+    // --- 更新された状態の確認 ---
+    const updatedSession = await sessionService.getSession({ appName, userId, sessionId });
+    console.log(`State after agent run: ${JSON.stringify(updatedSession?.state)}`);
+    // 期待される出力例: {"last_greeting":"Hello there! How can I help you today?"}
     ```
 
 === "Go"
 
     ```go
     --8<-- "examples/go/snippets/sessions/state_example/state_example.go:greeting"
+    ```
+
+=== "Java"
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/state/GreetingAgentExample.java:full_code"
     ```
 
 内部では、エージェント自身が `output_key` を使用して、生成するイベントの `EventActions` 内の `state_delta` にレスポンスを書き込みます。その後、`Runner` がそのイベントを `SessionService` の `append_event` に渡し、デルタが適用されます。
@@ -410,6 +478,61 @@
     # 注: 'temp:validation_needed'は存在しません。
     ```
 
+=== "TypeScript"
+
+    ```typescript
+    import { InMemorySessionService, createEvent, createEventActions } from "@google/adk";
+
+    // --- セットアップ ---
+    const sessionService = new InMemorySessionService();
+    const appName = "state_app_manual";
+    const userId = "user2";
+    const sessionId = "session2";
+    const session = await sessionService.createSession({
+        appName,
+        userId,
+        sessionId,
+        state: { "user:login_count": 0, "task_status": "idle" }
+    });
+    console.log(`Initial state: ${JSON.stringify(session.state)}`);
+
+    // --- 状態変更の定義 ---
+    const currentTime = Date.now();
+    const stateChanges = {
+        "task_status": "active",              // セッション状態を更新
+        "user:login_count": (session.state["user:login_count"] as number || 0) + 1, // ユーザー状態を更新
+        "user:last_login_ts": currentTime,   // ユーザー状態を追加
+        "temp:validation_needed": true        // 一時的な状態を追加（破棄されます）
+    };
+
+    // --- アクション付きのイベントを作成 ---
+    const actionsWithUpdate = createEventActions({
+        stateDelta: stateChanges,
+    });
+    // このイベントはエージェントの応答だけでなく、内部システムのアクションを表す場合があります
+    const systemEvent = createEvent({
+        invocationId: "inv_login_update",
+        author: "system", // または 'agent', 'tool' など
+        actions: actionsWithUpdate,
+        timestamp: currentTime
+        // contentはnullであるか、実行されたアクションを表す場合があります
+    });
+
+    // --- イベントの追加（これにより状態が更新されます） ---
+    await sessionService.appendEvent({ session, event: systemEvent });
+    console.log("`appendEvent` called with explicit state delta.");
+
+    // --- 更新された状態の確認 ---
+    const updatedSession = await sessionService.getSession({
+        appName,
+        userId,
+        sessionId
+    });
+    console.log(`State after event: ${JSON.stringify(updatedSession?.state)}`);
+    // 期待される出力: {"user:login_count":1,"task_status":"active","user:last_login_ts":<timestamp>}
+    // 注: 'temp:validation_needed'は存在しません。
+    ```
+
 === "Go"
 
     ```go
@@ -447,7 +570,8 @@
 
     ```python
     # エージェントのコールバックまたはツール関数内
-    from google.adk.agents import CallbackContext # または ToolContext
+    from google.adk.agents.callback_context import CallbackContext
+    # または同様に: from google.adk.tools.tool_context import ToolContext
 
     def my_callback_or_tool_function(context: CallbackContext, # または ToolContext
                                      # ... その他のパラメータ ...

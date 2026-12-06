@@ -17,11 +17,11 @@
 一般に、1 つのエージェントで複数のツールを使用できますが、
 特定のツールをエージェント内で使う場合、そのエージェントでは他のツールを
 併用できません。次の ADK ツールは、1 つのエージェントオブジェクト内で
-**単独でのみ（他のツールと併用不可）**使用できます。
+単独でのみ（他のツールと併用不可）使用できます。
 
-*   Gemini API の [Code Execution](/tools/gemini-api/code-execution/)
-*   Gemini API の [Google Search](/tools/gemini-api/google-search/)
-*   [Vertex AI Search](/integrations/agent-search/)
+* [Code Execution](/ja/integrations/code-execution/) with Gemini API（注: TypeScript では Gemini 2.0+ が必要であり、この制限はありません）
+* [Google Search](/ja/integrations/google-search/) with Gemini API（注: TypeScript では Gemini 1.x モデルにのみこの制限が適用されます）
+* [Agent Search](/ja/integrations/agent-search/)（注: 現在 TypeScript では利用できません）
 
 たとえば、次のようにこれらのツールのいずれかを他ツールと一緒に
 単一エージェントで使う方法は ***サポートされていません***。
@@ -34,8 +34,22 @@
         model="gemini-flash-latest",
         description="Code Agent",
         tools=[custom_function],
-        code_executor=BuiltInCodeExecutor() # <-- ツール併用時は非サポート
+        code_executor=BuiltInCodeExecutor() # <-- NOT supported when used with tools
     )
+    ```
+
+=== "TypeScript"
+
+    ```typescript
+    import {Agent, BuiltInCodeExecutor} from '@google/adk';
+
+    const rootAgent = new Agent({
+      name: 'RootAgent',
+      model: 'gemini-flash-latest',
+      description: 'Code Agent',
+      tools: [myCustomTool], // Assume myCustomTool is defined
+      codeExecutor: new BuiltInCodeExecutor(), // <-- NOT supported when used with tools
+    });
     ```
 
 === "Java"
@@ -46,14 +60,25 @@
                 .model(MODEL_ID)
                 .name("SearchAgent")
                 .instruction("You're a specialist in Google Search")
-                .tools(new GoogleSearchTool(), new YourCustomTool()) // <-- 非サポート
+                .tools(new GoogleSearchTool(), new YourCustomTool()) // <-- NOT supported
                 .build();
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    val searchAgent = LlmAgent(
+        name = "SearchAgent",
+        model = Gemini(name = "gemini-flash-latest"),
+        instruction = Instruction("You're a specialist in Google Search"),
+        tools = listOf(GoogleSearchTool(), YourCustomTool()) // <-- NOT supported
+    )
     ```
 
 ### 回避策 #1: エージェントを AgentTool でラップする
 
 <div class="language-support-tag">
-  <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python</span><span class="lst-typescript">TypeScript (v0.6.1+)</span><span class="lst-java">Java</span><span class="lst-kotlin">Kotlin v0.1.0</span>
+  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python</span><span class="lst-typescript">TypeScript (v0.6.1+)</span><span class="lst-java">Java</span><span class="lst-kotlin">Kotlin v0.1.0</span>
 </div>
 
 次のコードサンプルは、複数の組み込みツールを使う方法、
@@ -91,6 +116,33 @@
     )
     ```
 
+=== "TypeScript"
+
+    ```typescript
+    import {Agent, AgentTool, BuiltInCodeExecutor, GOOGLE_SEARCH} from '@google/adk';
+
+    const searchAgent = new Agent({
+      model: 'gemini-flash-latest',
+      name: 'SearchAgent',
+      instruction: "You're a specialist in Google Search",
+      tools: [GOOGLE_SEARCH],
+    });
+
+    const codingAgent = new Agent({
+      model: 'gemini-flash-latest', // Built-in code execution requires Gemini 2.0+ in ADK JS
+      name: 'CodeAgent',
+      instruction: "You're a specialist in Code Execution",
+      codeExecutor: new BuiltInCodeExecutor(),
+    });
+
+    const rootAgent = new Agent({
+      name: 'RootAgent',
+      model: 'gemini-flash-latest',
+      description: 'Root Agent',
+      tools: [new AgentTool({agent: searchAgent}), new AgentTool({agent: codingAgent})],
+    });
+    ```
+
 === "Java"
 
     ```java
@@ -107,39 +159,40 @@
 
       public static void main(String[] args) {
 
-        // SearchAgent の定義
+        // Define the SearchAgent
         LlmAgent searchAgent =
             LlmAgent.builder()
                 .model(MODEL_ID)
                 .name("SearchAgent")
                 .instruction("You're a specialist in Google Search")
-                .tools(new GoogleSearchTool()) // GoogleSearchTool をインスタンス化
+                .tools(new GoogleSearchTool()) // Instantiate GoogleSearchTool
                 .build();
 
 
-        // CodingAgent の定義
+        // Define the CodingAgent
         LlmAgent codingAgent =
             LlmAgent.builder()
                 .model(MODEL_ID)
                 .name("CodeAgent")
                 .instruction("You're a specialist in Code Execution")
-                .tools(new BuiltInCodeExecutionTool()) // BuiltInCodeExecutionTool をインスタンス化
+                .tools(new BuiltInCodeExecutionTool()) // Instantiate BuiltInCodeExecutionTool
                 .build();
 
-        // AgentTool.create() で SearchAgent と CodingAgent をラップする RootAgent の定義
+        // Define the RootAgent, which uses AgentTool.create() to wrap SearchAgent and CodingAgent
         BaseAgent rootAgent =
             LlmAgent.builder()
                 .name("RootAgent")
                 .model(MODEL_ID)
                 .description("Root Agent")
                 .tools(
-                    AgentTool.create(searchAgent), // create メソッドを使用
-                    AgentTool.create(codingAgent)   // create メソッドを使用
+                    AgentTool.create(searchAgent), // Use create method
+                    AgentTool.create(codingAgent)   // Use create method
                  )
                 .build();
 
-        // 注: このサンプルはエージェント定義のみを示します。
-        // 実行するには、前の例と同様に Runner と SessionService への統合が必要です。
+        // Note: This sample only demonstrates the agent definitions.
+        // To run these agents, you'd need to integrate them with a Runner and SessionService,
+        // similar to the previous examples.
         System.out.println("Agents defined successfully:");
         System.out.println("  Root Agent: " + rootAgent.name());
         System.out.println("  Search Agent (nested): " + searchAgent.name());
@@ -148,22 +201,30 @@
     }
     ```
 
+=== "Kotlin"
+
+    ```kotlin
+    --8<-- "examples/kotlin/snippets/tools/LimitationsWorkaround.kt:workaround_1"
+    ```
+
 ADK Python では、`AgentTool` はラップされたエージェントのグラウンディング メタデータを呼び出し元のエージェントに返しません。そのメタデータをセッション ステートの `temp:_adk_grounding_metadata` キーの下に保存するには、`AgentTool` に `propagate_grounding_metadata=True` を設定してください。ADK は、親エージェントが `google_search_agent` という名前のツール（以下の回避策 #2 が自動的に作成するツール）を持っている場合にのみ、親エージェント自身の応答にそのメタデータを添付します。
 
 ### 回避策 #2: bypass_multi_tools_limit
 
 <div class="language-support-tag">
-  <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python</span><span class="lst-java">Java</span><span class="lst-kotlin">Kotlin v0.1.0</span>
+  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python</span><span class="lst-java">Java</span><span class="lst-kotlin">Kotlin v0.1.0</span>
 </div>
 
 ADK Python には `GoogleSearchTool` と `VertexAiSearchTool` について
-この制限を回避する組み込み機能があります
-（`bypass_multi_tools_limit=True` で有効化）。
+この制限を回避する組み込み機能があります（`bypass_multi_tools_limit=True` で有効化）。
 詳細は
 [built_in_multi_tools](https://github.com/google/adk-python/tree/main/contributing/samples/tools/built_in_multi_tools)
 サンプルエージェントを参照してください。
 
-たとえば、`google.adk.tools.google_search_tool` からインポートした `GoogleSearchTool(bypass_multi_tools_limit=True)` のように、自分で構築するツール インスタンスにフラグを設定してください。`google.adk.tools` からエクスポートされている共有の `google_search` インスタンスではフラグはオフのままです。このバイパスは、エージェントの `tools` リストに複数のエントリがある場合、または別のエージェントに制御を転送できる場合に有効になります。
+たとえば、`google.adk.tools.google_search_tool` からインポートした
+`GoogleSearchTool(bypass_multi_tools_limit=True)` のように、自分で構築するツール インスタンスにフラグを設定してください。
+`google.adk.tools` からエクスポートされている共有の `google_search` インスタンスではフラグはオフのままです。
+このバイパスは、エージェントの `tools` リストに複数のエントリがある場合、または別のエージェントに制御を転送できる場合に有効になります。
 
 !!! warning
 
@@ -204,6 +265,33 @@ ADK Python には `GoogleSearchTool` と `VertexAiSearchTool` について
     )
     ```
 
+=== "TypeScript"
+
+    ```typescript
+    import {Agent, BuiltInCodeExecutor} from '@google/adk';
+
+    const urlContextAgent = new Agent({
+      model: 'gemini-flash-latest',
+      name: 'UrlContextAgent',
+      instruction: "You're a specialist in URL Context",
+      tools: [myCustomTool], // Assume myCustomTool is defined
+    });
+
+    const codingAgent = new Agent({
+      model: 'gemini-flash-latest',
+      name: 'CodeAgent',
+      instruction: "You're a specialist in Code Execution",
+      codeExecutor: new BuiltInCodeExecutor(),
+    });
+
+    const rootAgent = new Agent({
+      name: 'RootAgent',
+      model: 'gemini-flash-latest',
+      description: 'Root Agent',
+      subAgents: [urlContextAgent, codingAgent], // NOT supported when sub-agents use built-in tools
+    });
+    ```
+
 === "Java"
 
     ```java
@@ -229,14 +317,32 @@ ADK Python には `GoogleSearchTool` と `VertexAiSearchTool` について
             .name("RootAgent")
             .model("gemini-flash-latest")
             .description("Root Agent")
-            .subAgents(searchAgent, codingAgent) // サブエージェントが組み込みツールを使うため非サポート
+            .subAgents(searchAgent, codingAgent) // Not supported, as the sub agents use built in tools.
             .build();
     ```
 
-## Kotlin の回避策例
+=== "Kotlin"
 
-Kotlin では、組み込みツールの制限を回避するため、ルートエージェントでのみ組み込みツールを直接構成するパターンを使用できます。
+    ```kotlin
+    val searchAgent = LlmAgent(
+        model = Gemini(name = "gemini-flash-latest"),
+        name = "SearchAgent",
+        instruction = Instruction("You're a specialist in Google Search"),
+        tools = listOf(GoogleSearchTool())
+    )
 
-```kotlin
---8<-- "examples/kotlin/snippets/tools/LimitationsWorkaround.kt:workaround_1"
-```
+    val codingAgent = LlmAgent(
+        model = Gemini(name = "gemini-flash-latest"),
+        name = "CodeAgent",
+        instruction = Instruction("You're a specialist in Code Execution")
+        // Kotlin currently doesn't have a BuiltInCodeExecutionTool in core
+    )
+
+
+    val rootAgent = LlmAgent(
+        name = "RootAgent",
+        model = Gemini(name = "gemini-flash-latest"),
+        description = "Root Agent",
+        subAgents = listOf(searchAgent, codingAgent) // Not supported when sub-agents use built-in tools
+    )
+    ```

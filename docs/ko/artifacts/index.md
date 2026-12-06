@@ -93,6 +93,12 @@ ADK에서 **아티팩트(Artifacts)**는 특정 사용자 상호작용 세션에
     }
     ```
 
+=== "Kotlin"
+
+    ```kotlin
+    --8<-- "examples/kotlin/snippets/artifacts/ArtifactExamples.kt:representation"
+    ```
+
 *   **영구 저장 및 관리:** 아티팩트는 에이전트나 세션 상태 내에 직접 저장되지 않습니다. 저장 및 조회는 전용 **아티팩트 서비스(Artifact Service)**(`google.adk.artifacts`에 정의된 `BaseArtifactService`의 구현체)에서 관리합니다. ADK는 다음과 같은 다양한 구현체를 제공합니다:
     *   테스트 또는 임시 저장을 위한 인메모리(in-memory) 서비스 (예: Python의 `InMemoryArtifactService`, `google.adk.artifacts.in_memory_artifact_service.py`에 정의됨).
     *   Google Cloud Storage (GCS)를 사용한 영구 저장 서비스 (예: Python의 `GcsArtifactService`, `google.adk.artifacts.gcs_artifact_service.py`에 정의됨).
@@ -151,6 +157,7 @@ ADK에서 **아티팩트(Artifacts)**는 특정 사용자 상호작용 세션에
     * `List Artifact keys`: 주어진 범위 내 아티팩트의 고유 파일 이름을 나열합니다.
     * `Delete Artifact`: 아티팩트를 삭제합니다(구현에 따라 모든 버전을 함께 삭제할 수도 있음).
     * `List versions`: 특정 아티팩트 파일 이름에 대해 사용 가능한 모든 버전 번호를 나열합니다.
+    * `List artifact versions` 및 `Get artifact version`: Python에서는 아티팩트 페이로드가 아니라 버전 번호, 정규 URI(canonical URI), MIME 타입, 생성 시간 및 커스텀 메타데이터를 포함하는 `ArtifactVersion` 메타데이터를 반환합니다.
 
 * **설정:** `Runner`를 초기화할 때 `InMemoryArtifactService`, `GcsArtifactService` 또는 Kotlin의 `FileArtifactService`와 같은 아티팩트 서비스의 인스턴스를 제공합니다. 그러면 `Runner`는 `InvocationContext`를 통해 이 서비스를 에이전트와 도구에서 사용할 수 있도록 합니다.
 
@@ -176,22 +183,49 @@ ADK에서 **아티팩트(Artifacts)**는 특정 사용자 상호작용 세션에
     # 이제 이 runner가 관리하는 실행 컨텍스트 내에서 아티팩트 메서드를 사용할 수 있습니다.
     ```
 
+=== "TypeScript"
+
+    ```typescript
+    import {
+      InMemoryArtifactService,
+      InMemorySessionService,
+      LlmAgent,
+      Runner,
+    } from '@google/adk';
+
+    // 예시: Runner에 아티팩트 서비스 설정하기
+    const myAgent = new LlmAgent({
+      name: 'artifact_user_agent',
+      model: 'gemini-flash-latest',
+    });
+    const artifactService = new InMemoryArtifactService();
+    const sessionService = new InMemorySessionService();
+
+    const runner = new Runner({
+      agent: myAgent,
+      appName: 'my_artifact_app',
+      sessionService: sessionService,
+      artifactService: artifactService,
+    });
+    // 이제 이 runner가 관리하는 실행 컨텍스트 내에서 아티팩트 메서드를 사용할 수 있습니다.
+    ```
+
 === "Go"
 
     ```go
-	import (
-		"context"
-		"log"
+    import (
+      "context"
+      "log"
 
-		"google.golang.org/adk/v2/agent/llmagent"
-		"google.golang.org/adk/v2/artifactservice"
-		"google.golang.org/adk/v2/llm/gemini"
-		"google.golang.org/adk/v2/runner"
-		"google.golang.org/adk/v2/sessionservice"
-		"google.golang.org/genai"
-	)
+      "google.golang.org/adk/v2/agent/llmagent"
+      "google.golang.org/adk/v2/artifact"
+      "google.golang.org/adk/v2/model/gemini"
+      "google.golang.org/adk/v2/runner"
+      "google.golang.org/adk/v2/session"
+      "google.golang.org/genai"
+    )
 
-	--8<-- "examples/go/snippets/artifacts/main.go:configure-runner"
+    --8<-- "examples/go/snippets/artifacts/main.go:configure-runner"
     ```
 
 === "Java"
@@ -212,6 +246,12 @@ ADK에서 **아티팩트(Artifacts)**는 특정 사용자 상호작용 세션에
 
     Runner runner = new Runner(myAgent, "my_artifact_app", artifactService, sessionService); // 여기에 서비스 인스턴스 제공
     // 이제 이 runner가 관리하는 실행 컨텍스트 내에서 아티팩트 메서드를 사용할 수 있습니다.
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    --8<-- "examples/kotlin/snippets/artifacts/ArtifactExamples.kt:configure_runner"
     ```
 
 ### 아티팩트 데이터
@@ -279,6 +319,12 @@ ADK에서 **아티팩트(Artifacts)**는 특정 사용자 상호작용 세션에
     --8<-- "examples/java/snippets/src/main/java/artifacts/ArtifactDataExample.java:full_code"
     ```
 
+=== "Kotlin"
+
+    ```kotlin
+    --8<-- "examples/kotlin/snippets/artifacts/ArtifactExamples.kt:artifact_data"
+    ```
+
 ### 파일 이름(Filename)
 
 * **식별자:** 특정 네임스페이스 내에서 아티팩트에 이름을 지정하고 조회하는 데 사용되는 문자열입니다.
@@ -302,6 +348,8 @@ ADK에서 **아티팩트(Artifacts)**는 특정 사용자 상호작용 세션에
 
 * **사용자 범위 (`"user:"` 접두사):** `"user:profile.png"`처럼 파일 이름 앞에 `"user:"` 접두사를 붙이면 아티팩트는 `app_name`과 `user_id`에만 연결됩니다. 앱 내에서 해당 사용자에게 속한 *모든* 세션에서 접근하거나 업데이트할 수 있습니다.
 
+* **목록 조회 동작:** Python에서는 세션 내에서 아티팩트를 나열할 때 세션 범위 파일 이름*과* 해당 사용자의 사용자 범위 파일 이름을 `"user:"` 접두사가 유지된 상태로 함께 반환합니다(예: `["summary.txt", "user:settings.json"]`).
+
 === "Python"
 
     ```python
@@ -319,6 +367,22 @@ ADK에서 **아티팩트(Artifacts)**는 특정 사용자 상호작용 세션에
     # context.save_artifact를 통해 'user:settings.json'을 저장하면
     # ArtifactService 구현체는 "user:" 접두사를 인식하고
     # app_name과 user_id에 범위를 지정하여 해당 사용자의 모든 세션에서 접근할 수 있도록 해야 합니다.
+    ```
+
+=== "TypeScript"
+
+    ```typescript
+    // 네임스페이스 차이를 설명하는 예시 (개념적)
+
+    // 세션 특정 아티팩트 파일 이름
+    const sessionReportFilename = "summary.txt";
+
+    // 사용자 특정 아티팩트 파일 이름
+    const userConfigFilename = "user:settings.json";
+
+    // context.saveArtifact를 통해 'summary.txt'를 저장하면 현재 appName, userId, sessionId에 연결됩니다.
+    // context.saveArtifact를 통해 'user:settings.json'을 저장하면 ArtifactService 구현체는 "user:" 접두사를 인식하고
+    // appName과 userId에 범위를 지정하여 해당 사용자의 모든 세션에서 접근할 수 있도록 합니다.
     ```
 
 === "Go"
@@ -352,13 +416,19 @@ ADK에서 **아티팩트(Artifacts)**는 특정 사용자 상호작용 세션에
     // artifactService.saveArtifact(appName, userId, sessionId1, userConfigFilename, someData);
     ```
 
+=== "Kotlin"
+
+    ```kotlin
+    --8<-- "examples/kotlin/snippets/artifacts/ArtifactExamples.kt:namespacing"
+    ```
+
 이러한 핵심 개념들은 함께 작동하여 ADK 프레임워크 내에서 바이너리 데이터를 관리하기 위한 유연한 시스템을 제공합니다.
 
 ## 아티팩트와 상호작용하기 (컨텍스트 객체를 통해)
 
 에이전트 로직(특히 콜백 또는 도구 내)에서 아티팩트와 상호작용하는 주요 방법은 `CallbackContext` 및 `ToolContext` 객체에서 제공하는 메서드를 통하는 것입니다. 이 메서드들은 `ArtifactService`가 관리하는 기본 스토리지 세부 정보를 추상화합니다.
 
-*(참고: TypeScript에서는 `CallbackContext`와 `ToolContext`가 단일 `Context` 타입으로 통합됩니다.)*
+*(참고: Python과 TypeScript에서는 `CallbackContext`와 `ToolContext`가 단일 `Context` 타입으로 통합되며, Python에서는 두 이름 모두 해당 타입의 별칭(alias)으로 계속 사용할 수 있습니다.)*
 
 ### 전제 조건: `ArtifactService` 설정
 
@@ -418,23 +488,24 @@ ADK에서 **아티팩트(Artifacts)**는 특정 사용자 상호작용 세션에
     });
     // artifactService가 구성되지 않으면 context 객체에서 artifact 메서드를 호출할 때 오류가 발생합니다.
     ```
+    Java에서는 아티팩트 작업을 시도할 때 `ArtifactService` 인스턴스를 사용할 수 없는 경우(예: `null`), 애플리케이션 구조에 따라 일반적으로 `NullPointerException`이나 커스텀 오류가 발생합니다. 견고한 애플리케이션에서는 흔히 의존성 주입 프레임워크를 사용하여 서비스 라이프사이클을 관리하고 가용성을 보장합니다.
 
 === "Go"
 
     ```go
-	import (
-		"context"
-		"log"
+    import (
+      "context"
+      "log"
 
-		"google.golang.org/adk/v2/agent/llmagent"
-		"google.golang.org/adk/v2/artifactservice"
-		"google.golang.org/adk/v2/llm/gemini"
-		"google.golang.org/adk/v2/runner"
-		"google.golang.org/adk/v2/sessionservice"
-		"google.golang.org/genai"
-	)
+      "google.golang.org/adk/v2/agent/llmagent"
+      "google.golang.org/adk/v2/artifact"
+      "google.golang.org/adk/v2/model/gemini"
+      "google.golang.org/adk/v2/runner"
+      "google.golang.org/adk/v2/session"
+      "google.golang.org/genai"
+    )
 
-	--8<-- "examples/go/snippets/artifacts/main.go:prerequisite"
+    --8<-- "examples/go/snippets/artifacts/main.go:prerequisite"
     ```
 
 === "Java"
@@ -469,11 +540,19 @@ ADK에서 **아티팩트(Artifacts)**는 특정 사용자 상호작용 세션에
       }
     }
     ```
-    Java에서는 아티팩트 작업을 시도할 때 `ArtifactService` 인스턴스를 사용할 수 없는 경우(예: `null`), 애플리케이션 구조에 따라 일반적으로 `NullPointerException`이나 커스텀 오류가 발생합니다. 견고한 애플리케이션에서는 흔히 의존성 주입 프레임워크를 사용하여 서비스 라이프사이클을 관리하고 가용성을 보장합니다.
+
+=== "Kotlin"
+
+    Kotlin에서는 `Runner`를 초기화할 때 이 인스턴스를 제공합니다.
+
+    ```kotlin
+    --8<-- "examples/kotlin/snippets/artifacts/ArtifactExamples.kt:configure_runner"
+    ```
+    `artifactService`가 설정되지 않은 경우, 컨텍스트 객체에서 `saveArtifact`, `loadArtifact` 또는 `listArtifacts`를 호출하면 예외가 발생합니다.
 
 ### 메서드 접근
 
-아티팩트 상호작용 메서드는 Python, Go, Java에서는 `CallbackContext`(에이전트 및 모델 콜백에 전달) 및 `ToolContext`(도구 콜백에 전달)의 인스턴스에서 직접 사용할 수 있고, TypeScript에서는 통합된 `Context`에서 사용할 수 있습니다.
+아티팩트 상호작용 메서드는 Go와 Java에서는 `CallbackContext`(에이전트 및 모델 콜백에 전달) 및 `ToolContext`(도구 콜백에 전달)의 인스턴스에서 직접 사용할 수 있으며, Python과 TypeScript에서는 통합된 `Context`에서 사용할 수 있습니다.
 
 #### 아티팩트 저장하기
 
@@ -540,15 +619,15 @@ ADK에서 **아티팩트(Artifacts)**는 특정 사용자 상호작용 세션에
     === "Go"
 
         ```go
-		import (
-			"log"
+        import (
+          "log"
 
-			"google.golang.org/adk/v2/agent"
-			"google.golang.org/adk/v2/llm"
-			"google.golang.org/genai"
-		)
+          "google.golang.org/adk/v2/agent"
+          "google.golang.org/adk/v2/model"
+          "google.golang.org/genai"
+        )
 
-		--8<-- "examples/go/snippets/artifacts/main.go:saving-artifacts"
+        --8<-- "examples/go/snippets/artifacts/main.go:saving-artifacts"
         ```
 
     === "Java"
@@ -583,6 +662,14 @@ ADK에서 **아티팩트(Artifacts)**는 특정 사용자 상호작용 세션에
             // 비동기 특성으로 인해 실제 앱에서는 프로그램이 완료를 기다리거나 처리하도록 해야 합니다.
           }
         }
+        ```
+
+    === "Kotlin"
+
+        Kotlin에서는 `ToolContext`(또는 `invocationContext`를 통해 `CallbackContext`)에서 `ArtifactService`에 접근하여 아티팩트를 저장합니다.
+
+        ```kotlin
+        --8<-- "examples/kotlin/snippets/artifacts/ArtifactExamples.kt:interaction_save"
         ```
 
 #### 아티팩트 로드하기
@@ -662,14 +749,14 @@ ADK에서 **아티팩트(Artifacts)**는 특정 사용자 상호작용 세션에
     === "Go"
 
         ```go
-		import (
-			"log"
+        import (
+          "log"
 
-			"google.golang.org/adk/v2/agent"
-			"google.golang.org/adk/v2/llm"
-		)
+          "google.golang.org/adk/v2/agent"
+          "google.golang.org/adk/v2/model"
+        )
 
-		--8<-- "examples/go/snippets/artifacts/main.go:loading-artifacts"
+        --8<-- "examples/go/snippets/artifacts/main.go:loading-artifacts"
         ```
 
     === "Java"
@@ -758,6 +845,14 @@ ADK에서 **아티팩트(Artifacts)**는 특정 사용자 상호작용 세션에
         }
         ```
 
+    === "Kotlin"
+
+        Kotlin에서는 `context.loadArtifact(name)`을 사용하여 `ToolContext`(또는 `CallbackContext`)에서 직접 아티팩트를 로드할 수 있습니다.
+
+        ```kotlin
+        --8<-- "examples/kotlin/snippets/artifacts/ArtifactExamples.kt:interaction_load"
+        ```
+
 #### `LoadArtifactsTool` 사용하기
 
 모델이 답변하기 전에 어떤 사용 가능한 아티팩트를 로드할지 직접 결정해야 할 때
@@ -831,6 +926,14 @@ ADK에서 **아티팩트(Artifacts)**는 특정 사용자 상호작용 세션에
     이 에이전트의 `runner.Config`에 `ArtifactService`가 포함되어 있는지
     확인하세요. 그렇지 않으면 아티팩트 목록 조회와 로드가 실패합니다.
 
+=== "Kotlin"
+
+    ```kotlin
+    --8<-- "examples/kotlin/snippets/artifacts/ArtifactExamples.kt:load_artifacts_tool"
+    ```
+
+    이 에이전트의 `Runner`에 `artifactService`가 설정되어 있는지 확인하세요. 그렇지 않으면 아티팩트 목록 조회와 로드가 실패합니다.
+
 #### 아티팩트 파일 이름 목록 조회하기
 
 *   **코드 예시:**
@@ -840,7 +943,7 @@ ADK에서 **아티팩트(Artifacts)**는 특정 사용자 상호작용 세션에
         ```python
         from google.adk.tools.tool_context import ToolContext
 
-        def list_user_files_py(tool_context: ToolContext) -> str:
+        async def list_user_files_py(tool_context: ToolContext) -> str:
             """사용 가능한 아티팩트 목록을 조회하는 도구입니다."""
             try:
                 available_files = await tool_context.list_artifacts()
@@ -889,17 +992,17 @@ ADK에서 **아티팩트(Artifacts)**는 특정 사용자 상호작용 세션에
     === "Go"
 
         ```go
-		import (
-			"fmt"
-			"log"
-			"strings"
+        import (
+          "fmt"
+          "log"
+          "strings"
 
-			"google.golang.org/adk/v2/agent"
-			"google.golang.org/adk/v2/llm"
-			"google.golang.org/genai"
-		)
+          "google.golang.org/adk/v2/agent"
+          "google.golang.org/adk/v2/model"
+          "google.golang.org/genai"
+        )
 
-		--8<-- "examples/go/snippets/artifacts/main.go:listing-artifacts"
+        --8<-- "examples/go/snippets/artifacts/main.go:listing-artifacts"
         ```
 
     === "Java"
@@ -981,6 +1084,12 @@ ADK에서 **아티팩트(Artifacts)**는 특정 사용자 상호작용 세션에
         }
         ```
 
+=== "Kotlin"
+
+    ```kotlin
+    --8<-- "examples/kotlin/snippets/artifacts/ArtifactExamples.kt:listing_artifacts"
+    ```
+
 이러한 저장, 로드, 목록 조회 메서드는 선택한 백엔드 스토리지 구현체와 관계없이, 컨텍스트 객체를 통하든 `BaseArtifactService`와 직접 상호작용하든 ADK 내에서 바이너리 데이터를 영구 저장하고 관리하는 일관되고 편리한 방법을 제공합니다.
 
 ## 사용 가능한 구현체
@@ -990,7 +1099,7 @@ ADK는 다양한 개발 단계와 배포 요구 사항에 맞는 스토리지 �
 ### InMemoryArtifactService
 
 *   **스토리지 메커니즘:**
-    *   Python: 애플리케이션 메모리에 유지되는 Python 딕셔너리(`self.artifacts`)를 사용합니다. 딕셔너리 키는 아티팩트 경로를 나타내고 값은 `types.Part`의 리스트이며, 각 리스트 요소는 버전입니다.
+    *   Python: 애플리케이션 메모리에 유지되는 Python 딕셔너리(`self.artifacts`)를 사용합니다. 딕셔너리 키는 아티팩트 경로를 나타내고 값은 엔트리 리스트이며, 각 리스트 요소는 `types.Part` 페이로드와 `ArtifactVersion` 메타데이터를 담고 있는 하나의 버전입니다.
     *   Java: 메모리에 유지되는 중첩된 `HashMap` 인스턴스(`private final Map<String, Map<String, Map<String, Map<String, List<Part>>>>> artifacts;`)를 사용합니다. 각 레벨의 키는 각각 `appName`, `userId`, `sessionId`, `filename`입니다. 가장 안쪽의 `List<Part>`는 아티팩트의 버전을 저장하며, 리스트 인덱스는 버전 번호에 해당합니다.
 *   **주요 특징:**
     *   **단순성:** 핵심 ADK 라이브러리 외에 외부 설정이나 종속성이 필요 없습니다.
@@ -1013,14 +1122,29 @@ ADK는 다양한 개발 단계와 배포 요구 사항에 맞는 스토리지 �
         # runner = Runner(..., artifact_service=in_memory_service_py)
         ```
 
+    === "TypeScript"
+
+        ```typescript
+        import {InMemoryArtifactService} from '@google/adk';
+
+        // 클래스를 간단히 인스턴스화합니다.
+        const inMemoryService = new InMemoryArtifactService();
+
+        // 이 인스턴스는 Runner에 제공됩니다.
+        // const runner = new Runner({
+        //   /* 다른 서비스들 */,
+        //   artifactService: inMemoryService
+        // });
+        ```
+
     === "Go"
 
         ```go
-		import (
-			"google.golang.org/adk/v2/artifactservice"
-		)
+        import (
+          "google.golang.org/adk/v2/artifact"
+        )
 
-		--8<-- "examples/go/snippets/artifacts/main.go:in-memory-service"
+        --8<-- "examples/go/snippets/artifacts/main.go:in-memory-service"
         ```
 
     === "Java"
@@ -1045,6 +1169,12 @@ ADK는 다양한 개발 단계와 배포 요구 사항에 맞는 스토리지 �
         }
         ```
 
+    === "Kotlin"
+
+        ```kotlin
+        --8<-- "examples/kotlin/snippets/artifacts/ArtifactExamples.kt:in_memory_service"
+        ```
+
 ### GcsArtifactService
 
 
@@ -1053,7 +1183,7 @@ ADK는 다양한 개발 단계와 배포 요구 사항에 맞는 스토리지 �
 *   **주요 특징:**
     *   **영구 저장:** GCS에 저장된 아티팩트는 애플리케이션 재시작 및 재배포 이후에도 그대로 유지됩니다.
     *   **확장성:** Google Cloud Storage의 확장성과 내구성을 활용합니다.
-    *   **버전 관리:** 각 버전을 별개의 GCS 객체로 명시적으로 저장합니다. 예를 들어 Python의 `save_artifact`는 기존 객체를 덮어쓰지 않고 `0`부터 시작하는 다음 버전 번호를 할당합니다.
+    *   **버전 관리:** 각 버전을 별개의 GCS 객체로 명시적으로 저장합니다. Python에서 `save_artifact`는 기존 객체를 덮어쓰지 않고 `0`부터 시작하는 다음 버전 번호를 할당합니다.
     *   **필요한 권한:** 애플리케이션 환경에는 지정된 GCS 버킷을 읽고 쓰기 위한 적절한 자격 증명(예: 애플리케이션 기본 자격 증명) 및 IAM 권한이 필요합니다.
 *   **사용 사례:**
     *   영구적인 아티팩트 저장이 필요한 프로덕션 환경.
@@ -1112,6 +1242,12 @@ ADK는 다양한 개발 단계와 배포 요구 사항에 맞는 스토리지 �
         --8<-- "examples/java/snippets/src/main/java/artifacts/GcsServiceSetup.java:full_code"
         ```
 
+    === "Kotlin"
+
+        ```kotlin
+        --8<-- "examples/kotlin/snippets/artifacts/ArtifactExamples.kt:gcs_service"
+        ```
+
 적절한 `ArtifactService` 구현체를 선택하는 것은 애플리케이션의 데이터 영속성, 확장성 및 운영 환경 요구 사항에 따라 달라집니다.
 
 ## 권장 사항
@@ -1132,67 +1268,3 @@ ADK는 다양한 개발 단계와 배포 요구 사항에 맞는 스토리지 �
     * 버킷에 GCS 수명 주기 정책 사용.
     * `artifact_service.delete_artifact` 메서드를 활용하는 별도의 도구나 관리 기능 구축(참고: 안전을 위해 delete는 컨텍스트 객체에서 제공되지 않음).
     * 필요한 경우 패턴 기반 삭제가 가능하도록 파일 이름을 체계적으로 관리.
-
-## Kotlin 예제 보강
-
-영어 원문에 추가된 Kotlin 아티팩트 예제를 아래에 함께 제공합니다.
-
-### 아티팩트 표현
-
-```kotlin
---8<-- "examples/kotlin/snippets/artifacts/ArtifactExamples.kt:representation"
-```
-
-### Runner에 ArtifactService 설정
-
-```kotlin
---8<-- "examples/kotlin/snippets/artifacts/ArtifactExamples.kt:configure_runner"
-```
-
-### 아티팩트 데이터 생성
-
-```kotlin
---8<-- "examples/kotlin/snippets/artifacts/ArtifactExamples.kt:artifact_data"
-```
-
-### 사용자 네임스페이스
-
-```kotlin
---8<-- "examples/kotlin/snippets/artifacts/ArtifactExamples.kt:namespacing"
-```
-
-### 아티팩트 저장
-
-```kotlin
---8<-- "examples/kotlin/snippets/artifacts/ArtifactExamples.kt:interaction_save"
-```
-
-### 아티팩트 로드
-
-```kotlin
---8<-- "examples/kotlin/snippets/artifacts/ArtifactExamples.kt:interaction_load"
-```
-
-### LoadArtifactsTool 사용
-
-```kotlin
---8<-- "examples/kotlin/snippets/artifacts/ArtifactExamples.kt:load_artifacts_tool"
-```
-
-### 아티팩트 목록 조회
-
-```kotlin
---8<-- "examples/kotlin/snippets/artifacts/ArtifactExamples.kt:listing_artifacts"
-```
-
-### InMemoryArtifactService
-
-```kotlin
---8<-- "examples/kotlin/snippets/artifacts/ArtifactExamples.kt:in_memory_service"
-```
-
-### GcsArtifactService
-
-```kotlin
---8<-- "examples/kotlin/snippets/artifacts/ArtifactExamples.kt:gcs_service"
-```

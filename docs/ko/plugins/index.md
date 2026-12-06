@@ -7,7 +7,7 @@
 ADK(Agent Development Kit)의 플러그인은 콜백 훅(hook)을 사용하여 에이전트 워크플로 라이프사이클의 다양한 단계에서 실행될 수 있는 사용자 지정 코드 모듈입니다. 플러그인은 에이전트 워크플로 전반에 걸쳐 적용되는 기능에 사용합니다. 플러그인의 일반적인 활용 사례는 다음과 같습니다.
 
 -   **로깅 및 추적**: 디버깅 및 성능 분석을 위해 에이전트, 도구 및 생성형 AI 모델 활동에 대한 자세한 로그를 생성합니다.
--   **정책 적용**: 특정 도구를 사용할 권한이 있는지 확인하고 권한이 없는 경우 실행을 방지하는 함수와 같은 보안 보호 장치를 구현합니다.
+-   **정책 적용**: 특정 도구를 사용할 권한이 있는지 확인하고 권한이 없는 경우 실행을 방지하는 함수와 같은 보안 가드레일을 구현합니다.
 -   **모니터링 및 측정 항목**: Prometheus 또는 [Google Cloud Observability](https://cloud.google.com/stackdriver/docs) (이전 Stackdriver)와 같은 모니터링 시스템에 토큰 사용량, 실행 시간 및 호출 횟수에 대한 측정 항목을 수집하고 내보냅니다.
 -   **응답 캐싱**: 요청이 이전에 이루어졌는지 확인하여 비용이 많이 들거나 시간이 오래 걸리는 AI 모델 또는 도구 호출을 건너뛰고 캐시된 응답을 반환할 수 있습니다.
 -   **요청 또는 응답 수정**: AI 모델 프롬프트에 정보를 동적으로 추가하거나 도구 출력 응답을 표준화합니다.
@@ -28,9 +28,9 @@ ADK 플러그인은 `BasePlugin` 클래스를 확장하며 에이전트 라이�
 
 ADK에는 에이전트 워크플로에 즉시 추가할 수 있는 여러 플러그인이 포함되어 있습니다.
 
-*   [**반영 및 재시도 도구**](/ko/plugins/reflect-and-retry/):
+*   [**반영 및 재시도 도구**](/ko/integrations/reflect-and-retry/):
     도구 실패를 추적하고 도구 요청을 지능적으로 재시도합니다.
-*   [**BigQuery 분석**](/ko/observability/bigquery-agent-analytics/):
+*   [**BigQuery 분석**](/ko/integrations/bigquery-agent-analytics/):
     BigQuery를 사용하여 에이전트 로깅 및 분석을 활성화합니다.
 *   [**Model Armor**](/ko/integrations/model-armor/):
     Google Cloud Model Armor 템플릿을 기반으로 사용자 입력 및 모델 출력을 필터링합니다.
@@ -63,109 +63,175 @@ ADK에는 에이전트 워크플로에 즉시 추가할 수 있는 여러 플러
 
 `BasePlugin` 클래스를 확장하고 다음 코드 예시에 표시된 대로 하나 이상의 `callback` 메서드를 추가하여 시작합니다.
 
-```py title="count_plugin.py"
-from google.adk.agents.base_agent import BaseAgent
-from google.adk.agents.callback_context import CallbackContext
-from google.adk.models.llm_request import LlmRequest
-from google.adk.plugins.base_plugin import BasePlugin
+=== "Python"
 
-class CountInvocationPlugin(BasePlugin):
-  """에이전트 및 도구 호출 횟수를 계산하는 사용자 지정 플러그인입니다."""
+    ```py title="count_plugin.py"
+    from google.adk.agents.base_agent import BaseAgent
+    from google.adk.agents.callback_context import CallbackContext
+    from google.adk.models.llm_request import LlmRequest
+    from google.adk.plugins.base_plugin import BasePlugin
 
-  def __init__(self) -> None:
-    """카운터로 플러그인을 초기화합니다."""
-    super().__init__(name="count_invocation")
-    self.agent_count: int = 0
-    self.tool_count: int = 0
-    self.llm_request_count: int = 0
+    class CountInvocationPlugin(BasePlugin):
+        """A custom plugin that counts agent and tool invocations."""
 
-  async def before_agent_callback(
-      self, *, agent: BaseAgent, callback_context: CallbackContext
-  ) -> None:
-    """에이전트 실행 횟수를 계산합니다."""
-    self.agent_count += 1
-    print(f"[Plugin] Agent run count: {self.agent_count}")
+        def __init__(self) -> None:
+            """Initialize the plugin with counters."""
+            super().__init__(name="count_invocation")
+            self.agent_count: int = 0
+            self.tool_count: int = 0
+            self.llm_request_count: int = 0
 
-  async def before_model_callback(
-      self, *, callback_context: CallbackContext, llm_request: LlmRequest
-  ) -> None:
-    """LLM 요청 횟수를 계산합니다."""
-    self.llm_request_count += 1
-    print(f"[Plugin] LLM request count: {self.llm_request_count}")
-```
+        async def before_agent_callback(
+            self, *, agent: BaseAgent, callback_context: CallbackContext
+        ) -> None:
+            """Count agent runs."""
+            self.agent_count += 1
+            print(f"[Plugin] Agent run count: {self.agent_count}")
+
+        async def before_model_callback(
+            self, *, callback_context: CallbackContext, llm_request: LlmRequest
+        ) -> None:
+            """Count LLM requests."""
+            self.llm_request_count += 1
+            print(f"[Plugin] LLM request count: {self.llm_request_count}")
+    ```
 
 === "TypeScript"
 
-```typescript title="count_plugin.ts"
-import { BaseAgent, BasePlugin, Context } from "@google/adk";
-import type { LlmRequest, LlmResponse } from "@google/adk";
-import type { Content } from "@google/genai";
+    ```typescript title="count_plugin.ts"
+    import { BaseAgent, BasePlugin, Context } from "@google/adk";
+    import type { LlmRequest, LlmResponse } from "@google/adk";
+    import type { Content } from "@google/genai";
 
-export class CountInvocationPlugin extends BasePlugin {
-    public agentCount = 0;
-    public toolCount = 0;
-    public llmRequestCount = 0;
 
-    constructor() {
-        super("count_invocation");
+    /**
+     * A custom plugin that counts agent and tool invocations.
+     */
+    export class CountInvocationPlugin extends BasePlugin {
+        public agentCount = 0;
+        public toolCount = 0;
+        public llmRequestCount = 0;
+
+        constructor() {
+            super("count_invocation");
+        }
+
+        /**
+         * Count agent runs.
+         */
+        async beforeAgentCallback(
+            agent: BaseAgent,
+            context: Context
+        ): Promise<Content | undefined> {
+            this.agentCount++;
+            console.log(`[Plugin] Agent run count: ${this.agentCount}`);
+            return undefined;
+        }
+
+        /**
+         * Count LLM requests.
+         */
+        async beforeModelCallback(
+            context: Context,
+            llmRequest: LlmRequest
+        ): Promise<LlmResponse | undefined> {
+            this.llmRequestCount++;
+            console.log(`[Plugin] LLM request count: ${this.llmRequestCount}`);
+            return undefined;
+        }
     }
-
-    async beforeAgentCallback(
-        agent: BaseAgent,
-        context: Context
-    ): Promise<Content | undefined> {
-        this.agentCount++;
-        console.log(`[Plugin] Agent run count: ${this.agentCount}`);
-        return undefined;
-    }
-
-    async beforeModelCallback(
-        context: Context,
-        llmRequest: LlmRequest
-    ): Promise<LlmResponse | undefined> {
-        this.llmRequestCount++;
-        console.log(`[Plugin] LLM request count: ${this.llmRequestCount}`);
-        return undefined;
-    }
-}
-```
+    ```
 
 === "Java"
 
-```java title="CountInvocationPlugin.java"
-import com.google.adk.agents.BaseAgent;
-import com.google.adk.agents.CallbackContext;
-import com.google.adk.models.LlmRequest;
-import com.google.adk.models.LlmResponse;
-import com.google.adk.plugins.BasePlugin;
-import com.google.genai.types.Content;
-import io.reactivex.rxjava3.core.Maybe;
+    ```java title="CountInvocationPlugin.java"
+    import com.google.adk.agents.BaseAgent;
+    import com.google.adk.agents.CallbackContext;
+    import com.google.adk.models.LlmRequest;
+    import com.google.adk.models.LlmResponse;
+    import com.google.adk.plugins.BasePlugin;
+    import com.google.genai.types.Content;
+    import io.reactivex.rxjava3.core.Maybe;
 
-public class CountInvocationPlugin extends BasePlugin {
-  public int agentCount = 0;
-  public int toolCount = 0;
-  public int llmRequestCount = 0;
+    /** A custom plugin that counts agent and tool invocations. */
+    public class CountInvocationPlugin extends BasePlugin {
+      public int agentCount = 0;
+      public int toolCount = 0;
+      public int llmRequestCount = 0;
 
-  public CountInvocationPlugin() {
-    super("count_invocation");
-  }
+      public CountInvocationPlugin() {
+        super("count_invocation");
+      }
 
-  @Override
-  public Maybe<Content> beforeAgentCallback(BaseAgent agent, CallbackContext callbackContext) {
-    agentCount++;
-    System.out.println("[Plugin] Agent run count: " + agentCount);
-    return Maybe.empty();
-  }
+      /** Count agent runs. */
+      @Override
+      public Maybe<Content> beforeAgentCallback(BaseAgent agent, CallbackContext callbackContext) {
+        agentCount++;
+        System.out.println("[Plugin] Agent run count: " + agentCount);
+        return Maybe.empty();
+      }
 
-  @Override
-  public Maybe<LlmResponse> beforeModelCallback(
-      CallbackContext callbackContext, LlmRequest.Builder llmRequest) {
-    llmRequestCount++;
-    System.out.println("[Plugin] LLM request count: " + llmRequestCount);
-    return Maybe.empty();
-  }
-}
-```
+      /** Count LLM requests. */
+      @Override
+      public Maybe<LlmResponse> beforeModelCallback(
+          CallbackContext callbackContext, LlmRequest.Builder llmRequest) {
+        llmRequestCount++;
+        System.out.println("[Plugin] LLM request count: " + llmRequestCount);
+        return Maybe.empty();
+      }
+    }
+    ```
+
+=== "Go"
+
+    ```go title="count_plugin.go"
+    package main
+
+    import (
+    	"fmt"
+
+    	"google.golang.org/adk/v2/agent"
+    	"google.golang.org/adk/v2/model"
+    	"google.golang.org/adk/v2/plugin"
+        "google.golang.org/genai"
+    )
+
+    /**
+     * A custom plugin that counts agent and tool invocations.
+     */
+    type CountInvocationPlugin struct {
+    	AgentCount      int
+    	ToolCount       int
+    	LlmRequestCount int
+    }
+
+    func NewCountInvocationPlugin() (*plugin.Plugin, error) {
+    	p := &CountInvocationPlugin{}
+    	return plugin.New(plugin.Config{
+    		Name:                "count_invocation",
+    		BeforeAgentCallback: p.BeforeAgentCallback,
+    		BeforeModelCallback: p.BeforeModelCallback,
+    	})
+    }
+
+    /**
+     * Count agent runs.
+     */
+    func (p *CountInvocationPlugin) BeforeAgentCallback(ctx agent.Context) (*genai.Content, error) {
+    	p.AgentCount++
+    	fmt.Printf("[Plugin] Agent run count: %d\n", p.AgentCount)
+    	return nil, nil
+    }
+
+    /**
+     * Count LLM requests.
+     */
+    func (p *CountInvocationPlugin) BeforeModelCallback(ctx agent.Context, req *model.LLMRequest) (*model.LLMResponse, error) {
+    	p.LlmRequestCount++
+    	fmt.Printf("[Plugin] LLM request count: %d\n", p.LlmRequestCount)
+    	return nil, nil
+    }
+    ```
 
 === "Kotlin"
 
@@ -181,178 +247,314 @@ public class CountInvocationPlugin extends BasePlugin {
 
 !!! note "Python: `Runner(plugins=...)` 대신 `App(plugins=...)` 사용"
 
-    Python에서 `Runner` 및 `InMemoryRunner`의 `plugins` 매개변수는 지원 중단되었으며 `DeprecationWarning`을 발생시킵니다. 대신 [`App`](../apps/index.md)에 `plugins`를 설정하고 해당 `App`을 `InMemoryRunner(app=app)`으로 러너에 전달하세요. `plugins`와 `app`을 모두 전달하면 `ValueError`가 발생합니다.
+    Python에서 `Runner` 및 `InMemoryRunner`의 `plugins` 매개변수는 지원 중단되었으며 `DeprecationWarning`을 발생시킵니다. 대신 [`App`](../apps/index.md)에 `plugins`를 설정하고 해당 `App`을 `InMemoryRunner(app=app)`로 러너에 전달하세요. `plugins`와 `app`을 모두 전달하면 `ValueError`가 발생합니다.
 
-```py
-from google.adk.runners import InMemoryRunner
-from google.adk import Agent
-from google.adk.apps import App
-from google.adk.tools.tool_context import ToolContext
-from google.genai import types
-import asyncio
+=== "Python"
 
-# 플러그인 가져오기.
-from .count_plugin import CountInvocationPlugin
+    ```py
+    from google.adk.runners import InMemoryRunner
+    from google.adk import Agent
+    from google.adk.apps import App
+    from google.adk.tools.tool_context import ToolContext
+    from google.genai import types
+    import asyncio
 
-async def hello_world(tool_context: ToolContext, query: str):
-  print(f'Hello world: query is [{query}]')
+    # Import the plugin.
+    from .count_plugin import CountInvocationPlugin
 
-root_agent = Agent(
-    model='gemini-flash-latest',
-    name='hello_world',
-    description='사용자 쿼리로 헬로월드를 출력합니다.',
-    instruction="""헬로월드 도구를 사용하여 헬로월드와 사용자 쿼리를 출력하십시오.
-    """,
-    tools=[hello_world],
-)
+    async def hello_world(tool_context: ToolContext, query: str):
+        print(f'Hello world: query is [{query}]')
 
-app = App(
-    name='test_app_with_plugin',
-    root_agent=root_agent,
+    root_agent = Agent(
+        model='gemini-flash-latest',
+        name='hello_world',
+        description='Prints hello world with user query.',
+        instruction="""Use hello_world tool to print hello world and user query.
+        """,
+        tools=[hello_world],
+    )
 
-    # 여기에 플러그인을 추가합니다. 여러 플러그인을 추가할 수 있습니다.
-    plugins=[CountInvocationPlugin()],
-)
+    app = App(
+        name='test_app_with_plugin',
+        root_agent=root_agent,
 
-async def main():
-  """에이전트의 메인 진입점입니다."""
-  prompt = 'hello world'
-  runner = InMemoryRunner(app=app)
+        # Add your plugin here. You can add multiple plugins.
+        plugins=[CountInvocationPlugin()],
+    )
 
-  # 나머지는 일반 ADK 러너를 시작하는 것과 동일합니다.
-  session = await runner.session_service.create_session(
-      user_id='user',
-      app_name='test_app_with_plugin',
-  )
+    async def main():
+        """Main entry point for the agent."""
+        prompt = 'hello world'
+        runner = InMemoryRunner(app=app)
 
-  async for event in runner.run_async(
-      user_id='user',
-      session_id=session.id,
-      new_message=types.Content(
-        role='user', parts=[types.Part.from_text(text=prompt)]
-      )
-  ):
-    print(f'** {event.author}로부터 이벤트를 받았습니다.')
+        # The rest is the same as starting a regular ADK runner.
+        session = await runner.session_service.create_session(
+            user_id='user',
+            app_name='test_app_with_plugin',
+        )
 
-if __name__ == "__main__":
-  asyncio.run(main())
-```
+        async for event in runner.run_async(
+            user_id='user',
+            session_id=session.id,
+            new_message=types.Content(
+                role='user', parts=[types.Part.from_text(text=prompt)]
+            )
+        ):
+            print(f'** Got event from {event.author}')
+
+    if __name__ == "__main__":
+        asyncio.run(main())
+    ```
 
 === "TypeScript"
 
-```typescript
-import { InMemoryRunner, LlmAgent, FunctionTool } from "@google/adk";
-import { z } from "zod";
-import { CountInvocationPlugin } from "./count_plugin.ts";
+    ```typescript
+    import { InMemoryRunner, LlmAgent, FunctionTool } from "@google/adk";
+    import type { Content } from "@google/genai";
+    import { z } from "zod";
 
-const HelloWorldInput = z.object({
-    query: z.string().describe("The query string to print."),
-});
+    // Import the plugin.
+    import { CountInvocationPlugin } from "./count_plugin.ts";
 
-async function helloWorld({ query }: z.infer<typeof HelloWorldInput>): Promise<{ result: string }> {
-    const output = `Hello world: query is [${query}]`;
-    console.log(output);
-    return { result: output };
-}
-
-const helloWorldTool = new FunctionTool({
-    name: "hello_world",
-    description: "Prints hello world with user query.",
-    parameters: HelloWorldInput,
-    execute: helloWorld,
-});
-
-const rootAgent = new LlmAgent({
-    model: "gemini-flash-latest",
-    name: "hello_world",
-    description: "Prints hello world with user query.",
-    instruction: `Use hello_world tool to print hello world and user query.`,
-    tools: [helloWorldTool],
-});
-
-async function main(): Promise<void> {
-    const prompt = "hello world";
-    const runner = new InMemoryRunner({
-        agent: rootAgent,
-        appName: "test_app_with_plugin",
-        plugins: [new CountInvocationPlugin()],
+    const HelloWorldInput = z.object({
+        query: z.string().describe("The query string to print."),
     });
 
-    const session = await runner.sessionService.createSession({
-        appName: "test_app_with_plugin",
-        userId: "user",
-    });
-
-    for await (const event of runner.runAsync({
-        userId: "user",
-        sessionId: session.id,
-        newMessage: { role: "user", parts: [{ text: prompt }] },
-    })) {
-        console.log(`** Got event from ${event.author}`);
+    async function helloWorld({ query }: z.infer<typeof HelloWorldInput>): Promise<{ result: string }> {
+        const output = `Hello world: query is [${query}]`;
+        console.log(output);
+        // Tools should return a string or JSON-compatible object
+        return { result: output };
     }
-}
 
-main();
-```
+    const helloWorldTool = new FunctionTool({
+        name: "hello_world",
+        description: "Prints hello world with user query.",
+        parameters: HelloWorldInput,
+        execute: helloWorld,
+    });
+
+    const rootAgent = new LlmAgent({
+        model: "gemini-flash-latest", // Preserved from your Python code
+        name: "hello_world",
+        description: "Prints hello world with user query.",
+        instruction: `Use hello_world tool to print hello world and user query.`,
+        tools: [helloWorldTool],
+    });
+
+    /**
+    * Main entry point for the agent.
+    */
+    async function main(): Promise<void> {
+        const prompt = "hello world";
+        const runner = new InMemoryRunner({
+            agent: rootAgent,
+            appName: "test_app_with_plugin",
+
+            // Add your plugin here. You can add multiple plugins.
+            plugins: [new CountInvocationPlugin()],
+        });
+
+        // The rest is the same as starting a regular ADK runner.
+        const session = await runner.sessionService.createSession({
+            userId: "user",
+            appName: "test_app_with_plugin",
+        });
+
+        // runAsync returns an async iterable stream in TypeScript
+        const runStream = runner.runAsync({
+            userId: "user",
+            sessionId: session.id,
+            newMessage: {
+            role: "user",
+            parts: [{ text: prompt }],
+            },
+        });
+
+        // Use 'for await...of' to loop through the async stream
+        for await (const event of runStream) {
+            console.log(`** Got event from ${event.author}`);
+        }
+    }
+
+    main();
+    ```
 
 === "Java"
 
-```java
-import com.google.adk.agents.LlmAgent;
-import com.google.adk.runner.InMemoryRunner;
-import com.google.adk.sessions.Session;
-import com.google.adk.tools.Annotations.Schema;
-import com.google.adk.tools.FunctionTool;
-import com.google.genai.types.Content;
-import com.google.genai.types.Part;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
+    ```java
+    import com.google.adk.agents.LlmAgent;
+    import com.google.adk.runner.InMemoryRunner;
+    import com.google.adk.sessions.Session;
+    import com.google.adk.tools.Annotations.Schema;
+    import com.google.adk.tools.FunctionTool;
+    import com.google.genai.types.Content;
+    import com.google.genai.types.Part;
+    import java.util.Collections;
+    import java.util.List;
+    import java.util.Map;
 
-public class Main {
-  public static class HelloTool {
-    @Schema(name = "hello_world", description = "Prints hello world with user query.")
-    public static Map<String, Object> helloWorld(
-        @Schema(name = "query", description = "The query string to print.") String query) {
-      String output = "Hello world: query is [" + query + "]";
-      System.out.println(output);
-      return Map.of("result", output);
-    }
-  }
+    // Import the plugin.
+    // import com.example.CountInvocationPlugin;
 
-  public static void main(String[] args) {
-    LlmAgent rootAgent = LlmAgent.builder()
-        .model("gemini-flash-latest")
-        .name("hello_world")
-        .description("Prints hello world with user query.")
-        .instruction("Use hello_world tool to print hello world and user query.")
-        .tools(FunctionTool.create(HelloTool.class, "helloWorld"))
-        .build();
+    public class Main {
 
-    InMemoryRunner runner = new InMemoryRunner(
-        rootAgent,
-        "test_app_with_plugin",
-        Collections.singletonList(new CountInvocationPlugin())
-    );
-
-    Session session = runner.sessionService().createSession(
-        "test_app_with_plugin",
-        "user"
-    ).blockingGet();
-
-    Content newContent = Content.builder()
-        .role("user")
-        .parts(List.of(Part.builder().text("hello world").build()))
-        .build();
-
-    runner.runAsync("user", session.id(), newContent).blockingForEach(event -> {
-      if (event.author() != null) {
-        System.out.println("** Got event from " + event.author());
+      public static class HelloTool {
+        @Schema(name = "hello_world", description = "Prints hello world with user query.")
+        public static Map<String, Object> helloWorld(
+            @Schema(name = "query", description = "The query string to print.") String query) {
+          String output = "Hello world: query is [" + query + "]";
+          System.out.println(output);
+          return Map.of("result", output);
+        }
       }
-    });
-  }
-}
-```
+
+      public static void main(String[] args) {
+        LlmAgent rootAgent = LlmAgent.builder()
+            .model("gemini-flash-latest")
+            .name("hello_world")
+            .description("Prints hello world with user query.")
+            .instruction("Use hello_world tool to print hello world and user query.")
+            .tools(FunctionTool.create(HelloTool.class, "helloWorld"))
+            .build();
+
+        // Add your plugin here. You can add multiple plugins.
+        InMemoryRunner runner = new InMemoryRunner(
+            rootAgent,
+            "test_app_with_plugin",
+            Collections.singletonList(new CountInvocationPlugin())
+        );
+
+        // The rest is the same as starting a regular ADK runner.
+        Session session = runner.sessionService().createSession(
+            "test_app_with_plugin",
+            "user"
+        ).blockingGet();
+
+        String prompt = "hello world";
+        Content newContent = Content.builder()
+            .role("user")
+            .parts(List.of(Part.builder().text(prompt).build()))
+            .build();
+
+        runner.runAsync(
+            "user",
+            session.id(),
+            newContent
+        ).blockingForEach(event -> {
+             if (event.author() != null) {
+                System.out.println("** Got event from " + event.author());
+            }
+        });
+      }
+    }
+    ```
+
+=== "Go"
+
+    ```go
+    package main
+
+    import (
+    	"context"
+    	"fmt"
+    	"log"
+
+    	"google.golang.org/adk/v2/agent"
+    	"google.golang.org/adk/v2/agent/llmagent"
+    	"google.golang.org/adk/v2/model/gemini"
+    	"google.golang.org/adk/v2/plugin"
+    	"google.golang.org/adk/v2/runner"
+    	"google.golang.org/adk/v2/session"
+    	"google.golang.org/adk/v2/tool"
+    	"google.golang.org/adk/v2/tool/functiontool"
+    	"google.golang.org/genai"
+    )
+
+    type helloWorldArgs struct {
+    	Query string `json:"query"`
+    }
+
+    type helloWorldResult struct {
+    	Result string `json:"result"`
+    }
+
+    func helloWorld(ctx agent.Context, args helloWorldArgs) (helloWorldResult, error) {
+    	output := fmt.Sprintf("Hello world: query is [%s]", args.Query)
+    	fmt.Println(output)
+    	return helloWorldResult{Result: output}, nil
+    }
+
+    func main() {
+    	ctx := context.Background()
+    	model, err := gemini.NewModel(ctx, "gemini-flash-latest", &genai.ClientConfig{})
+    	if err != nil {
+    		log.Fatalf("failed to create model: %v", err)
+    	}
+
+    	helloWorldTool, err := functiontool.New(functiontool.Config{
+    		Name:        "hello_world",
+    		Description: "Prints hello world with user query.",
+    	}, helloWorld)
+    	if err != nil {
+    		log.Fatalf("failed to create tool: %v", err)
+    	}
+
+    	rootAgent, err := llmagent.New(llmagent.Config{
+    		Model:       model,
+    		Name:        "hello_world",
+    		Description: "Prints hello world with user query.",
+    		Instruction: "Use hello_world tool to print hello world and user query.",
+    		Tools:       []tool.Tool{helloWorldTool},
+    	})
+    	if err != nil {
+    		log.Fatalf("failed to create agent: %v", err)
+    	}
+
+    	// Create your plugin.
+    	countPlugin, err := NewCountInvocationPlugin()
+    	if err != nil {
+    		log.Fatalf("failed to create plugin: %v", err)
+    	}
+
+    	sessionService := session.InMemoryService()
+    	// Add your plugin here. You can add multiple plugins.
+    	r, err := runner.New(runner.Config{
+    		AppName:        "test_app_with_plugin",
+    		Agent:          rootAgent,
+    		SessionService: sessionService,
+    		PluginConfig: runner.PluginConfig{
+    			Plugins: []*plugin.Plugin{countPlugin},
+    		},
+    	})
+    	if err != nil {
+    		log.Fatalf("failed to create runner: %v", err)
+    	}
+
+    	// The rest is the same as starting a regular ADK runner.
+    	sessResp, err := sessionService.Create(ctx, &session.CreateRequest{
+    		AppName: "test_app_with_plugin",
+    		UserID:  "user",
+    	})
+    	if err != nil {
+    		log.Fatalf("failed to create session: %v", err)
+    	}
+    	sess := sessResp.Session
+
+    	prompt := "hello world"
+    	input := genai.NewContentFromText(prompt, genai.RoleUser)
+
+    	for event, err := range r.Run(ctx, "user", sess.ID(), input, agent.RunConfig{}) {
+    		if err != nil {
+    			log.Printf("AGENT_ERROR: %v", err)
+    			continue
+    		}
+    		if event.Author != "" {
+    			fmt.Printf("** Got event from %s\n", event.Author)
+    		}
+    	}
+    }
+    ```
 
 === "Kotlin"
 
@@ -368,19 +570,31 @@ adk web --extra_plugins=google.adk.plugins.LoggingPlugin /path/to/agents
 
 ### 플러그인으로 에이전트 실행
 
-평소처럼 에이전트를 실행하면 됩니다. 다음은 명령줄에서 실행하는 방법입니다.
+평소처럼 플러그인을 실행하면 됩니다. 다음은 명령줄에서 실행하는 방법입니다.
 
-```sh
-python3 -m path.to.main
-```
+=== "Python"
 
-**Java**
+    ```sh
+    python3 -m path.to.main.py
+    ```
 
-```sh
-./mvnw -q clean compile exec:java -Dexec.mainClass="com.example.Main"
-```
+=== "TypeScript"
 
-플러그인은 [ADK 웹 인터페이스](../evaluate/#1-adk-web-run-evaluations-via-the-web-ui)에서 지원되지 않습니다. ADK 워크플로에서 플러그인을 사용하는 경우 웹 인터페이스 없이 워크플로를 실행해야 합니다.
+    ```sh
+    npx ts-node path.to.main.ts
+    ```
+
+=== "Java"
+
+    ```sh
+    ./mvnw -q clean compile exec:java -Dexec.mainClass="com.example.Main"
+    ```
+
+=== "Go"
+
+    ```sh
+    go run path/to/main.go
+    ```
 
 이전에 설명한 에이전트의 출력은 다음과 비슷해야 합니다.
 
@@ -399,11 +613,11 @@ ADK 에이전트 실행에 대한 자세한 내용은 [에이전트 런타임](/
 
 ## 플러그인으로 워크플로 빌드
 
-플러그인 콜백 훅은 에이전트의 실행 라이프사이클을 가로채고, 수정하고, 나아가 제어하는 로직을 구현하기 위한 메커니즘입니다. 각 훅은 플러그인 클래스에서 구현할 수 있는 특정 메서드로, 중요한 시점에 코드를 실행할 수 있습니다. 훅의 반환 값과 컨텍스트 처리 방식에 따라 다음과 같은 작동 모드를 사용할 수 있습니다.
+플러그인 콜백 훅은 에이전트의 실행 라이프사이클을 가로채고, 수정하고, 나아가 제어하는 로직을 구현하기 위한 메커니즘입니다. 각 훅은 플러그인 클래스에서 구현할 수 있는 특정 메서드로, 중요한 시점에 코드를 실행할 수 있습니다. 훅의 반환 값에 따라 다음과 같은 작동 모드를 사용할 수 있습니다.
 
 -   **관찰**: 반환 값이 없는 훅(`None`)을 구현합니다. 이 방식은 로깅이나 측정항목 수집과 같은 작업에 사용되며, 에이전트 워크플로가 중단 없이 다음 단계로 진행되도록 합니다. 예를 들어 플러그인의 `after_tool_callback`을 사용하여 디버깅을 위해 모든 도구의 결과를 로깅할 수 있습니다.
 -   **개입**: 훅을 구현하고 값을 반환합니다. 이 방식은 워크플로를 조기 종료(단축 실행)합니다. `Runner`는 처리를 중단하고 후속 플러그인과 모델 호출 등 원래 의도된 작업을 건너뛰며, 플러그인 콜백의 반환 값을 결과로 사용합니다. 대표적인 사용 사례는 캐시된 `LlmResponse`를 반환하도록 `before_model_callback`을 구현하여 중복되고 비용이 많이 드는 API 호출을 방지하는 것입니다.
--   **수정**: 훅을 구현하고 컨텍스트 객체를 수정합니다. 이 방식은 실행될 모듈의 동작을 중단하지 않으면서 해당 모듈에 전달될 컨텍스트 데이터를 수정할 수 있도록 합니다. 예를 들어 모델 객체 실행을 위해 표준화된 프롬프트 텍스트를 추가할 수 있습니다.
+-   **수정**: 훅을 구현하고 Context 객체를 수정합니다. 이 방식은 실행될 모듈의 동작을 중단하지 않으면서 해당 모듈에 전달될 컨텍스트 데이터를 수정할 수 있도록 합니다. 예를 들어 Model 객체 실행을 위해 표준화된 프롬프트 텍스트를 추가할 수 있습니다.
 
 **주의:** 플러그인 콜백 함수는 객체 수준에서 구현된 콜백보다 우선합니다. 즉, 플러그인 수준 콜백 코드는 에이전트, 모델 또는 도구 객체 콜백이 실행되기 *전에* 실행됩니다. 또한 플러그인 수준 에이전트 콜백이 비어 있지 않은(`None`이 아닌) 응답을 반환하면 에이전트, 모델 또는 도구 수준 콜백은 *실행되지 않습니다* (건너뜀).
 
@@ -477,7 +691,7 @@ Python에서 둘 이상의 플러그인을 등록할 때는 다음 동작에 유
 
 ### 사용자 메시지 콜백 { #user-message-callbacks }
 
-*사용자 메시지* 콜백(`on_user_message_callback`)은 사용자가 메시지를 보낼 때 발생합니다. `on_user_message_callback`은 실행되는 첫 번째 훅으로, 초기 입력을 검사하거나 수정할 기회를 제공합니다.
+*사용자 메시지* 콜백(`on_user_message_callback`)은 사용자가 메시지를 보낼 때 발생합니다. `on_user_message_callback`은 실행되는 첫 번째 훅으로, 초기 입력을 검사하거나 수정할 기회를 제공합니다.\
 
 -   **실행 시점:** `runner.run()` 직후, 다른 처리 이전에 발생합니다.
 -   **목적:** 사용자의 원시 입력을 검사하거나 수정하는 첫 번째 기회입니다.
@@ -485,13 +699,15 @@ Python에서 둘 이상의 플러그인을 등록할 때는 다음 동작에 유
 
 다음 코드 예시는 이 콜백의 기본 구문을 보여줍니다.
 
-```py
-async def on_user_message_callback(
-    self,
-    *,
-    invocation_context: InvocationContext,
-    user_message: types.Content,
-) -> Optional[types.Content]:
+=== "Python"
+
+    ```py
+    async def on_user_message_callback(
+        self,
+        *,
+        invocation_context: InvocationContext,
+        user_message: types.Content,
+    ) -> Optional[types.Content]:
         ...
     ```
 
@@ -502,32 +718,46 @@ async def on_user_message_callback(
         invocationContext: InvocationContext,
         user_message: Content
     ): Promise<Content | undefined> {
-      // 여기에 구현을 작성합니다
+      // Your implementation here
     }
     ```
 
-```java
-@Override
-public Maybe<Content> onUserMessageCallback(
-  InvocationContext invocationContext, Content userMessage) {
-  return Maybe.empty();
-}
-```
+=== "Java"
+
+    ```java
+    @Override
+    public Maybe<Content> onUserMessageCallback(
+      InvocationContext invocationContext, Content userMessage) {
+      // Your implementation here
+      return Maybe.empty();
+    }
+    ```
+
+=== "Go"
+
+    ```go
+    func (p *MyPlugin) OnUserMessageCallback(ctx agent.InvocationContext, msg *genai.Content) (*genai.Content, error) {
+      // Your implementation here
+      return nil, nil
+    }
+    ```
 
 ### 러너 시작 콜백 { #runner-start-callbacks }
 
 *러너 시작* 콜백(`before_run_callback`)은 `Runner` 객체가 잠재적으로 수정된 사용자 메시지를 받아 실행을 준비할 때 발생합니다. `before_run_callback`은 여기서 실행되어 에이전트 로직이 시작되기 전에 전역 설정을 허용합니다.
 
--   **실행 시점:** 사용자 메시지가 처리된 후 에이전트 실행이 시작되기 전에 발생합니다.
+-   **실행 시점:** `on_user_message_callback` 이후 `Runner`가 실행을 준비하고 에이전트 로직이 시작되기 전에 발생합니다.
 -   **목적:** 호출이 실행되기 전의 전역 설정 또는 초기화입니다.
 -   **흐름 제어:** `types.Content` 객체를 반환하여 **실행을 중지**합니다. `Runner`가 조기에 종료되고 해당 콘텐츠를 결과로 하여 실행을 마칩니다. Python에서는 이 조기 종료가 `LlmAgent` 또는 `Workflow`를 포함한 모든 루트 에이전트에 적용됩니다. 정상적으로 진행하려면 `None`을 반환합니다.
 
 다음 코드 예시는 이 콜백의 기본 구문을 보여줍니다.
 
-```py
-async def before_run_callback(
-    self, *, invocation_context: InvocationContext
-) -> Optional[types.Content]:
+=== "Python"
+
+    ```py
+    async def before_run_callback(
+        self, *, invocation_context: InvocationContext
+    ) -> Optional[types.Content]:
         ...
     ```
 
@@ -535,16 +765,28 @@ async def before_run_callback(
 
     ```typescript
     async beforeRunCallback(invocationContext: InvocationContext): Promise<Content | undefined> {
-      // 여기에 구현을 작성합니다
+      // Your implementation here
     }
     ```
 
-```java
-@Override
-public Maybe<Content> beforeRunCallback(InvocationContext invocationContext) {
-  return Maybe.empty();
-}
-```
+=== "Java"
+
+    ```java
+    @Override
+    public Maybe<Content> beforeRunCallback(InvocationContext invocationContext) {
+      // Your implementation here
+      return Maybe.empty();
+    }
+    ```
+
+=== "Go"
+
+    ```go
+    func (p *MyPlugin) BeforeRunCallback(ctx agent.InvocationContext) (*genai.Content, error) {
+      // Your implementation here
+      return nil, nil
+    }
+    ```
 
 ### 에이전트 실행 콜백 { #agent-execution-callbacks }
 
@@ -574,18 +816,20 @@ public Maybe<Content> beforeRunCallback(InvocationContext invocationContext) {
     -   `LlmResponse` 객체를 반환하여 **예외를 억제**하고 대체 결과를 제공합니다.
     -   `None`을 반환하여 원래 예외가 발생하도록 허용합니다.
 
-**참고**: 모델 객체의 실행이 `LlmResponse`를 반환하면 시스템은 실행 흐름을 재개하고 `after_model_callback`이 정상적으로 트리거됩니다.
+**참고**: 모델 객체의 실행이 `LlmResponse`를 반환하면 시스템은 실행 흐름을 재개하고 `after_model_callback`이 정상적으로 트리ガー됩니다.
 
 다음 코드 예시는 이 콜백의 기본 구문을 보여줍니다.
 
-```py
-async def on_model_error_callback(
-    self,
-    *,
-    callback_context: CallbackContext,
-    llm_request: LlmRequest,
-    error: Exception,
-) -> Optional[LlmResponse]:
+=== "Python"
+
+    ```py
+    async def on_model_error_callback(
+        self,
+        *,
+        callback_context: CallbackContext,
+        llm_request: LlmRequest,
+        error: Exception,
+    ) -> Optional[LlmResponse]:
         ...
     ```
 
@@ -597,17 +841,29 @@ async def on_model_error_callback(
         llmRequest: LlmRequest,
         error: Error
     ): Promise<LlmResponse | undefined> {
-        // 여기에 구현을 작성합니다
+        // Your implementation here
     }
     ```
 
-```java
-@Override
-public Maybe<LlmResponse> onModelErrorCallback(
-  CallbackContext callbackContext, LlmRequest.Builder llmRequest, Throwable error) {
-  return Maybe.empty();
-}
-```
+=== "Java"
+
+    ```java
+    @Override
+    public Maybe<LlmResponse> onModelErrorCallback(
+      CallbackContext callbackContext, LlmRequest.Builder llmRequest, Throwable error) {
+      // Your implementation here
+      return Maybe.empty();
+    }
+    ```
+
+=== "Go"
+
+    ```go
+    func (p *MyPlugin) OnModelErrorCallback(ctx agent.Context, req *model.LLMRequest, err error) (*model.LLMResponse, error) {
+      // Your implementation here
+      return nil, nil
+    }
+    ```
 
 ### 도구 콜백 { #tool-callbacks }
 
@@ -615,7 +871,7 @@ public Maybe<LlmResponse> onModelErrorCallback(
 
 -   에이전트가 도구를 실행하면 `before_tool_callback`이 먼저 실행됩니다.
 -   도구가 성공적으로 실행되면 `after_tool_callback`이 다음으로 실행됩니다.
--   도구가 예외를 발생시키면 `on_tool_error_callback`이 대신 트리거되어 실패를 처리할 기회를 제공합니다. `on_tool_error_callback`이 dict를 반환하면 `after_tool_callback`이 정상적으로 트리거됩니다.
+-   도구가 예외를 발생시키면 `on_tool_error_callback`이 대신 트리거되어 실패를 처리할 기회를 제공합니다. `on_tool_error_callback`이 dict를 반환하면 `after_tool_callback`이 정상적으로 트리ガー됩니다.
 
 **주의:** 이러한 콜백을 구현하는 플러그인은 도구 수준 콜백이 실행되기 *전에* 실행됩니다. 또한 플러그인 수준 도구 콜백이 `None` 또는 null 응답 이외의 다른 값을 반환하면 도구 수준 콜백은 *실행되지 않습니다* (건너뜀).
 
@@ -627,19 +883,20 @@ public Maybe<LlmResponse> onModelErrorCallback(
 -   **목적:** 특정 도구 예외(`APIError`와 같은)를 포착하고, 실패를 로깅하고, LLM에 사용자 친화적인 오류 메시지를 다시 제공합니다.
 -   **흐름 제어:** `dict`를 반환하여 **예외를 억제**하고 대체 결과를 제공합니다. `None`을 반환하여 원래 예외가 발생하도록 허용합니다.
 
-**참고**: `dict`를 반환하면 실행 흐름이 재개되고 `after_tool_callback`이 정상적으로 트리거됩니다.
+**참고**: `dict`를 반환하면 실행 흐름이 재개되고 `after_tool_callback`이 정상적으로 트리ガー됩니다.
 
 다음 코드 예시는 이 콜백의 기본 구문을 보여줍니다.
 
-```py
-async def on_tool_error_callback(
-    self,
-    *,
-    tool: BaseTool,
-    tool_args: dict[str, Any],
-    tool_context: ToolContext,
-    error: Exception,
-) -> Optional[dict]:
+=== "Python"
+    ```py
+    async def on_tool_error_callback(
+        self,
+        *,
+        tool: BaseTool,
+        tool_args: dict[str, Any],
+        tool_context: ToolContext,
+        error: Exception,
+    ) -> Optional[dict]:
         ...
     ```
 
@@ -652,17 +909,29 @@ async def on_tool_error_callback(
         context: Context,
         error: Error
     ): Promise<{ [key:string]: any } | undefined> {
-        // 여기에 구현을 작성합니다
+        // Your implementation here
     }
     ```
 
-```java
-@Override
-public Maybe<Map<String, Object>> onToolErrorCallback(
-  BaseTool tool, Map<String, Object> toolArgs, ToolContext toolContext, Throwable error) {
-  return Maybe.empty();
-}
-```
+=== "Java"
+
+    ```java
+    @Override
+    public Maybe<Map<String, Object>> onToolErrorCallback(
+      BaseTool tool, Map<String, Object> toolArgs, ToolContext toolContext, Throwable error) {
+      // Your implementation here
+      return Maybe.empty();
+    }
+    ```
+
+=== "Go"
+
+    ```go
+    func (p *MyPlugin) OnToolErrorCallback(ctx agent.Context, t tool.Tool, args map[string]any, err error) (map[string]any, error) {
+      // Your implementation here
+      return nil, nil
+    }
+    ```
 
 ### 이벤트 콜백 { #event-callbacks }
 
@@ -674,10 +943,12 @@ public Maybe<Map<String, Object>> onToolErrorCallback(
 
 다음 코드 예시는 이 콜백의 기본 구문을 보여줍니다.
 
-```py
-async def on_event_callback(
-    self, *, invocation_context: InvocationContext, event: Event
-) -> Optional[Event]:
+=== "Python"
+
+    ```py
+    async def on_event_callback(
+        self, *, invocation_context: InvocationContext, event: Event
+    ) -> Optional[Event]:
         ...
     ```
 
@@ -688,16 +959,28 @@ async def on_event_callback(
         invocationContext: InvocationContext,
         event: Event
     ): Promise<Event | undefined> {
-        // 여기에 구현을 작성합니다
+        // Your implementation here
     }
     ```
 
-```java
-@Override
-public Maybe<Event> onEventCallback(InvocationContext invocationContext, Event event) {
-  return Maybe.empty();
-}
-```
+=== "Java"
+
+    ```java
+    @Override
+    public Maybe<Event> onEventCallback(InvocationContext invocationContext, Event event) {
+      // Your implementation here
+      return Maybe.empty();
+    }
+    ```
+
+=== "Go"
+
+    ```go
+    func (p *MyPlugin) OnEventCallback(ctx agent.InvocationContext, event *session.Event) (*session.Event, error) {
+      // Your implementation here
+      return nil, nil
+    }
+    ```
 
 ### 러너 종료 콜백 { #runner-end-callbacks }
 
@@ -709,10 +992,12 @@ public Maybe<Event> onEventCallback(InvocationContext invocationContext, Event e
 
 다음 코드 예시는 이 콜백의 기본 구문을 보여줍니다.
 
-```py
-async def after_run_callback(
-    self, *, invocation_context: InvocationContext
-) -> None:
+=== "Python"
+
+    ```py
+    async def after_run_callback(
+        self, *, invocation_context: InvocationContext
+    ) -> None:
         ...
     ```
 
@@ -720,16 +1005,27 @@ async def after_run_callback(
 
     ```typescript
     async afterRunCallback(invocationContext: InvocationContext): Promise<void> {
-        // 여기에 구현을 작성합니다
+        // Your implementation here
     }
     ```
 
-```java
-@Override
-public Completable afterRunCallback(InvocationContext invocationContext) {
-  return Completable.complete();
-}
-```
+=== "Java"
+
+    ```java
+    @Override
+    public Completable afterRunCallback(InvocationContext invocationContext) {
+      // Your implementation here
+      return Completable.complete();
+    }
+    ```
+
+=== "Go"
+
+    ```go
+    func (p *MyPlugin) AfterRunCallback(ctx agent.InvocationContext) {
+      // Your implementation here
+    }
+    ```
 
 Python에서 ADK는 플러그인에 두 가지 라이프사이클 이벤트를 추가로 알립니다.
 
@@ -742,7 +1038,7 @@ Go에서는 프로세스가 종료되기 전에 플러시해야 하는 버퍼링
 p, err := plugin.New(plugin.Config{
 	Name: "my_plugin",
 	CloseFunc: func() error {
-		// 여기에서 버퍼를 플러시하고 클라이언트를 해제합니다.
+		// Flush buffers and release clients here.
 		return nil
 	},
 })
@@ -751,63 +1047,6 @@ if err != nil {
 }
 defer p.Close()
 ```
-
-## 언어별 빠른 참고
-
-주요 플러그인 콜백의 언어별 메서드 시그니처 예시는 다음과 같습니다.
-
-### 사용자 메시지 콜백 예시
-
-=== "Python"
-
-    ```python
-    async def on_user_message_callback(self, *, invocation_context, user_message):
-        return user_message
-    ```
-
-=== "TypeScript"
-
-    ```typescript
-    async onUserMessageCallback(invocationContext, userMessage) {
-      return userMessage;
-    }
-    ```
-
-=== "Java"
-
-    ```java
-    @Override
-    public Maybe<Content> onUserMessageCallback(
-      InvocationContext invocationContext, Content userMessage) {
-      return Maybe.empty();
-    }
-    ```
-
-### 러너 종료 콜백 예시
-
-=== "Python"
-
-    ```python
-    async def after_run_callback(self, *, invocation_context):
-        return None
-    ```
-
-=== "TypeScript"
-
-    ```typescript
-    async afterRunCallback(invocationContext) {
-      // cleanup
-    }
-    ```
-
-=== "Java"
-
-    ```java
-    @Override
-    public Completable afterRunCallback(InvocationContext invocationContext) {
-      return Completable.complete();
-    }
-    ```
 
 ## 다음 단계
 

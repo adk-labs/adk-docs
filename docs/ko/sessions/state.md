@@ -21,7 +21,7 @@
 
     * 데이터는 `key: value`로 저장됩니다.
     * **키(Keys):** 항상 문자열(`str`)입니다. 명확한 이름을 사용하세요 (예: `'departure_city'`, `'user:language_preference'`).
-    * **값(Values):** **직렬화 가능**해야 합니다. 이는 `SessionService`에 의해 쉽게 저장되고 로드될 수 있음을 의미합니다. 문자열, 숫자, 불리언, 그리고 *오직* 이러한 기본 타입만 포함하는 단순한 리스트나 딕셔너리와 같은 특정 언어(Python/Go/Java)의 기본 타입을 사용하세요. (정확한 세부 정보는 API 문서를 참고하세요).
+    * **값(Values):** **직렬화 가능**해야 합니다. 이는 `SessionService`에 의해 쉽게 저장되고 로드될 수 있음을 의미합니다. 문자열, 숫자, 불리언, 그리고 *오직* 이러한 기본 타입만 포함하는 단순한 리스트나 딕셔너리와 같은 특정 언어(Python/Go/Java/TypeScript)의 기본 타입을 사용하세요. (정확한 세부 정보는 API 문서를 참고하세요).
     * **⚠️ 복잡한 객체 사용 피하기:** **직렬화 불가능한 객체**(사용자 정의 클래스 인스턴스, 함수, 연결 등)를 상태에 직접 저장하지 마세요. 필요한 경우 단순 식별자를 저장하고, 복잡한 객체는 별도 저장소에서 조회하세요.
 
 2. **가변성: 변경 가능함**
@@ -36,7 +36,7 @@
       * `DatabaseSessionService` / `VertexAiSessionService`: **영속성 있음.** 상태가 안정적으로 저장됩니다.
 
 !!! note "참고"
-    기본 요소에 대한 특정 매개변수나 메서드 이름은 SDK 언어에 따라 약간 다를 수 있습니다(예: Python의 `session.state['current_intent'] = 'book_flight'`, Go의 `context.State().Set("current_intent", "book_flight")`, Java의 `session.state().put("current_intent", "book_flight)`). 자세한 내용은 언어별 API 문서를 참고하세요.
+    기본 요소에 대한 특정 매개변수나 메서드 이름은 SDK 언어에 따라 약간 다를 수 있습니다(예: Python의 `session.state['current_intent'] = 'book_flight'`, Go의 `context.State().Set("current_intent", "book_flight")`, Java의 `session.state().put("current_intent", "book_flight)`, TypeScript의 `context.state.set("current_intent", "book_flight")`). 자세한 내용은 언어별 API 문서를 참고하세요.
 
 ### 접두사를 사용한 상태 구성: 범위의 중요성
 
@@ -54,6 +54,7 @@
     * **범위:** `user_id`에 연결되며, 해당 사용자의 (동일한 `app_name` 내의) *모든* 세션에서 공유됩니다.
     * **영속성:** `Database` 또는 `VertexAI`에서 영속적입니다. (`InMemory`에 의해 저장되지만 재시작 시 손실됩니다).
     * **사용 사례:** 사용자 선호도(예: `'user:theme'`), 프로필 세부 정보(예: `'user:name'`).
+    * **세션 없이 읽기:** Python에서 `await session_service.get_user_state(app_name=..., user_id=...)`는 `user:` 접두사가 제거된 사용자 범위 키를 반환하므로 세션이 존재하기 전에 해당 키를 읽을 수 있습니다. 단, `VertexAiSessionService`는 예외로, Agent Runtime API가 세션과 독립적으로 사용자 상태를 제공하지 않으므로 항상 `NotImplementedError`를 발생시킵니다. 이 경우 대신 `list_sessions`로 세션을 나열하고 각 결과에 대해 `get_session`을 호출하세요.
     * **예시:** `session.state['user:preferred_language'] = 'fr'`
 
 * **`app:` 접두사 (앱 상태):**
@@ -102,6 +103,22 @@
     # "고양이에 대한 짧은 이야기를 작성하되, 주제는 friendship에 초점을 맞추세요."
     ```
 
+=== "TypeScript"
+
+    ```typescript
+    import { LlmAgent } from "@google/adk";
+
+    const storyGenerator = new LlmAgent({
+        name: "StoryGenerator",
+        model: "gemini-flash-latest",
+        instruction: "Write a short story about a cat, focusing on the theme: {topic}."
+    });
+
+    // session.state['topic']이 "friendship"으로 설정되었다고 가정하면, LLM은
+    // 다음 지침을 받게 됩니다:
+    // "Write a short story about a cat, focusing on the theme: friendship."
+    ```
+
 === "Go"
 
     ```go
@@ -115,13 +132,13 @@
 
     LlmAgent storyGenerator = LlmAgent.builder()
         .name("StoryGenerator")
-        .model("gemini-flash-latest")
-        .instruction("고양이에 대한 짧은 이야기를 작성하되, 주제는 " + topic + "에 초점을 맞추세요.")
+        .model(geminiModel)
+        .instruction("Write a short story about a cat, focusing on the theme: " + topic)
         .build();
 
     // session.state().put("topic", "friendship")라고 가정하면, LLM은
     // 다음 지침을 받게 됩니다:
-    // "고양이에 대한 짧은 이야기를 작성하되, 주제는 friendship에 초점을 맞추세요."
+    // "Write a short story about a cat, focusing on the theme: friendship."
     ```
 
 === "Kotlin"
@@ -324,8 +341,8 @@
     print(f"초기 상태: {session.state}")
 
     # --- 에이전트 실행 ---
-    # Runner가 append_event 호출을 처리하며, 이 때 output_key를 사용하여
-    # state_delta를 자동으로 생성합니다.
+    # 에이전트는 output_key를 사용하여 응답을 이벤트의 state_delta에 기록하고,
+    # Runner는 해당 이벤트를 append_event에 전달하여 세션 상태에 델타를 적용합니다.
     user_message = Content(parts=[Part(text="Hello")])
     for event in runner.run(user_id=user_id,
                             session_id=session_id,
@@ -334,15 +351,60 @@
           print(f"에이전트가 응답했습니다.") # 응답 텍스트는 event.content에도 있음
 
     # --- 업데이트된 상태 확인 ---
-    updated_session = await session_service.get_session(app_name=APP_NAME, user_id=USER_ID, session_id=session_id)
+    updated_session = await session_service.get_session(app_name=app_name, user_id=user_id, session_id=session_id)
     print(f"에이전트 실행 후 상태: {updated_session.state}")
-    # 예상 출력: {'last_greeting': '안녕하세요! 무엇을 도와드릴까요?'}
+    # 예상 출력: {'last_greeting': 'Hello there! How can I help you today?'}
     ```
 
-=== "Java"
+=== "TypeScript"
 
-    ```java
-    --8<-- "examples/java/snippets/src/main/java/state/GreetingAgentExample.java:full_code"
+    ```typescript
+    import { LlmAgent, Runner, InMemorySessionService, isFinalResponse } from "@google/adk";
+    import { Content } from "@google/genai";
+
+    // outputKey로 에이전트 정의
+    const greetingAgent = new LlmAgent({
+        name: "Greeter",
+        model: "gemini-flash-latest",
+        instruction: "Generate a short, friendly greeting.",
+        outputKey: "last_greeting" // 응답을 state['last_greeting']에 저장
+    });
+
+    // --- Runner 및 Session 설정 ---
+    const appName = "state_app";
+    const userId = "user1";
+    const sessionId = "session1";
+    const sessionService = new InMemorySessionService();
+    const runner = new Runner({
+        agent: greetingAgent,
+        appName: appName,
+        sessionService: sessionService
+    });
+    const session = await sessionService.createSession({
+        appName,
+        userId,
+        sessionId
+    });
+    console.log(`Initial state: ${JSON.stringify(session.state)}`);
+
+    // --- 에이전트 실행 ---
+    // Runner가 appendEvent 호출을 처리하며, 이때 outputKey를 사용하여
+    // stateDelta를 자동으로 생성합니다.
+    const userMessage: Content = { parts: [{ text: "Hello" }] };
+    for await (const event of runner.runAsync({
+        userId,
+        sessionId,
+        newMessage: userMessage
+    })) {
+        if (isFinalResponse(event)) {
+          console.log("Agent responded."); // 응답 텍스트는 event.content에도 있음
+        }
+    }
+
+    // --- 업데이트된 상태 확인 ---
+    const updatedSession = await sessionService.getSession({ appName, userId, sessionId });
+    console.log(`State after agent run: ${JSON.stringify(updatedSession?.state)}`);
+    // 예상 출력: {"last_greeting":"Hello there! How can I help you today?"}
     ```
 
 === "Go"
@@ -351,7 +413,13 @@
     --8<-- "examples/go/snippets/sessions/state_example/state_example.go:greeting"
     ```
 
-내부적으로 `Runner`는 `output_key`를 사용하여 `state_delta`가 포함된 필요한 `EventActions`를 생성하고 `append_event`를 호출합니다.
+=== "Java"
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/state/GreetingAgentExample.java:full_code"
+    ```
+
+내부적으로 에이전트 자체는 `output_key`를 사용하여 생성하는 이벤트의 `EventActions` 내 `state_delta`에 응답을 기록하며, `Runner`는 해당 이벤트를 `SessionService`의 `append_event`에 전달하여 델타를 적용합니다.
 
 **2. 표준 방법: `EventActions.state_delta` (복잡한 업데이트용)**
 
@@ -409,6 +477,61 @@
     # 참고: 'temp:validation_needed'는 존재하지 않음.
     ```
 
+=== "TypeScript"
+
+    ```typescript
+    import { InMemorySessionService, createEvent, createEventActions } from "@google/adk";
+
+    // --- 설정 ---
+    const sessionService = new InMemorySessionService();
+    const appName = "state_app_manual";
+    const userId = "user2";
+    const sessionId = "session2";
+    const session = await sessionService.createSession({
+        appName,
+        userId,
+        sessionId,
+        state: { "user:login_count": 0, "task_status": "idle" }
+    });
+    console.log(`Initial state: ${JSON.stringify(session.state)}`);
+
+    // --- 상태 변경 정의 ---
+    const currentTime = Date.now();
+    const stateChanges = {
+        "task_status": "active",              // 세션 상태 업데이트
+        "user:login_count": (session.state["user:login_count"] as number || 0) + 1, // 사용자 상태 업데이트
+        "user:last_login_ts": currentTime,   // 사용자 상태 추가
+        "temp:validation_needed": true        // 임시 상태 추가 (폐기될 예정)
+    };
+
+    // --- Actions를 포함한 이벤트 생성 ---
+    const actionsWithUpdate = createEventActions({
+        stateDelta: stateChanges,
+    });
+    // 이 이벤트는 에이전트 응답뿐만 아니라 내부 시스템 작업을 나타낼 수 있습니다
+    const systemEvent = createEvent({
+        invocationId: "inv_login_update",
+        author: "system", // 또는 'agent', 'tool' 등
+        actions: actionsWithUpdate,
+        timestamp: currentTime
+        // content는 null이거나 수행된 작업을 나타낼 수 있음
+    });
+
+    // --- 이벤트 추가 (이것이 상태를 업데이트함) ---
+    await sessionService.appendEvent({ session, event: systemEvent });
+    console.log("`appendEvent` called with explicit state delta.");
+
+    // --- 업데이트된 상태 확인 ---
+    const updatedSession = await sessionService.getSession({
+        appName,
+        userId,
+        sessionId
+    });
+    console.log(`State after event: ${JSON.stringify(updatedSession?.state)}`);
+    // 예상: {"user:login_count":1,"task_status":"active","user:last_login_ts":<timestamp>}
+    // 참고: 'temp:validation_needed'는 존재하지 않음.
+    ```
+
 === "Go"
 
     ```go
@@ -446,7 +569,8 @@
 
     ```python
     # 에이전트 콜백 또는 도구 함수 내에서
-    from google.adk.agents import CallbackContext # 또는 ToolContext
+    from google.adk.agents.callback_context import CallbackContext
+    # 또는 동일하게: from google.adk.tools.tool_context import ToolContext
 
     def my_callback_or_tool_function(context: CallbackContext, # 또는 ToolContext
                                      # ... 다른 매개변수들 ...

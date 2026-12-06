@@ -13,19 +13,23 @@ catalog_tags: ["data","mcp"]
 
 [adk-redis 統合](https://github.com/redis-developer/adk-redis) は、ADK
 エージェントを [Redis](https://redis.io/) に接続します。Redis インデックス
-上の RedisVL ベース検索ツール、[Redis Agent Memory Server](https://github.com/redis/agent-memory-server)
-を通じた永続セッションと長期メモリ、LLM レスポンスとツール結果のための
-セマンティックキャッシュを利用できます。Redis はマネージドサービスまたは
-セルフホスト（RediSearch モジュールを有効化した Redis 8.4 以降）で
-実行できます。
+上の RedisVL ベース検索ツール、永続セッションと長期メモリ、LLM レスポンスと
+ツール結果のためのセマンティックキャッシュを利用できます。セッションとメモリは
+マネージドの [Redis Agent Memory](https://redis.io/docs/latest/integrate/google-adk/redis-agent-memory/)
+（デフォルト）またはセルフホストの
+[Agent Memory Server](https://github.com/redis/agent-memory-server)
+上で動作し、サービスごとに `backend` フィールドで選択します。Redis は
+マネージドサービスまたはセルフホスト（RediSearch モジュールを有効化した
+Redis 8.4 以降）で実行できます。
 
 この統合にはいくつかの使い方があります。
 
 | アプローチ | 説明 |
 |----------|------|
 | **RedisVL MCP** | ADK のネイティブ `McpToolset` を実行中の [`rvl mcp`](https://docs.redisvl.com/en/latest/user_guide/how_to_guides/mcp.html) サーバーに接続します。スキーマ対応フィルターと返却フィールドヒントを備えた `search-records`（vector / fulltext / hybrid）と `upsert-records` を公開します。 |
-| **Session + Memory サービス** | Agent Memory Server をバックエンドとする ADK `BaseSessionService` と `BaseMemoryService` の実装、`RedisWorkingMemorySessionService` と `RedisLongTermMemoryService` です。 |
-| **Sessions + Memory MCP** | ADK のネイティブ `McpToolset` を SSE 経由で [Agent Memory Server](https://github.com/redis/agent-memory-server) の MCP エンドポイントに接続します。エージェントは `search_long_term_memory`、`create_long_term_memories`、`memory_prompt` に直接ツールとしてアクセスできます。 |
+| **Session + Memory サービス** | ADK の `BaseSessionService` と `BaseMemoryService` を実装する `RedisSessionMemoryService` と `RedisLongTermMemoryService` です。マネージドの Redis Agent Memory（デフォルト）またはセルフホストの Agent Memory Server をバックエンドとして使用し、`backend` フィールドで選択します。 |
+| **Memory tools** | LLM が長期メモリを検索、作成、管理できるようにする 6 つの `BaseTool` サブクラス（`SearchMemoryTool`、`CreateMemoryTool`、`GetMemoryTool`、`UpdateMemoryTool`、`DeleteMemoryTool`、`MemoryPromptTool`）です。どちらのバックエンドでも動作します。 |
+| **Sessions + Memory MCP** | ADK のネイティブ `McpToolset` を SSE 経由で [Agent Memory Server](https://github.com/redis/agent-memory-server) の MCP エンドポイントに接続します。エージェントは `search_long_term_memory`、`create_long_term_memories`、`memory_prompt` に直接ツールとしてアクセスできます。セルフホストバックエンド専用です。 |
 | **Search tools** | RedisVL クエリでバインド済みインデックスを検索する 5 つの `BaseTool` サブクラス（`RedisVectorSearchTool`、`RedisHybridSearchTool`、`RedisRangeSearchTool`、`RedisTextSearchTool`、`RedisSQLSearchTool`）です。 |
 
 ## ユースケース
@@ -49,8 +53,13 @@ catalog_tags: ["data","mcp"]
 - Python 3.10 以降
 - RediSearch モジュールを有効化した Redis 8.4 以降、または
   [Redis Cloud](https://redis.io/cloud/)
-- セッションとメモリサービスの場合: ローカルまたは環境で実行中の
-  [Redis Agent Memory Server](https://github.com/redis/agent-memory-server)
+- セッションとメモリサービスの場合、次のいずれかのメモリバックエンド:
+    - マネージドの
+      [Redis Agent Memory](https://redis.io/docs/latest/integrate/google-adk/redis-agent-memory/)
+      （デフォルト）: API ベース URL、API キー、ストア ID を提供します。
+    - セルフホストの
+      [Agent Memory Server](https://github.com/redis/agent-memory-server):
+      ローカルまたは環境内で実行します。
 - LangCache キャッシュプロバイダーの場合:
   [Redis LangCache](https://redis.io/langcache) キャッシュと API キー
 
@@ -117,11 +126,14 @@ pip install 'redisvl[mcp]>=0.18.2'
 
 === "Sessions + Memory"
 
-    REST ベースのセッションサービスとメモリサービスを通じて
-    [Agent Memory Server](https://github.com/redis/agent-memory-server) を
-    任意の ADK `Runner` に接続します。Working memory はセッションごとの
-    状態を自動要約で処理し、long-term memory はセッション横断の
-    ハイブリッド検索を提供します。
+    セッションサービスとメモリサービスを任意の ADK `Runner` に組み込みます。
+    どちらも `backend` フィールドでバックエンドを選択し、マネージドの
+    [Redis Agent Memory](https://redis.io/docs/latest/integrate/google-adk/redis-agent-memory/)
+    を使う `"redis-agent-memory"`（デフォルト）、またはセルフホストの
+    [Agent Memory Server](https://github.com/redis/agent-memory-server)
+    を使う `"opensource-agent-memory"` を指定できます。Working memory は
+    セッションごとの状態を処理し、long-term memory はセッション横断の検索を
+    提供します。
 
     ```python
     from google.adk.agents import Agent
@@ -130,19 +142,27 @@ pip install 'redisvl[mcp]>=0.18.2'
     from adk_redis import (
         RedisLongTermMemoryService,
         RedisLongTermMemoryServiceConfig,
-        RedisWorkingMemorySessionService,
-        RedisWorkingMemorySessionServiceConfig,
+        RedisSessionMemoryService,
+        RedisSessionMemoryServiceConfig,
     )
 
-    session_service = RedisWorkingMemorySessionService(
-        config=RedisWorkingMemorySessionServiceConfig(
-            api_base_url="http://localhost:8000",
+    # Managed Redis Agent Memory (the default backend).
+    session_service = RedisSessionMemoryService(
+        config=RedisSessionMemoryServiceConfig(
+            backend="redis-agent-memory",
+            api_base_url="https://your-endpoint.redis.io",
+            api_key="...",
+            store_id="...",
+            default_namespace="my_app",
         ),
     )
     memory_service = RedisLongTermMemoryService(
         config=RedisLongTermMemoryServiceConfig(
-            api_base_url="http://localhost:8000",
-            recency_boost=True,
+            backend="redis-agent-memory",
+            api_base_url="https://your-endpoint.redis.io",
+            api_key="...",
+            store_id="...",
+            default_namespace="my_app",
         ),
     )
 
@@ -157,6 +177,56 @@ pip install 'redisvl[mcp]>=0.18.2'
         agent=root_agent,
         session_service=session_service,
         memory_service=memory_service,
+    )
+    ```
+
+    !!! note "セルフホストバックエンド"
+
+        セルフホストの Agent Memory Server を使用するには、
+        `backend="opensource-agent-memory"` を設定し、`api_base_url` に
+        サーバーの URL（例: `http://localhost:8000`）を指定して、サーバーが
+        要求しない限り `api_key` と `store_id` は省略してください。自動要約と
+        新しさで重み付けされた検索（`recency_boost=True`）はセルフホスト
+        バックエンドで利用できます。
+
+=== "Memory tools"
+
+    `BaseTool` サブクラスを使って、LLM に長期メモリを直接制御させます。
+    エージェントはメモリをいつ検索、作成、更新、削除するかを自ら判断します。
+    ツールは `MemoryToolConfig` を共有し、同じ `backend` フィールドを通じて
+    どちらのバックエンドでも動作します。
+
+    ```python
+    from google.adk.agents import Agent
+
+    from adk_redis import (
+        CreateMemoryTool,
+        DeleteMemoryTool,
+        MemoryPromptTool,
+        MemoryToolConfig,
+        SearchMemoryTool,
+        UpdateMemoryTool,
+    )
+
+    config = MemoryToolConfig(
+        backend="redis-agent-memory",
+        api_base_url="https://your-endpoint.redis.io",
+        api_key="...",
+        store_id="...",
+        default_namespace="my_app",
+    )
+
+    root_agent = Agent(
+        model="gemini-flash-latest",
+        name="redis_memory_tools_agent",
+        instruction="Search memory before answering. Store important facts.",
+        tools=[
+            SearchMemoryTool(config=config),
+            CreateMemoryTool(config=config),
+            UpdateMemoryTool(config=config),
+            DeleteMemoryTool(config=config),
+            MemoryPromptTool(config=config),
+        ],
     )
     ```
 
@@ -359,8 +429,8 @@ vectorizer を使うセルフホスト方式、または [Redis LangCache](https
 
 サービス | 説明
 ------- | -----------
-`RedisWorkingMemorySessionService` | Agent Memory Server working memory をバックエンドとする `BaseSessionService` です。コンテキストウィンドウを超えると自動要約します。
-`RedisLongTermMemoryService` | recency-boosted semantic search を備えた Agent Memory Server long-term memory ベースの `BaseMemoryService` です。
+`RedisSessionMemoryService` | マネージドの Redis Agent Memory またはセルフホストの Agent Memory Server の working memory をバックエンドとする `BaseSessionService` です。セルフホストバックエンドではコンテキストウィンドウを超えると自動要約します。
+`RedisLongTermMemoryService` | マネージドの Redis Agent Memory またはセルフホストの Agent Memory Server の long-term memory をバックエンドとする `BaseMemoryService` です。新しさで重み付けされたセマンティック検索（recency-boosted semantic search）はセルフホストバックエンドで利用できます。
 
 ### キャッシュプロバイダー
 
@@ -376,6 +446,7 @@ vectorizer を使うセルフホスト方式、または [Redis LangCache](https
 - [adk-redis ドキュメント](https://redis-developer.github.io/adk-redis/)
 - [redis.io の ADK + Redis](https://redis.io/docs/latest/integrate/google-adk/)
 - [実行可能なサンプル](https://github.com/redis-developer/adk-redis/tree/main/examples)
-- [Redis Agent Memory Server](https://github.com/redis/agent-memory-server)
+- [マネージド Redis Agent Memory](https://redis.io/docs/latest/integrate/google-adk/redis-agent-memory/)
+- [Agent Memory Server（セルフホスト）](https://github.com/redis/agent-memory-server)
 - [RedisVL ドキュメント](https://docs.redisvl.com)
 - [Redis LangCache](https://redis.io/langcache)

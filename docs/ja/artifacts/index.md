@@ -93,6 +93,12 @@ ADKにおいて、**アーティファクト(Artifacts)**は、特定のユー�
     }
     ```
 
+=== "Kotlin"
+
+    ```kotlin
+    --8<-- "examples/kotlin/snippets/artifacts/ArtifactExamples.kt:representation"
+    ```
+
 *   **永続化と管理:** アーティファクトは、エージェントやセッションの状態に直接保存されません。その保存と取得は、専用の **アーティファクトサービス(Artifact Service)** （`google.adk.artifacts` で定義された `BaseArtifactService` の実装）によって管理されます。ADKは、次のようなさまざまな実装を提供します：
     *   テストや一時的な保存のためのインメモリサービス（例：Pythonの `InMemoryArtifactService`、`google.adk.artifacts.in_memory_artifact_service.py` で定義）。
     *   Google Cloud Storage (GCS) を使用した永続的な保存のためのサービス（例：Pythonの `GcsArtifactService`、`google.adk.artifacts.gcs_artifact_service.py` で定義）。
@@ -177,22 +183,49 @@ ADKにおいて、**アーティファクト(Artifacts)**は、特定のユー�
     # これで、このrunnerが管理する実行内のコンテキストでアーティファクトメソッドを使用できます
     ```
 
+=== "TypeScript"
+
+    ```typescript
+    import {
+      InMemoryArtifactService,
+      InMemorySessionService,
+      LlmAgent,
+      Runner,
+    } from '@google/adk';
+
+    // 例：Runner にアーティファクトサービスを設定する
+    const myAgent = new LlmAgent({
+      name: 'artifact_user_agent',
+      model: 'gemini-flash-latest',
+    });
+    const artifactService = new InMemoryArtifactService();
+    const sessionService = new InMemorySessionService();
+
+    const runner = new Runner({
+      agent: myAgent,
+      appName: 'my_artifact_app',
+      sessionService: sessionService,
+      artifactService: artifactService,
+    });
+    // これで、この runner が管理する実行内のコンテキストでアーティファクトメソッドを使用できます。
+    ```
+
 === "Go"
 
     ```go
-	import (
-		"context"
-		"log"
+    import (
+      "context"
+      "log"
 
-		"google.golang.org/adk/v2/agent/llmagent"
-		"google.golang.org/adk/v2/artifactservice"
-		"google.golang.org/adk/v2/llm/gemini"
-		"google.golang.org/adk/v2/runner"
-		"google.golang.org/adk/v2/sessionservice"
-		"google.golang.org/genai"
-	)
+      "google.golang.org/adk/v2/agent/llmagent"
+      "google.golang.org/adk/v2/artifact"
+      "google.golang.org/adk/v2/model/gemini"
+      "google.golang.org/adk/v2/runner"
+      "google.golang.org/adk/v2/session"
+      "google.golang.org/genai"
+    )
 
-	--8<-- "examples/go/snippets/artifacts/main.go:configure-runner"
+    --8<-- "examples/go/snippets/artifacts/main.go:configure-runner"
     ```
 
 === "Java"
@@ -213,6 +246,12 @@ ADKにおいて、**アーティファクト(Artifacts)**は、特定のユー�
 
     Runner runner = new Runner(myAgent, "my_artifact_app", artifactService, sessionService); // ここでサービスインスタンスを提供する
     // これで、このrunnerが管理する実行内のコンテキストでアーティファクトメソッドを使用できます
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    --8<-- "examples/kotlin/snippets/artifacts/ArtifactExamples.kt:configure_runner"
     ```
 
 ### アーティファクトデータ
@@ -280,6 +319,12 @@ ADKにおいて、**アーティファクト(Artifacts)**は、特定のユー�
     --8<-- "examples/java/snippets/src/main/java/artifacts/ArtifactDataExample.java:full_code"
     ```
 
+=== "Kotlin"
+
+    ```kotlin
+    --8<-- "examples/kotlin/snippets/artifacts/ArtifactExamples.kt:artifact_data"
+    ```
+
 ### ファイル名 (Filename)
 
 * **識別子:** 特定の名前空間内でアーティファクトに名前を付けて取得するために使用される単純な文字列です。
@@ -324,6 +369,22 @@ ADKにおいて、**アーティファクト(Artifacts)**は、特定のユー�
     # app_name と user_id にスコープを限定して、そのユーザーのセッション間でアクセス可能にする必要があります。
     ```
 
+=== "TypeScript"
+
+    ```typescript
+    // 名前空間の違いを説明する例（概念的）
+
+    // セッション固有のアーティファクトファイル名
+    const sessionReportFilename = "summary.txt";
+
+    // ユーザー固有のアーティファクトファイル名
+    const userConfigFilename = "user:settings.json";
+
+    // context.saveArtifact を介して 'summary.txt' を保存すると、現在の appName, userId, sessionId に紐付けられます。
+    // context.saveArtifact を介して 'user:settings.json' を保存すると、ArtifactService の実装は "user:" プレフィックスを認識し、
+    // appName と userId にスコープを限定して、そのユーザーのセッション間でアクセス可能にします。
+    ```
+
 === "Go"
 
     ```go
@@ -353,6 +414,12 @@ ADKにおいて、**アーティファクト(Artifacts)**は、特定のユー�
     // ArtifactService の実装は "user:" プレフィックスを認識し、
     // app_name と user_id にスコープを限定して、そのユーザーのセッション間でアクセス可能にする必要があります。
     // artifactService.saveArtifact(appName, userId, sessionId1, userConfigFilename, someData);
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    --8<-- "examples/kotlin/snippets/artifacts/ArtifactExamples.kt:namespacing"
     ```
 
 これらのコアコンセプトは連携して、ADKフレームワーク内でバイナリデータを管理するための柔軟なシステムを提供します。
@@ -421,23 +488,24 @@ ADKにおいて、**アーティファクト(Artifacts)**は、特定のユー�
     });
     // artifactService が設定されていない場合、コンテキストオブジェクトでアーティファクトメソッドを呼び出すとエラーになります。
     ```
+    Javaでは、アーティファクト操作が試みられたときに `ArtifactService` インスタンスが利用できない（例：`null`）場合、アプリケーションの構造に応じて、通常は `NullPointerException` またはカスタムエラーが発生します。堅牢なアプリケーションでは、サービスのライフサイクルを管理し、可用性を確保するために、依存性注入フレームワークがよく使用されます。
 
 === "Go"
 
     ```go
-	import (
-		"context"
-		"log"
+    import (
+      "context"
+      "log"
 
-		"google.golang.org/adk/v2/agent/llmagent"
-		"google.golang.org/adk/v2/artifactservice"
-		"google.golang.org/adk/v2/llm/gemini"
-		"google.golang.org/adk/v2/runner"
-		"google.golang.org/adk/v2/sessionservice"
-		"google.golang.org/genai"
-	)
+      "google.golang.org/adk/v2/agent/llmagent"
+      "google.golang.org/adk/v2/artifact"
+      "google.golang.org/adk/v2/model/gemini"
+      "google.golang.org/adk/v2/runner"
+      "google.golang.org/adk/v2/session"
+      "google.golang.org/genai"
+    )
 
-	--8<-- "examples/go/snippets/artifacts/main.go:prerequisite"
+    --8<-- "examples/go/snippets/artifacts/main.go:prerequisite"
     ```
 
 === "Java"
@@ -472,7 +540,15 @@ ADKにおいて、**アーティファクト(Artifacts)**は、特定のユー�
       }
     }
     ```
-    Javaでは、アーティファクト操作が試みられたときに `ArtifactService` インスタンスが利用できない（例：`null`）場合、アプリケーションの構造に応じて、通常は `NullPointerException` またはカスタムエラーが発生します。堅牢なアプリケーションでは、サービスのライフサイクルを管理し、可用性を確保するために、依存性注入フレームワークがよく使用されます。
+
+=== "Kotlin"
+
+    Kotlin では、`Runner` の初期化時にこのインスタンスを提供します。
+
+    ```kotlin
+    --8<-- "examples/kotlin/snippets/artifacts/ArtifactExamples.kt:configure_runner"
+    ```
+    `artifactService` が設定されていない場合、コンテキストオブジェクトで `saveArtifact`、`loadArtifact`、または `listArtifacts` を呼び出すと例外が発生します。
 
 ### メソッドへのアクセス
 
@@ -543,15 +619,15 @@ ADKにおいて、**アーティファクト(Artifacts)**は、特定のユー�
     === "Go"
 
         ```go
-		import (
-			"log"
+        import (
+          "log"
 
-			"google.golang.org/adk/v2/agent"
-			"google.golang.org/adk/v2/llm"
-			"google.golang.org/genai"
-		)
+          "google.golang.org/adk/v2/agent"
+          "google.golang.org/adk/v2/model"
+          "google.golang.org/genai"
+        )
 
-		--8<-- "examples/go/snippets/artifacts/main.go:saving-artifacts"
+        --8<-- "examples/go/snippets/artifacts/main.go:saving-artifacts"
         ```
 
     === "Java"
@@ -586,6 +662,14 @@ ADKにおいて、**アーティファクト(Artifacts)**は、特定のユー�
             // 非同期の性質上、実際のアプリでは、プログラムが完了を待つか処理するようにしてください。
           }
         }
+        ```
+
+    === "Kotlin"
+
+        Kotlin では、`ToolContext`（または `invocationContext` 経由の `CallbackContext`）から `ArtifactService` にアクセスしてアーティファクトを保存します。
+
+        ```kotlin
+        --8<-- "examples/kotlin/snippets/artifacts/ArtifactExamples.kt:interaction_save"
         ```
 
 #### アーティファクトの読み込み
@@ -665,14 +749,14 @@ ADKにおいて、**アーティファクト(Artifacts)**は、特定のユー�
     === "Go"
 
         ```go
-		import (
-			"log"
+        import (
+          "log"
 
-			"google.golang.org/adk/v2/agent"
-			"google.golang.org/adk/v2/llm"
-		)
+          "google.golang.org/adk/v2/agent"
+          "google.golang.org/adk/v2/model"
+        )
 
-		--8<-- "examples/go/snippets/artifacts/main.go:loading-artifacts"
+        --8<-- "examples/go/snippets/artifacts/main.go:loading-artifacts"
         ```
 
     === "Java"
@@ -761,6 +845,14 @@ ADKにおいて、**アーティファクト(Artifacts)**は、特定のユー�
         }
         ```
 
+    === "Kotlin"
+
+        Kotlin では、`context.loadArtifact(name)` を使用して `ToolContext`（または `CallbackContext`）から直接アーティファクトを読み込むことができます。
+
+        ```kotlin
+        --8<-- "examples/kotlin/snippets/artifacts/ArtifactExamples.kt:interaction_load"
+        ```
+
 #### `LoadArtifactsTool` を使用する
 
 回答前に、モデル自身がどの利用可能なアーティファクトをロードするか判断する
@@ -837,6 +929,14 @@ ADKにおいて、**アーティファクト(Artifacts)**は、特定のユー�
     確認してください。設定されていない場合、アーティファクトの一覧表示とロードは
     失敗します。
 
+=== "Kotlin"
+
+    ```kotlin
+    --8<-- "examples/kotlin/snippets/artifacts/ArtifactExamples.kt:load_artifacts_tool"
+    ```
+
+    このエージェントの `Runner` に `artifactService` が設定されていることを確認してください。設定されていない場合、アーティファクトの一覧表示と読み込みは失敗します。
+
 #### アーティファクトファイル名のリスト表示
 
 *   **コード例:**
@@ -846,7 +946,7 @@ ADKにおいて、**アーティファクト(Artifacts)**は、特定のユー�
         ```python
         from google.adk.tools.tool_context import ToolContext
 
-        def list_user_files_py(tool_context: ToolContext) -> str:
+        async def list_user_files_py(tool_context: ToolContext) -> str:
             """ユーザーが利用可能なアーティファクトをリスト表示するツール。"""
             try:
                 available_files = await tool_context.list_artifacts()
@@ -896,17 +996,17 @@ ADKにおいて、**アーティファクト(Artifacts)**は、特定のユー�
     === "Go"
 
         ```go
-		import (
-			"fmt"
-			"log"
-			"strings"
+        import (
+          "fmt"
+          "log"
+          "strings"
 
-			"google.golang.org/adk/v2/agent"
-			"google.golang.org/adk/v2/llm"
-			"google.golang.org/genai"
-		)
+          "google.golang.org/adk/v2/agent"
+          "google.golang.org/adk/v2/model"
+          "google.golang.org/genai"
+        )
 
-		--8<-- "examples/go/snippets/artifacts/main.go:listing-artifacts"
+        --8<-- "examples/go/snippets/artifacts/main.go:listing-artifacts"
         ```
 
     === "Java"
@@ -988,6 +1088,12 @@ ADKにおいて、**アーティファクト(Artifacts)**は、特定のユー�
         }
         ```
 
+=== "Kotlin"
+
+    ```kotlin
+    --8<-- "examples/kotlin/snippets/artifacts/ArtifactExamples.kt:listing_artifacts"
+    ```
+
 これらの保存、読み込み、一覧取得のメソッドは、コールバックやツールに渡されるコンテキストオブジェクト経由で呼び出す場合でも、`BaseArtifactService` を直接操作する場合でも、選択したバックエンドストレージの実装に関係なく、ADK 内でバイナリデータの永続化を管理するための便利で一貫した方法を提供します。
 
 ## 利用可能な実装
@@ -1020,14 +1126,29 @@ ADKは、`BaseArtifactService` インターフェースの具体的な実装を�
         # runner = Runner(..., artifact_service=in_memory_service_py)
         ```
 
+    === "TypeScript"
+
+        ```typescript
+        import {InMemoryArtifactService} from '@google/adk';
+
+        // クラスをシンプルにインスタンス化します
+        const inMemoryService = new InMemoryArtifactService();
+
+        // このインスタンスを Runner に提供します。
+        // const runner = new Runner({
+        //   /* 他のサービス */,
+        //   artifactService: inMemoryService
+        // });
+        ```
+
     === "Go"
 
         ```go
-		import (
-			"google.golang.org/adk/v2/artifactservice"
-		)
+        import (
+          "google.golang.org/adk/v2/artifact"
+        )
 
-		--8<-- "examples/go/snippets/artifacts/main.go:in-memory-service"
+        --8<-- "examples/go/snippets/artifacts/main.go:in-memory-service"
         ```
 
     === "Java"
@@ -1050,6 +1171,12 @@ ADKは、`BaseArtifactService` インターフェースの具体的な実装を�
                 // );
             }
         }
+        ```
+
+    === "Kotlin"
+
+        ```kotlin
+        --8<-- "examples/kotlin/snippets/artifacts/ArtifactExamples.kt:in_memory_service"
         ```
 
 ### GcsArtifactService
@@ -1119,6 +1246,12 @@ ADKは、`BaseArtifactService` インターフェースの具体的な実装を�
         --8<-- "examples/java/snippets/src/main/java/artifacts/GcsServiceSetup.java:full_code"
         ```
 
+    === "Kotlin"
+
+        ```kotlin
+        --8<-- "examples/kotlin/snippets/artifacts/ArtifactExamples.kt:gcs_service"
+        ```
+
 適切な `ArtifactService` 実装の選択は、アプリケーションのデータ永続性、スケーラビリティ、および運用環境の要件に依存します。
 
 ## ベストプラクティス
@@ -1139,67 +1272,3 @@ ADKは、`BaseArtifactService` インターフェースの具体的な実装を�
     * バケットでGCSライフサイクルポリシーを使用する。
     * `artifact_service.delete_artifact` メソッドを利用する特定のツールや管理機能を構築する（注意：delete は安全のためコンテキストオブジェクトからは提供されていません）。
     * 必要に応じてパターンベースの削除を可能にするために、ファイル名を慎重に管理する。
-
-## Kotlin の例の補足
-
-Kotlin におけるアーティファクトのコード例を以下に示します。
-
-### アーティファクトの表現
-
-```kotlin
---8<-- "examples/kotlin/snippets/artifacts/ArtifactExamples.kt:representation"
-```
-
-### Runner への ArtifactService 設定
-
-```kotlin
---8<-- "examples/kotlin/snippets/artifacts/ArtifactExamples.kt:configure_runner"
-```
-
-### アーティファクトデータの作成
-
-```kotlin
---8<-- "examples/kotlin/snippets/artifacts/ArtifactExamples.kt:artifact_data"
-```
-
-### ユーザー名前空間
-
-```kotlin
---8<-- "examples/kotlin/snippets/artifacts/ArtifactExamples.kt:namespacing"
-```
-
-### アーティファクトの保存
-
-```kotlin
---8<-- "examples/kotlin/snippets/artifacts/ArtifactExamples.kt:interaction_save"
-```
-
-### アーティファクトの読み込み
-
-```kotlin
---8<-- "examples/kotlin/snippets/artifacts/ArtifactExamples.kt:interaction_load"
-```
-
-### LoadArtifactsTool の使用
-
-```kotlin
---8<-- "examples/kotlin/snippets/artifacts/ArtifactExamples.kt:load_artifacts_tool"
-```
-
-### アーティファクト一覧の取得
-
-```kotlin
---8<-- "examples/kotlin/snippets/artifacts/ArtifactExamples.kt:listing_artifacts"
-```
-
-### InMemoryArtifactService
-
-```kotlin
---8<-- "examples/kotlin/snippets/artifacts/ArtifactExamples.kt:in_memory_service"
-```
-
-### GcsArtifactService
-
-```kotlin
---8<-- "examples/kotlin/snippets/artifacts/ArtifactExamples.kt:gcs_service"
-```
