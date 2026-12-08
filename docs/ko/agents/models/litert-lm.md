@@ -6,7 +6,7 @@
 
 [LiteRT-LM](https://github.com/google-ai-edge/LiteRT-LM) 라이브러리를 사용하면 GPU(그래픽 처리 장치) 또는 TPU(텐서 처리 장치)와 같은 전용 프로세서 없이도 다양한 컴퓨팅 장치에서 로컬로 언어 모델을 효율적으로 실행할 수 있습니다. LiteRT-LM은 Google Gemma 모델과 서드파티 모델을 포함한 다양한 모델을 지원합니다. 이 가이드는 다음 언어에서 ADK와 함께 LiteRT-LM을 설정하는 지침을 제공합니다.
 
-- [Python](#python) 
+- [Python](#python)
 - [Kotlin](#kotlin)
 
 ## Python
@@ -154,8 +154,8 @@ repositories {
 }
 
 dependencies {
-    implementation("com.google.adk:google-adk-kotlin-core:1.7.0")
-    implementation("com.google.adk:google-adk-kotlin-litertlm:1.7.0")
+    implementation("com.google.adk:google-adk-kotlin-core:2.0.0")
+    implementation("com.google.adk:google-adk-kotlin-litertlm:2.0.0")
     implementation("com.google.ai.edge.litertlm:litertlm-jvm:0.16.1")
     // 기타 종속 항목...
 }

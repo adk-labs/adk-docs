@@ -129,7 +129,7 @@ export ANTHROPIC_API_KEY="YOUR_ANTHROPIC_API_KEY"
     Gradle 빌드에 ADK Anthropic 통합 모듈을 추가합니다. 이 모듈은 JVM 전용입니다.
 
     ```kotlin
-    implementation("com.google.adk:google-adk-kotlin-integrations-anthropic:1.7.0")
+    implementation("com.google.adk:google-adk-kotlin-integrations-anthropic:2.0.0")
     ```
 
     `Claude` 인스턴스를 생성하여 에이전트에 전달합니다. `apiKey`를 생략하면 모델은 `ANTHROPIC_API_KEY` 환경 변수에서 키를 읽어옵니다.

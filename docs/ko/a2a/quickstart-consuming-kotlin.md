@@ -25,7 +25,7 @@
 A2A 지원은 별도의 아티팩트로 제공됩니다. `A2AAgent`의 `httpClient` 매개변수는 기본적으로 `JdkA2AHttpClient()`로 설정되므로 컴파일 클래스패스에 A2A SDK 클라이언트도 필요합니다.
 
 ```kotlin title="build.gradle.kts"
-implementation("com.google.adk:google-adk-kotlin-a2a:1.7.0")
+implementation("com.google.adk:google-adk-kotlin-a2a:2.0.0")
 implementation("org.a2aproject.sdk:a2a-java-sdk-client:1.3.2.Final")
 ```
 
@@ -83,13 +83,13 @@ curl http://localhost:8001/a2a/check_prime_agent/.well-known/agent-card.json
     해당 기본 URL(`http://localhost:9090`)을 아래의 `agentCardUrl`로 전달하세요.
 
 ## 원격 에이전트 연결
- 
+
 `A2AAgent`는 해당 카드를 가져와 원격 에이전트의 설명과 스트리밍 지원 여부를 확인합니다. 전달하는 `name`은 카드에 적힌 이름과 별개로 내 에이전트 트리 안에서 이 에이전트를 식별하는 고유 이름이 됩니다. `suspend` 함수이므로 코루틴 안에서 호출하세요.
- 
+
 ```kotlin title="A2AConsumer.kt"
 --8<-- "examples/kotlin/snippets/a2a/A2AConsumer.kt:remote_agent"
 ```
- 
+
 이미 `AgentCard`가 있는 경우(예: 직접 생성했거나 정적 카드로 관리하는 경우), 카드를 바로 전달하는 일반(non-suspending) 생성자 `A2AAgent(name = ..., agentCard = ...)`를 사용할 수 있습니다.
 
 ## 하위 에이전트로 사용

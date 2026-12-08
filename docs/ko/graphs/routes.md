@@ -1,7 +1,7 @@
 # 에이전트 워크플로를 위한 그래프 라우트 구축
 
 <div class="language-support-tag">
-  <span class="lst-supported">ADK에서 지원</span><span class="lst-python">Python v2.0.0</span><span class="lst-typescript">TypeScript v2.0.0</span><span class="lst-go">Go v2.0.0</span><span class="lst-kotlin">Kotlin v1.5.0</span>
+  <span class="lst-supported">ADK에서 지원</span><span class="lst-python">Python v2.0.0</span><span class="lst-typescript">TypeScript v2.0.0</span><span class="lst-go">Go v2.0.0</span><span class="lst-kotlin">Kotlin v2.0.0</span>
 </div>
 
 ADK의 그래프 기반 워크플로는 에이전트 로직을 실행 노드와 에지의 그래프로 정의하므로, 인공 지능(AI) 추론과 코드 로직을 결합한 보다 신뢰할 수 있는 프로세스를 구축할 수 있습니다. 이러한 워크플로를 사용하면 코드 함수, AI 기반 에이전트, 도구 및 사람 입력을 캡슐화할 수 있는 실행 노드의 논리적 라우트를 생성할 수 있습니다. 라우팅 로직을 명시적으로 설계하는 이 접근 방식을 통해 코드에서 구체적이고 단계적인 프로세스 워크플로를 정의할 수 있으므로, 순수 프롬프트 기반 에이전트에 비해 향상된 정밀도와 신뢰성을 제공합니다.
@@ -82,7 +82,7 @@ ADK의 그래프 기반 워크플로는 에이전트 로직을 실행 노드와 
 
 그래프 기반 에이전트 워크플로를 사용할 때의 장점은 프롬프트 기반 에이전트에 비해 제어력, 예측 가능성 및 신뢰성이 크게 향상된다는 점입니다. 전체 프로세스 워크플로를 코드로 정의함으로써 작업이 라우팅되고 실행되는 방식을 더 세밀하게 제어할 수 있습니다. 이러한 구조화된 노드 정의는 에이전트의 예측 가능성을 높이고, 정의된 단계와 프로세스 관리가 필요한 복잡한 작업에 대한 신뢰성을 향상시킵니다.
 
-[그래프 기반 에이전트 워크플로](/graphs/)를 확인하여 ADK에서 그래프 기반 워크플로를 시작해 보세요.
+[그래프 기반 에이전트 워크플로](/ko/graphs/)를 확인하여 ADK에서 그래프 기반 워크플로를 시작해 보세요.
 
 ## 노드
 
@@ -118,13 +118,13 @@ ADK의 그래프 기반 워크플로는 에이전트 로직을 실행 노드와 
 
 === "Kotlin"
 
-    ADK Kotlin에서는 `node()` 팩토리가 `(context, input)`을 받아 노드의 출력을 반환하는 일시 중단(suspending) 블록으로부터 `FunctionNode`를 생성합니다. 타입 인수는 입력 및 출력 포트 타입을 설정하며, 후속 노드는 반환된 값을 타입이 지정된 입력으로 받습니다. 워크플로 API는 실험적 기능이므로 파일에서 `@file:OptIn(ExperimentalWorkflowApi::class)`로 옵트인합니다:
+    ADK Kotlin에서는 `node()` 팩토리가 `(context, input)`을 받아 노드의 출력을 반환하는 일시 중단(suspending) 블록으로부터 `FunctionNode`를 생성합니다. 타입 인수는 입력 및 출력 포트 타입을 설정하며, 후속 노드는 반환된 값을 타입이 지정된 입력으로 받습니다:
 
     ```kotlin
     --8<-- "examples/kotlin/snippets/graphs/routes/FunctionNode.kt:function-node"
     ```
 
-노드 간 데이터 전송에 대한 자세한 내용은 [에이전트 워크플로의 데이터 처리](/graphs/data-handling/)를 참조하세요.
+노드 간 데이터 전송에 대한 자세한 내용은 [에이전트 워크플로의 데이터 처리](/ko/graphs/data-handling/)를 참조하세요.
 
 ## 워크플로 그래프 구문
 
@@ -132,7 +132,7 @@ ADK의 그래프 기반 워크플로는 에이전트 로직을 실행 노드와 
 
 !!! caution "주의: 워크플로 에이전트 제한사항"
 
-    그래프 기반 워크플로에 ***LlmAgents***를 추가할 수 있습니다. 그래프 노드로 사용되는 에이전트는 기본적으로 `single_turn` 모드로 설정되며, `chat` 모드 에이전트는 노드 입력 대신 대화 기록을 소비하므로 `START` 바로 뒤에만 허용됩니다. 에이전트 모드에 대한 자세한 내용은 [협업 에이전트 팀 구축](/workflows/collaboration/#mode-configuration-and-behaviors)을 참조하세요.
+    그래프 기반 워크플로에 ***LlmAgents***를 추가할 수 있습니다. 그래프 노드로 사용되는 에이전트는 기본적으로 `single_turn` 모드로 설정되며, `chat` 모드 에이전트는 노드 입력 대신 대화 기록을 소비하므로 `START` 바로 뒤에만 허용됩니다. 에이전트 모드에 대한 자세한 내용은 [협업 에이전트 팀 구축](/ko/workflows/collaboration/#mode-configuration-and-behaviors)을 참조하세요.
 
 ### 순차 라우트
 
@@ -496,4 +496,4 @@ ADK의 그래프 기반 워크플로는 에이전트 로직을 실행 노드와 
 
 !!! warning "주의: 제한 없는 그래프 순환"
 
-    그래프 사이클은 자동으로 제한되지 않습니다. 종료 조건이 결국 참(true)이 되도록 보장하거나, 루프가 자체 코드에서 실행되고 범위를 제어할 수 있는 [동적 워크플로](/graphs/dynamic/#loop-route)로 반복을 표현하세요.
+    그래프 사이클은 자동으로 제한되지 않습니다. 종료 조건이 결국 참(true)이 되도록 보장하거나, 루프가 자체 코드에서 실행되고 범위를 제어할 수 있는 [동적 워크플로](/ko/graphs/dynamic/#loop-route)로 반복을 표현하세요.

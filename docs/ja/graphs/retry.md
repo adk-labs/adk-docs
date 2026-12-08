@@ -1,7 +1,7 @@
 # 再試行とタイムアウトによるノード障害の処理
 
 <div class="language-support-tag">
-  <span class="lst-supported">ADK でのサポート</span><span class="lst-python">Python v2.0.0</span><span class="lst-typescript">TypeScript v2.0.0</span><span class="lst-go">Go v2.0.0</span><span class="lst-java">Java v1.14.0</span><span class="lst-kotlin">Kotlin v1.2.0</span>
+  <span class="lst-supported">ADK でのサポート</span><span class="lst-python">Python v2.0.0</span><span class="lst-typescript">TypeScript v2.0.0</span><span class="lst-go">Go v2.0.0</span><span class="lst-java">Java v1.14.0</span><span class="lst-kotlin">Kotlin v2.0.0</span>
 </div>
 
 グラフベースのワークフロー内のノードは、モデル API、リモートツール、データベースなど、断続的に失敗したり応答が遅くなったりするサービスを呼び出すことがよくあります。Agent Development Kit（ADK）を使用すると、各ノードに再試行ポリシー（retry policy）とタイムアウト（timeout）を設定できるため、ノードはワークフロー全体を失敗させることなく一時的な障害から回復でき、停滞したノードはワークフローをブロックする代わりに一定時間後に失敗させることができます。再試行とタイムアウト機能を使用すると、次のことが可能になります。
@@ -12,8 +12,8 @@
 
 再試行ポリシーを持つノードは、失敗すると試行が成功するか最大試行回数に達するまで再実行されます。最大試行回数に達した時点で初めて、障害が残りのワークフローに伝わります。再試行ポリシーを持たないノードは再試行されません。
 
-!!! example "TypeScript、Java、および Kotlin では実験的機能"
-    ADK TypeScript、ADK Java、および ADK Kotlin では、ノードの再試行とタイムアウトが依存するワークフロー API は実験的リリースです。これらの API には制限がある場合があり、これらの言語での本番環境での使用は推奨されません。
+!!! example "TypeScript および Java では実験的機能"
+    ADK TypeScript および ADK Java では、ノードの再試行とタイムアウトが依存するワークフロー API は実験的リリースです。これらの API には制限がある場合があり、これらの言語での本番環境での使用は推奨されません。
 
 ## はじめに {#get-started}
 
@@ -150,7 +150,6 @@
 
 === "Kotlin"
 
-    `node()` に `NodeConfig` を渡します。ワークフロー API を使用するには、`ExperimentalWorkflowApi` をオプトインする必要があります。
 
     ```kotlin
     --8<-- "examples/kotlin/snippets/graphs/RetryExample.kt:get-started"

@@ -1,7 +1,7 @@
 # 재시도 및 타임아웃으로 노드 실패 처리하기
 
 <div class="language-support-tag">
-  <span class="lst-supported">ADK에서 지원됨</span><span class="lst-python">Python v2.0.0</span><span class="lst-typescript">TypeScript v2.0.0</span><span class="lst-go">Go v2.0.0</span><span class="lst-java">Java v1.14.0</span><span class="lst-kotlin">Kotlin v1.2.0</span>
+  <span class="lst-supported">ADK에서 지원됨</span><span class="lst-python">Python v2.0.0</span><span class="lst-typescript">TypeScript v2.0.0</span><span class="lst-go">Go v2.0.0</span><span class="lst-java">Java v1.14.0</span><span class="lst-kotlin">Kotlin v2.0.0</span>
 </div>
 
 그래프 기반 워크플로우의 노드는 모델 API, 원격 도구, 데이터베이스와 같이 간헐적으로 실패하거나 응답이 느린 서비스를 호출하는 경우가 많습니다. Agent Development Kit(ADK)를 사용하면 각 노드에 재시도 정책(retry policy)과 타임아웃(timeout)을 연결할 수 있으므로, 노드가 전체 워크플로우를 실패시키지 않고도 일시적인 오류에서 복구할 수 있으며, 지연된 노드가 워크플로우를 차단하는 대신 설정된 시간 후에 실패하도록 할 수 있습니다. 재시도 및 타임아웃 기능을 사용하여 다음을 수행하세요.
@@ -12,8 +12,8 @@
 
 재시도 정책이 있는 노드는 실패할 경우 시도가 성공하거나 최대 시도 횟수에 도달할 때까지 다시 실행됩니다. 최대 시도 횟수에 도달한 후에야 실패가 나머지 워크플로우로 전달됩니다. 재시도 정책이 없는 노드는 재시도되지 않습니다.
 
-!!! example "TypeScript, Java 및 Kotlin에서 실험적 기능"
-    ADK TypeScript, ADK Java 및 ADK Kotlin에서 노드 재시도 및 타임아웃이 의존하는 워크플로우 API는 실험적 릴리스입니다. 이러한 API에는 제한 사항이 있을 수 있으며 해당 언어에서는 프로덕션 환경에서 사용하는 것을 권장하지 않습니다.
+!!! example "TypeScript 및 Java에서 실험적 기능"
+    ADK TypeScript 및 ADK Java에서 노드 재시도 및 타임아웃이 의존하는 워크플로우 API는 실험적 릴리스입니다. 이러한 API에는 제한 사항이 있을 수 있으며 해당 언어에서는 프로덕션 환경에서 사용하는 것을 권장하지 않습니다.
 
 ## 시작하기 {#get-started}
 
@@ -150,7 +150,6 @@
 
 === "Kotlin"
 
-    `node()`에 `NodeConfig`를 전달합니다. 워크플로우 API를 사용하려면 `ExperimentalWorkflowApi`를 옵트인(opt-in)해야 합니다.
 
     ```kotlin
     --8<-- "examples/kotlin/snippets/graphs/RetryExample.kt:get-started"

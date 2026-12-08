@@ -1,15 +1,10 @@
 # Kotlin でライブストリーミングエージェントを構築する
 
 <div class="language-support-tag">
-    <span class="lst-supported">ADKでサポート</span><span class="lst-kotlin">Kotlin v1.6.0</span><span class="lst-preview">プレビュー</span>
+    <span class="lst-supported">ADKでサポート</span><span class="lst-kotlin">Kotlin v2.0.0</span>
 </div>
 
 このクイックスタートでは、ADK Kotlin を使用してライブストリーミングエージェントを構築し、リアルタイムの双方向音声会話を実行します。Gradle プロジェクトをセットアップし、`GoogleSearchTool` を備えた Google 検索エージェントを定義して、`AdkDevServer` で ADK Web インターフェース上のエージェントを実行します。
-
-!!! example "Kotlin における実験的機能"
-
-    ADK Kotlin のライブストリーミング API は実験的リリースです。
-    今後のリリースで変更される可能性があり、本番環境での使用は推奨されません。
 
 ## 音声ストリーミング対応モデル {#supported-models}
 
@@ -62,8 +57,8 @@ repositories {
 }
 
 dependencies {
-    implementation("com.google.adk:google-adk-kotlin-core:1.6.0")
-    implementation("com.google.adk:google-adk-kotlin-webserver:1.6.0")
+    implementation("com.google.adk:google-adk-kotlin-core:2.0.0")
+    implementation("com.google.adk:google-adk-kotlin-webserver:2.0.0")
 }
 
 kotlin {
@@ -244,7 +239,7 @@ ADK エージェントから Google Cloud に接続する方法の詳細につ�
 
 ## 次のステップ: カスタムストリーミングアプリケーションを構築する
 
-ADK Kotlin でカスタムライブストリーミングアプリケーションを構築するには、`@OptIn(ExperimentalLiveApi::class)` でオプトインし、`LiveRequestQueue` と `RunConfig(live = LiveRunConfig(...))` のように `LiveRunConfig` 設定を含む `RunConfig` を指定して `runner.runLive()` を呼び出します。Kotlin でのマイクとスピーカーを使用した完全なサンプルについては、`google/adk-kotlin` リポジトリの [`LiveAgentDemo.kt`](https://github.com/google/adk-kotlin/blob/v1.6.0/examples/src/main/kotlin/com/google/adk/kt/examples/live/LiveAgentDemo.kt) を参照してください。
+ADK Kotlin でカスタムライブストリーミングアプリケーションを構築するには、`LiveRequestQueue` と `RunConfig(live = LiveRunConfig(...))` のように `LiveRunConfig` 設定を含む `RunConfig` を指定して `runner.runLive()` を呼び出します。Kotlin でのマイクとスピーカーを使用した完全なサンプルについては、`google/adk-kotlin` リポジトリの [`LiveAgentDemo.kt`](https://github.com/google/adk-kotlin/blob/main/examples/src/main/kotlin/com/google/adk/kt/examples/live/LiveAgentDemo.kt) を参照してください。
 
 ライブエージェントの概念やサーバー設計の詳細については、同じランナーおよびライフサイクルパターンを Python の例で解説している次のガイドを参照してください。
 

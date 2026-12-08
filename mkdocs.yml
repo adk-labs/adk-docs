@@ -513,6 +513,9 @@ plugins:
               - 기여 가이드: community/contributing-guide.md
             - ADK 2.0:
               - 2.0/index.md
+              - Python: 2.0/adk-python.md
+              - TypeScript: 2.0/adk-typescript.md
+              - Go: 2.0/adk-go.md
         - locale: ja
           name: 日本語
           build: true
@@ -714,6 +717,9 @@ plugins:
               - コントリビューションガイド: community/contributing-guide.md
             - ADK 2.0:
               - 2.0/index.md
+              - Python: 2.0/adk-python.md
+              - TypeScript: 2.0/adk-typescript.md
+              - Go: 2.0/adk-go.md
 
 nav:
   - Home: index.md

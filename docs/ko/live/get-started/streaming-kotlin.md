@@ -1,15 +1,10 @@
 # Kotlin으로 라이브 스트리밍 에이전트 구축하기
 
 <div class="language-support-tag">
-    <span class="lst-supported">ADK에서 지원</span><span class="lst-kotlin">Kotlin v1.6.0</span><span class="lst-preview">실험적 기능</span>
+    <span class="lst-supported">ADK에서 지원</span><span class="lst-kotlin">Kotlin v2.0.0</span>
 </div>
 
 이 빠른 시작에서는 ADK Kotlin으로 라이브 스트리밍 에이전트를 구축하고 실시간 양방향 음성 대화를 진행합니다. Gradle 프로젝트를 설정하고, `GoogleSearchTool`로 Google 검색 에이전트를 정의한 뒤, `AdkDevServer`를 통해 ADK 웹 인터페이스에서 에이전트를 실행합니다.
-
-!!! example "Kotlin 실험적 기능"
-
-    ADK Kotlin의 라이브 스트리밍 API는 실험적 릴리스입니다.
-    향후 릴리스에서 변경될 수 있으며 프로덕션 환경에서의 사용은 권장되지 않습니다.
 
 ## 음성 스트리밍 지원 모델 {#supported-models}
 
@@ -62,8 +57,8 @@ repositories {
 }
 
 dependencies {
-    implementation("com.google.adk:google-adk-kotlin-core:1.6.0")
-    implementation("com.google.adk:google-adk-kotlin-webserver:1.6.0")
+    implementation("com.google.adk:google-adk-kotlin-core:2.0.0")
+    implementation("com.google.adk:google-adk-kotlin-webserver:2.0.0")
 }
 
 kotlin {
@@ -244,7 +239,7 @@ ADK 에이전트에서 Google Cloud에 연결하는 방법에 대한 자세한 �
 
 ## 다음 단계: 커스텀 스트리밍 애플리케이션 구축하기
 
-ADK Kotlin에서 커스텀 라이브 스트리밍 애플리케이션을 구축하려면 `@OptIn(ExperimentalLiveApi::class)`로 옵트인하고, `LiveRequestQueue`와 `RunConfig(live = LiveRunConfig(...))`처럼 `LiveRunConfig` 설정을 담은 `RunConfig`를 전달해 `runner.runLive()`를 호출하세요. 전체 Kotlin 마이크 및 스피커 예제는 `google/adk-kotlin` 저장소의 [`LiveAgentDemo.kt`](https://github.com/google/adk-kotlin/blob/v1.6.0/examples/src/main/kotlin/com/google/adk/kt/examples/live/LiveAgentDemo.kt)를 참고하세요.
+ADK Kotlin에서 커스텀 라이브 스트리밍 애플리케이션을 구축하려면 `LiveRequestQueue`와 `RunConfig(live = LiveRunConfig(...))`처럼 `LiveRunConfig` 설정을 담은 `RunConfig`를 전달해 `runner.runLive()`를 호출하세요. 전체 Kotlin 마이크 및 스피커 예제는 `google/adk-kotlin` 저장소의 [`LiveAgentDemo.kt`](https://github.com/google/adk-kotlin/blob/main/examples/src/main/kotlin/com/google/adk/kt/examples/live/LiveAgentDemo.kt)를 참고하세요.
 
 라이브 에이전트 개념과 서버 설계에 대해 더 알아보려면, 동일한 러너 및 수명 주기 패턴을 Python 예제로 설명하는 다음 가이드를 참고하세요.
 
