@@ -1,10 +1,10 @@
 # ADK 2.0에 오신 것을 환영합니다
 
 <div class="language-support-tag">
-  <span class="lst-supported">ADK에서 지원</span><span class="lst-python">Python v2.0.0</span><span class="lst-typescript">TypeScript v2.0.0</span><span class="lst-go">Go v2.0.0</span>
+  <span class="lst-supported">ADK에서 지원</span><span class="lst-python">Python v2.0.0</span><span class="lst-typescript">TypeScript v2.0.0</span><span class="lst-go">Go v2.0.0</span><span class="lst-kotlin">Kotlin v2.0.0</span>
 </div>
 
-ADK 2.0은 정교한 AI 에이전트를 구축하기 위한 강력한 도구를 도입하여 에이전트를 더 뛰어난 제어력, 예측 가능성 및 신뢰성으로 까다로운 작업을 수행하도록 구조화할 수 있게 해줍니다. ADK 2.0은 Python, TypeScript 및 Go에서 사용 가능하며 다음 핵심 기능을 포함합니다.
+ADK 2.0은 정교한 AI 에이전트를 구축하기 위한 강력한 도구를 도입하여 에이전트를 더 뛰어난 제어력, 예측 가능성 및 신뢰성으로 까다로운 작업을 수행하도록 구조화할 수 있게 해줍니다. ADK 2.0은 Python, TypeScript, Go 및 Kotlin에서 사용 가능하며 다음 핵심 기능을 포함합니다.
 
 -   [**그래프 기반 워크플로**](/ko/graphs/): 작업이 라우팅되고 실행되는 방식을 더 세밀하게 제어할 수 있는 결정론적 에이전트 워크플로를 구축합니다.
 
@@ -25,6 +25,7 @@ ADK 2.0에서는 ADK 1.x에서 업그레이드하는 프로젝트에 하위 호�
 -   [**ADK Python 2.0**](/ko/2.0/adk-python/)
 -   [**ADK TypeScript 2.0**](/ko/2.0/adk-typescript/)
 -   [**ADK Go 2.0**](/ko/2.0/adk-go/)
+-   [**ADK Kotlin 2.0**](/ko/2.0/adk-kotlin/)
 
 ## 다음 단계
 

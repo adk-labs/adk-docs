@@ -516,6 +516,7 @@ plugins:
               - Python: 2.0/adk-python.md
               - TypeScript: 2.0/adk-typescript.md
               - Go: 2.0/adk-go.md
+              - Kotlin: 2.0/adk-kotlin.md
         - locale: ja
           name: 日本語
           build: true
@@ -720,6 +721,7 @@ plugins:
               - Python: 2.0/adk-python.md
               - TypeScript: 2.0/adk-typescript.md
               - Go: 2.0/adk-go.md
+              - Kotlin: 2.0/adk-kotlin.md
 
 nav:
   - Home: index.md
