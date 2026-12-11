@@ -1,7 +1,7 @@
 # 협업 에이전트 팀 구축하기
 
 <div class="language-support-tag">
-  <span class="lst-supported">ADK에서 지원</span><span class="lst-python">Python v2.0.0</span>
+  <span class="lst-supported">ADK에서 지원</span><span class="lst-python">Python v2.0.0</span><span class="lst-go">Go v2.0.0</span><span class="lst-kotlin">Kotlin v2.0.0</span>
 </div>
 
 일부 복잡한 작업은 특정 책임을 가진 여러 에이전트를 필요로 하며, 특히 여러 개의
@@ -24,40 +24,47 @@
 이 가이드는 서브에이전트에 모드를 사용하는 방법과, 이러한 모드가 에이전트
 동작에 어떤 영향을 주는지 설명합니다.
 
-!!! example "Alpha 릴리스"
-
-    ADK 2.0은 Alpha 릴리스이며, 이전 버전의 ADK와 함께 사용할 때 호환성이
-    깨지는 변경이 발생할 수 있습니다. 프로덕션 환경처럼 하위 호환성이 필요한
-    경우에는 ADK 2.0을 사용하지 마세요. 이 릴리스를 테스트해 보시고
-    [피드백](https://github.com/google/adk-python/issues/new?template=feature_request.md&labels=v2)을
-    보내주시기 바랍니다.
-
 ## 시작하기
 
 다음 코드 예시는 작은 서브에이전트 팀에 운영 모드를 설정하고 이를 조정
 에이전트에 할당하는 방법을 보여줍니다.
 
-```python
-from google.adk.workflow.agents.llm_agent import Agent
+=== "Python"
 
-weather_agent = Agent(
-    name="weather_checker",
-    mode="single_turn",         # no user interaction
-    tools=[get_weather, user_info, geocode_address],
-)
-flight_agent = Agent(
-    name="flight_booker",
-    mode="task",                # can ask user questions
-    input_schema=FlightInput,
-    output_schema=FlightResult,
-    tools=[search_flights, book_flight],
-)
-root = Agent(
-    name="travel_planner",      # coordinator agent
-    sub_agents=[weather_agent, flight_agent],
-    # Auto-injects: request_task_weather_checker, request_task_flight_booker
-)
-```
+    ```python
+    from google.adk import Agent
+
+    weather_agent = Agent(
+        name="weather_checker",
+        mode="single_turn",         # no user interaction
+        tools=[get_weather, user_info, geocode_address],
+    )
+    flight_agent = Agent(
+        name="flight_booker",
+        mode="task",                # can ask user questions
+        input_schema=FlightInput,
+        output_schema=FlightResult,
+        tools=[search_flights, book_flight],
+    )
+    root = Agent(
+        name="travel_planner",      # coordinator agent
+        sub_agents=[weather_agent, flight_agent],
+        # Auto-injects delegation tools named after each subagent:
+        # weather_checker, flight_booker
+    )
+    ```
+
+=== "Go"
+
+    ```go
+    --8<-- "examples/go/snippets/workflows/collaboration/main.go:get-started"
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    --8<-- "examples/kotlin/snippets/workflows/collaboration/CollaborationExample.kt:get-started"
+    ```
 
 이 워크플로를 실행하면 `travel_planner` 조정 에이전트가 자동으로 작업을
 식별하고 서브 에이전트에 할당합니다. 서브 에이전트가 작업을 완료하면 자동으로
@@ -71,10 +78,10 @@ root = Agent(
 각 협업 모드에는 특정 동작과 제한이 있습니다. 다음 표는 각 모드로 구성된
 서브 에이전트의 속성을 비교합니다.
 
-!!! warning "주의: mode는 서브 에이전트 전용"
+!!! warning "주의: ***mode***는 서브 에이전트에서만 사용"
 
     ***mode*** 설정은 조정 부모 에이전트가 호출하는 서브 에이전트에서만 사용하도록
-    설계되었습니다. 루트 에이전트에는 `mode` 설정을 구성하지 마세요.
+    설계되었습니다. 루트 에이전트에는 mode 설정을 구성하지 마세요.
 
 <table>
   <thead>
@@ -113,7 +120,7 @@ root = Agent(
     <tr>
       <td><strong>부모로 복귀</strong></td>
       <td>수동 (transfer 사용)</td>
-      <td>자동 (<code>complete_task</code> 사용)</td>
+      <td>자동 (<code>finish_task</code> 사용)</td>
       <td>자동 (결과와 함께)</td>
     </tr>
   </tbody>
@@ -136,16 +143,17 @@ root = Agent(
 그래프 노드와 ***LlmAgent*** 인스턴스에서 사용할 수 있습니다. 다만 호출하는
 부모 에이전트에 따라 실행 전환 동작이 달라집니다.
 
-**워크플로 그래프 노드로 사용할 때:** task 에이전트를 ***SequentialAgent***,
-***ParallelAgent*** 같은 워크플로 그래프 안에 배치하면, 에이전트는 자신의
-작업을 실행합니다. 완료되면 워크플로 에이전트 그래프 로직에 따라 제어가 다음
-노드로 자동 이동합니다.
+**워크플로 그래프 노드로 사용할 때:** task 또는 single-turn 에이전트를
+***SequentialAgent***나 ***ParallelAgent***(Python 및 Go 사전 구축 에이전트)
+같은 워크플로 그래프 안에 배치하거나 ADK Go v2.0.0 그래프 엔진의
+`workflow.NewAgentNode`로 래핑하면, 에이전트가 자신의 작업을 실행합니다. 완료되면
+워크플로 에이전트 그래프 로직에 따라 제어가 다음 노드로 자동 이동합니다.
 
-**LlmAgent에서 전환받는 경우:** 부모 ***LlmAgent***가 `request_task`를 통해
-task 에이전트로 제어를 넘기면, task 에이전트는 `complete_task`를 호출할 때까지
-실행됩니다. 그 시점에 제어는 전환을 시작한 원래 에이전트로 자동 복귀합니다.
-이 동작은 제어를 되돌리기 위해 명시적인 `transfer_to_agent` 호출이 필요한
-기본 chat ***mode*** 에이전트와 다릅니다.
+**LlmAgent에서 전환받는 경우:** 부모 ***LlmAgent***가 해당 서브 에이전트 이름의
+위임 도구를 통해 task 에이전트로 제어를 넘기면, task 에이전트는 `finish_task`를
+호출할 때까지 실행됩니다. 그 시점에 제어는 전환을 시작한 원래 에이전트로 자동
+복귀합니다. 이 동작은 제어를 되돌리기 위해 명시적인 `transfer_to_agent` 호출이
+필요한 기본 chat ***mode*** 에이전트와 다릅니다.
 
 <table>
   <thead>

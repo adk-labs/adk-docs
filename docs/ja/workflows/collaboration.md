@@ -1,7 +1,7 @@
 # 協調エージェントチームを構築する
 
 <div class="language-support-tag">
-  <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python v2.0.0</span>
+  <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python v2.0.0</span><span class="lst-go">Go v2.0.0</span><span class="lst-kotlin">Kotlin v2.0.0</span>
 </div>
 
 複雑なタスクの中には、特定の責務を持つ複数のエージェントを必要とし、
@@ -26,41 +26,47 @@
 このガイドでは、サブエージェントでモードを使う方法と、これらのモードが
 エージェントの振る舞いにどう影響するかを説明します。
 
-!!! example "Alpha リリース"
-
-    ADK 2.0 は Alpha リリースであり、以前の ADK バージョンと併用する際に
-    互換性を壊す変更が発生する可能性があります。プロダクション環境のように
-    後方互換性が必要な場合は ADK 2.0 を使用しないでください。このリリースを
-    ぜひ試していただき、
-    [フィードバック](https://github.com/google/adk-python/issues/new?template=feature_request.md&labels=v2)
-    をお寄せください。
-
 ## はじめに
 
 次のコード例は、小規模なサブエージェントチームに動作モードを設定し、
 それらをコーディネーターエージェントへ割り当てる方法を示します。
 
-```python
-from google.adk.workflow.agents.llm_agent import Agent
+=== "Python"
 
-weather_agent = Agent(
-    name="weather_checker",
-    mode="single_turn",         # no user interaction
-    tools=[get_weather, user_info, geocode_address],
-)
-flight_agent = Agent(
-    name="flight_booker",
-    mode="task",                # can ask user questions
-    input_schema=FlightInput,
-    output_schema=FlightResult,
-    tools=[search_flights, book_flight],
-)
-root = Agent(
-    name="travel_planner",      # coordinator agent
-    sub_agents=[weather_agent, flight_agent],
-    # Auto-injects: request_task_weather_checker, request_task_flight_booker
-)
-```
+    ```python
+    from google.adk import Agent
+
+    weather_agent = Agent(
+        name="weather_checker",
+        mode="single_turn",         # no user interaction
+        tools=[get_weather, user_info, geocode_address],
+    )
+    flight_agent = Agent(
+        name="flight_booker",
+        mode="task",                # can ask user questions
+        input_schema=FlightInput,
+        output_schema=FlightResult,
+        tools=[search_flights, book_flight],
+    )
+    root = Agent(
+        name="travel_planner",      # coordinator agent
+        sub_agents=[weather_agent, flight_agent],
+        # Auto-injects delegation tools named after each subagent:
+        # weather_checker, flight_booker
+    )
+    ```
+
+=== "Go"
+
+    ```go
+    --8<-- "examples/go/snippets/workflows/collaboration/main.go:get-started"
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    --8<-- "examples/kotlin/snippets/workflows/collaboration/CollaborationExample.kt:get-started"
+    ```
 
 このワークフローを実行すると、`travel_planner` コーディネーターエージェントが
 自動的にタスクを特定してサブエージェントへ割り当てます。サブエージェントが
@@ -76,7 +82,7 @@ root = Agent(
 各協調モードには、それぞれ固有の挙動と制限があります。次の表は、各モードで
 構成されたサブエージェントの属性を比較したものです。
 
-!!! warning "注意: mode はサブエージェント専用"
+!!! warning "注意: ***Mode*** はサブエージェントでのみ使用"
 
     ***mode*** 設定は、コーディネーターである親エージェントから呼び出される
     サブエージェントで使用することを意図したものです。ルートエージェントに
@@ -119,7 +125,7 @@ root = Agent(
     <tr>
       <td><strong>親への復帰</strong></td>
       <td>手動 (transfer 経由)</td>
-      <td>自動 (<code>complete_task</code> 経由)</td>
+      <td>自動 (<code>finish_task</code> 経由)</td>
       <td>自動 (結果付き)</td>
     </tr>
   </tbody>
@@ -143,15 +149,16 @@ Workflow Agent のグラフノードとしても、***LlmAgent*** インスタ�
 組み合わせても利用できます。ただし、呼び出し元、すなわち親エージェントに
 よって実行時の制御移譲動作は異なります。
 
-**ワークフローグラフノードとして使う場合:** task エージェントを
-***SequentialAgent*** や ***ParallelAgent*** のようなワークフローグラフ内に
-配置すると、そのエージェントは自身のタスクを実行します。完了すると、
-ワークフローエージェントのグラフロジックに従って、制御は自動的に次のノードへ
-進みます。
+**ワークフローグラフノードとして使う場合:** task または single-turn エージェントを
+***SequentialAgent*** や ***ParallelAgent***（Python および Go の事前構築済みエージェント）
+のようなワークフローグラフ内に配置するか、ADK Go v2.0.0 グラフエンジンで
+`workflow.NewAgentNode` でラップすると、そのエージェントは自身のタスクを実行します。
+完了すると、ワークフローエージェントのグラフロジックに従って、制御は自動的に
+次のノードへ進みます。
 
-**LlmAgent から転送される場合:** 親の ***LlmAgent*** が `request_task` を
-通じて task エージェントへ制御を移すと、task エージェントは
-`complete_task` を呼び出すまで実行されます。その時点で、制御は転送を開始した
+**LlmAgent から転送される場合:** 親の ***LlmAgent*** がそのサブエージェント名の
+委譲ツールを通じて task エージェントへ制御を移すと、task エージェントは
+`finish_task` を呼び出すまで実行されます。その時点で、制御は転送を開始した
 元のエージェントへ自動的に戻ります。この挙動は、制御を戻すために明示的な
 `transfer_to_agent` 呼び出しを必要とする既定の chat ***mode*** エージェントと
 は異なります。

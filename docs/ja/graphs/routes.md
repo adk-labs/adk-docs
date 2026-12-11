@@ -1,7 +1,7 @@
 # エージェントワークフローのグラフルートを構築する
 
 <div class="language-support-tag">
-  <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python v2.0.0</span><span class="lst-typescript">TypeScript v2.0.0</span><span class="lst-go">Go v2.0.0</span><span class="lst-kotlin">Kotlin v2.0.0</span>
+  <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python v2.0.0</span><span class="lst-typescript">TypeScript v2.0.0</span><span class="lst-go">Go v2.0.0</span><span class="lst-java">Java v1.13.0</span><span class="lst-kotlin">Kotlin v2.0.0</span>
 </div>
 
 ADK のグラフベースワークフローは、エージェントロジックを実行ノードとエッジのグラフとして定義し、人工知能（AI）の推論とコードロジックを組み合わせたより信頼性の高いプロセスを構築できるようにします。これらのワークフローにより、コード関数、AI 搭載エージェント、ツール、人間の入力をカプセル化できる実行ノードの論理的なルートを作成できます。ルーティングロジックを明示的にマッピングすることで、コード内で具体的なステップごとのプロセスワークフローを定義でき、純粋なプロンプトベースのエージェントよりも高い精度と信頼性を実現できます。
@@ -68,6 +68,25 @@ ADK のグラフベースワークフローは、エージェントロジック�
     })
     ```
 
+=== "Java"
+
+    ```java
+    Workflow rootAgent =
+        Workflow.builder()
+            .name("routing_workflow")
+            .edges(
+                g ->
+                    g.fromStart()
+                        .chain(processMessage, router)
+                        .route(
+                            r -> {
+                              r.on("output-1").then(response1);
+                              r.on("output-2").then(response2);
+                              r.on("output-3").then(response3);
+                            }))
+            .build();
+    ```
+
 === "Kotlin"
 
     ```kotlin
@@ -114,6 +133,14 @@ ADK でグラフベースワークフローを始めるには、[グラフベー
 
     ```go
     --8<-- "examples/go/snippets/graphs/routes/main.go:function-node"
+    ```
+
+=== "Java"
+
+    ADK Java では、`FunctionNodes.of(...)` を使って `(ctx, input)` を受け取りノードの出力を返すラムダから `FunctionNode` を作成します。入力クラスと出力クラスがポート型を設定し、後続ノードは戻り値を型付き入力として受け取ります:
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/graphs/routes/FunctionNodeExample.java:function-node"
     ```
 
 === "Kotlin"
@@ -171,6 +198,14 @@ ADK でグラフベースワークフローを始めるには、[グラフベー
 
     ```go
     --8<-- "examples/go/snippets/graphs/routes/main.go:sequential-nodes"
+    ```
+
+=== "Java"
+
+    `.edges(g -> ...)` 内で `g.fromStart().chain(taskANode, taskBNode, taskCNode)` はノードを順番に接続し、`g.fromStart().then(taskANode)` は単一ノードを実行します。各ノードが出力した値は、次のノードに `nodeInput` として渡されます:
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/graphs/routes/SequenceExample.java:sequence"
     ```
 
 === "Kotlin"
@@ -279,6 +314,14 @@ ADK でグラフベースワークフローを始めるには、[グラフベー
 
         グラフエンジンの代わりに `sequentialagent` / `parallelagent` / `loopagent` を使用する場合、`Event.Routes` によるディスパッチはありません。`OutputKey` を介してルーティングの決定をセッション状態にエンコードし、ダウンストリームエージェントが `Instruction` テンプレート内でそれを検査できるようにするか、`Escalate` ベースの終了を伴う `loopagent` を使用してください（以下の[ループとエスカレーション終了の例](#loop-and-escalation-exit)を参照）。
 
+=== "Java"
+
+    ノードは `context.routes(...)` を呼び出してルートを選択し、`route(r -> ...)` ブロックが各ルート値をそれを処理するノードにマッピングします。ルート値には文字列（`Route.Tag`）、整数（`Route.Num`）、またはブール値（`Route.Flag`）を使用できます。`r.otherwise(node)` エントリは、同じソースノード上の他のどのルートにも一致しない場合にマッチします。分岐のターゲットには任意の `Node` を指定できます。この例では、`taskBNode` は `LlmAgent`、`taskCNode` は `FunctionNodes.of(...)` で構築された `FunctionNode` です。
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/graphs/routes/BranchesExample.java:branches"
+    ```
+
 === "Kotlin"
 
     ノードは `context.routes` を設定してルートを選択し、`route { }` ブロックが各ルート値をそれを処理するノードにマッピングします。ルート値には文字列（`Route.Tag`）、整数（`Route.Num`）、またはブール値（`Route.Flag`）を使用できます。`otherwise(node)` エントリは、同じソースノード上の他のどのルートにも一致しない場合にマッチします。分岐のターゲットには任意のノードを指定できます。この例では、`taskBNode` は `LlmAgent`、`taskCNode` は関数ノードです。
@@ -287,7 +330,7 @@ ADK でグラフベースワークフローを始めるには、[グラフベー
     --8<-- "examples/kotlin/snippets/graphs/routes/Branches.kt:branches"
     ```
 
-## 並行タスク: Fan-out および Join パス
+## 並行タスク: Fan-out および Join パス {#parallel-tasks-fan-out-and-join-paths}
 
 複数の並列ノードに実行を分割するグラフを作成でき、通常はさらなる処理のために各ノードの出力を集約する必要があります。このタスク実行パターンには 2 つの段階があります。ワークフローはまず複数の並列タスクを開始するときにファンアウト（fan out）し、それらのタスクが完了したときに次のステップに進む前にそれらのパスを再結合（join）します。
 
@@ -345,6 +388,14 @@ ADK でグラフベースワークフローを始めるには、[グラフベー
 
     ```go
     --8<-- "examples/go/snippets/graphs/routes/main.go:parallel-fan-out"
+    ```
+
+=== "Java"
+
+    `then(a, b, c)` メソッドは並行して実行されるノードにファンアウトし、`joinTo` がそれらを `JoinNode` に接続します。ジョインはすべての先行ノードが完了するのを待ち、先行ノード名をキーとする `Map<String, Object>` を後続ノードに渡します:
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/graphs/routes/FanOutJoinExample.java:fan-out-join"
     ```
 
 === "Kotlin"
@@ -423,10 +474,12 @@ ADK でグラフベースワークフローを始めるには、[グラフベー
     --8<-- "examples/go/snippets/graphs/routes/main.go:nested-workflows"
     ```
 
-    エージェントでラップせずにグラフをネストするには、`workflow.NewWorkflowNode` でノードを直接作成します。このノードの出力は、内側グラフの単一の終端（ターミナル）ノードの出力になります（複数の終端ノードが出力を生成した場合、ワークフローは `workflow.ErrMultipleOutputs` で失敗します）:
+=== "Java"
 
-    ```go
-    --8<-- "examples/go/snippets/graphs/routes/main.go:workflow-node"
+    `Workflow` は `Node` を実装しているため、再利用可能なサブプロセスをカプセル化するために別のワークフローのエッジ内で使用できます。内側のワークフローが終了すると、その終端ノードの出力がネストされたワークフローノードの出力になります:
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/graphs/routes/NestedWorkflowExample.java:nested-workflow"
     ```
 
 === "Kotlin"
@@ -437,7 +490,7 @@ ADK でグラフベースワークフローを始めるには、[グラフベー
     --8<-- "examples/kotlin/snippets/graphs/routes/NestedWorkflow.kt:nested-workflow"
     ```
 
-## ループとエスカレーションの終了
+## ループとエスカレーションの終了 {#loop-and-escalation-exit}
 
 ループは、終了条件が満たされるまで一連のステップを繰り返します。Python では、これは前のノードに戻る `edges` グラフ内のバックエッジ（back-edge）として表現されます。ADK Go v2.0.0 でも、グラフエンジンが同じパターンを直接サポートしています。ルート条件を伴うエッジをダウンストリームノードから前のノードへ追加すると、エンジンは各イテレーションで新しいライフサイクルをもってターゲットノードを再アクティブ化します。
 
@@ -484,6 +537,14 @@ ADK でグラフベースワークフローを始めるには、[グラフベー
 
     ```go
     --8<-- "examples/go/snippets/graphs/routes/main.go:loop-escalate"
+    ```
+
+=== "Java"
+
+    ループはバックエッジ（back-edge）です。`g.from(refine).then(critic)` がダウンストリームノードを前のノードにルーティングし直し、エンジンは各イテレーションで新しいライフサイクルをもってそのノードを再アクティブ化します。批評（critic）ノードが `DONE` ルートを選択するとループが終了します:
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/graphs/routes/LoopEscalationExample.java:loop-escalation"
     ```
 
 === "Kotlin"

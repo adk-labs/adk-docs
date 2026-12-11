@@ -19,7 +19,7 @@ LLM 呼び出しとツール実行は、自動再試行と復旧を備えた Tem
 
 Temporal プラグインは、エージェントに次の機能を提供します。
 
-- **永続実行**: 進行状況を失いません。エージェントがクラッシュしたり停止したりしても、Temporal は最後に成功したステップから自動的に復旧します。手動の [セッション再開](/runtime/resume/#resume-a-stopped-workflow) は不要です。
+- **永続実行**: 進行状況を失いません。エージェントがクラッシュしたり停止したりしても、Temporal は最後に成功したステップから自動的に復旧します。手動の [セッション再開](/ja/runtime/resume/#resume-a-stopped-workflow) は不要です。
 - **組み込みの再試行とレート制限**: バックオフ付きの [再試行ポリシー](https://docs.temporal.io/encyclopedia/retry-policies) を構成でき、LLM プロバイダーからのバックプレッシャー処理機構も備えています。
 - **長時間実行・常駐エージェント**: ブロッキング await を使って、数時間、数日、あるいは無期限に動作するエージェントやツールをサポートします。
 - **Human-in-the-loop**: 人間が承認するまで実行を一時停止し、その後中断した場所から再開します。Temporal の [task routing](https://docs.temporal.io/task-routing) は、ユーザーのチャットや承認のような受信シグナルを、適切なワークフローへスケーラブルに振り分けます。
@@ -28,7 +28,7 @@ Temporal プラグインは、エージェントに次の機能を提供しま�
 ## 前提条件
 
 - Python 3.10+
-- [Gemini API キー](https://aistudio.google.com/app/api-keys)(または任意の [対応モデル](/agents/models/))
+- [Gemini API キー](https://aistudio.google.com/app/api-keys)(または任意の [対応モデル](/ja/agents/models/))
 - 実行中の Temporal サーバー([ローカル開発サーバー](https://docs.temporal.io/cli#start-dev-server)、[セルフホスト](https://docs.temporal.io/self-hosted-guide)、または [Temporal Cloud](https://temporal.io/cloud))
 - Temporal Python SDK [1.24.0](https://github.com/temporalio/sdk-python/releases/tag/1.24.0)
 
@@ -63,7 +63,7 @@ from google.genai import types
 from temporalio import activity, workflow
 from temporalio.common import RetryPolicy
 from temporalio.contrib.google_adk_agents import TemporalModel
-from temporalio.contrib.google_adk_agents.workflow import activity_tool
+from temporalio.contrib.google_adk_agents.workflow import activity_as_tool
 from temporalio.workflow import ActivityConfig
 
 # Temporal Activity を定義します
@@ -75,7 +75,7 @@ async def get_weather(city: str) -> str:
     return f"72°F and sunny in {city}"
 
 # Activity を ADK ツールとしてラップします。このツールには memoize、retry、timeout が適用されます。
-weather_tool = activity_tool(
+weather_tool = activity_as_tool(
     get_weather,
     start_to_close_timeout=timedelta(seconds=30),
     retry_policy=RetryPolicy(maximum_attempts=3),
@@ -85,7 +85,7 @@ weather_tool = activity_tool(
 agent = Agent(
     name="weather_agent",
     model=TemporalModel(
-      "gemini-2.5-pro",
+      "gemini-flash-latest",
       activity_config=ActivityConfig(summary="Weather Agent")),
     tools=[weather_tool],
 )
@@ -170,7 +170,7 @@ asyncio.run(start())
 
 ### MCP ツールを使う
 
-[MCP](/tools-custom/mcp-tools/) ツールを Temporal Activity として実行します:
+[MCP](/ja/tools-custom/mcp-tools/) ツールを Temporal Activity として実行します:
 
 ```python
 from google.adk.agents import Agent
@@ -185,20 +185,22 @@ from temporalio.contrib.google_adk_agents import (
     TemporalMcpToolSetProvider,
 )
 
-# 必要に応じて Temporal が MCPToolset をインスタンス化できるよう、ファクトリを定義します。
-toolset_provider = TemporalMcpToolSetProvider(
-    "my-tools",
-    lambda _: McpToolset(
+# Define a shared factory for your MCP toolset.
+# Both the worker (TemporalMcpToolSetProvider) and agent (TemporalMcpToolSet) use it.
+def toolset_factory(_):
+    return McpToolset(
         connection_params=StdioConnectionParams(
             server_params=StdioServerParameters(
                 command="npx",
                 args=["-y", "@modelcontextprotocol/server-filesystem", "/path/to/dir"],
             ),
         ),
-    ),
-)
+    )
 
-# ツールセットプロバイダーを使ってクライアントを構成します。
+# The provider tells the worker how to instantiate the toolset.
+toolset_provider = TemporalMcpToolSetProvider("my-tools", toolset_factory)
+
+# Configure the client with the toolset provider
 async def main():
     client = await Client.connect(
         "localhost:7233",
@@ -206,13 +208,21 @@ async def main():
     )
     # ... start a worker or execute a workflow with this client
 
-# Agent を宣言するとき( @workflow.run の内側)に、名前でツールセットを参照します。
+# Reference the toolset by name when you declare your Agent (inside a @workflow.run).
+# not_in_workflow_toolset lets this agent also run locally with `adk web`.
 agent = Agent(
     name="tool_agent",
-    model=TemporalModel("gemini-2.5-pro"),
-    tools=[TemporalMcpToolSet("my-tools")],
+    model=TemporalModel("gemini-flash-latest"),
+    tools=[TemporalMcpToolSet("my-tools", not_in_workflow_toolset=toolset_factory)],
 )
 ```
+
+### `adk web` によるローカル開発
+
+ローカル開発を容易にするため、Temporal ラッパーは Temporal Workflow の外部で実行されると自動的に直接実行へフォールバックします。そのため、Temporal サーバーを実行しなくても `adk web` やその他の ADK 開発コマンドを使用できます。このモードでは永続実行の利点は得られず、本番環境の挙動を厳密にテストすることにもなりません。
+
+- `TemporalModel` と `activity_as_tool` は自動的に動作します。ワークフローの外部であることを検出し、基盤となる LLM や関数を直接呼び出します。
+- `TemporalMcpToolSet` は、ローカルでツールセットをインスタンス化する方法を把握できるよう、`not_in_workflow_toolset` パラメータ（上記の MCP 例を参照）を必要とします。
 
 ## 動作の仕組み
 
@@ -221,16 +231,16 @@ agent = Agent(
 
 - **LLM 呼び出し**は `TemporalModel` を通じて Temporal Activity として実行されます。呼び出しが失敗したりワーカーがクラッシュしたりしても、Temporal は最後に成功したステップから再試行または再生し、耐障害性を高めてトークン消費を抑えます。
 - **非決定的な操作**(`time.time()`、`uuid.uuid4()` など)は、Workflow コードで実行されると Temporal の決定論的な代替(`workflow.now()`、`workflow.uuid4()`)に自動的に置き換えられます(Activity コードでは対象外です)。
-- **ADK および Gemini モジュール**は、自動 passthrough 付きの Temporal [sandbox](https://docs.temporal.io/develop/python/sandbox-environment) 環境向けに構成されます。
+- **ADK および Gemini モジュール**は、自動 passthrough 付きの Temporal [sandbox](https://docs.temporal.io/develop/python/best-practices/python-sdk-sandbox) 環境向けに構成されます。
 - **Pydantic シリアライゼーション**は ADK のデータ型に対して自動的に構成されます。
 
 ## 追加機能
 
 | 機能 | 説明 |
 | --- | --- |
-| 耐久性のあるツール実行 | `activity_tool` はツール関数を Activity としてラップし、長時間実行ツール、自動再試行、ハートビートをサポートします |
+| 耐久性のあるツール実行 | `activity_as_tool` はツール関数を Activity としてラップし、長時間実行ツール、自動再試行、ハートビートをサポートします |
 | MCP ツールサポート | `TemporalMcpToolSet` は、完全なイベント伝播を維持しながら MCP ツールを Activity として実行します |
-| Human-in-the-loop | Agent Workflow は [Signals](https://docs.temporal.io/signals) と [Updates](https://docs.temporal.io/messages#updates) を待機して人間の入力を受け付けられ、クライアントはそれを送って Agent を再開できます |
+| Human-in-the-loop | Agent Workflow は [Signals](https://docs.temporal.io/sending-messages#sending-signals) と [Updates](https://docs.temporal.io/sending-messages#sending-updates) を待機して人間の入力を受け付けられ、クライアントはそれを送って Agent を再開できます |
 | 決定論的ランタイム | `GoogleAdkPlugin` は非決定的な呼び出しを Temporal-safe な代替に置き換えます |
 | デバッグしやすさ | すべての LLM 呼び出しとツール実行が Temporal UI で Activity として見えるため、障害のデバッグが容易です |
 | 可観測性 | OpenTelemetry を使ってお好みの可観測性ソリューションと連携でき、プロセス間 span はクラッシュに対して耐性があります |

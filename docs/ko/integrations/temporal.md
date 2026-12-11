@@ -19,7 +19,7 @@ LLM 호출과 도구 실행은 자동 재시도와 복구가 포함된 Temporal 
 
 Temporal 플러그인은 에이전트에 다음 기능을 제공합니다.
 
-- **지속 실행**: 진행 상황을 절대 잃지 않습니다. 에이전트가 충돌하거나 멈추더라도 Temporal은 마지막으로 성공한 단계에서 자동으로 복구하며, 수동 [세션 재개](/runtime/resume/#resume-a-stopped-workflow)가 필요하지 않습니다.
+- **지속 실행**: 진행 상황을 절대 잃지 않습니다. 에이전트가 충돌하거나 멈추더라도 Temporal은 마지막으로 성공한 단계에서 자동으로 복구하며, 수동 [세션 재개](/ko/runtime/resume/#resume-a-stopped-workflow)가 필요하지 않습니다.
 - **내장 재시도 및 속도 제한**: 백오프가 포함된 구성 가능한 [재시도 정책](https://docs.temporal.io/encyclopedia/retry-policies)과 LLM 제공업체의 백프레셔를 처리하는 메커니즘을 제공합니다.
 - **장기 실행 및 상시 실행 에이전트**: 블로킹 await를 사용해 몇 시간, 며칠 또는 무기한 실행되는 에이전트와 도구를 지원합니다.
 - **Human-in-the-loop**: 사람이 승인할 때까지 실행을 일시 중지한 뒤 중단한 지점에서 다시 시작합니다. Temporal의 [작업 라우팅](https://docs.temporal.io/task-routing)은 들어오는 신호(예: 사용자 채팅이나 승인)를 올바른 워크플로로 확장성 있게 전달합니다.
@@ -28,7 +28,7 @@ Temporal 플러그인은 에이전트에 다음 기능을 제공합니다.
 ## 사전 요구 사항
 
 - Python 3.10+
-- [Gemini API 키](https://aistudio.google.com/app/api-keys)(또는 [지원되는 모델](/agents/models/) 중 하나)
+- [Gemini API 키](https://aistudio.google.com/app/api-keys)(또는 [지원되는 모델](/ko/agents/models/) 중 하나)
 - 실행 중인 Temporal 서버([로컬 개발 서버](https://docs.temporal.io/cli#start-dev-server), [자가 호스팅](https://docs.temporal.io/self-hosted-guide), 또는 [Temporal Cloud](https://temporal.io/cloud))
 - Temporal Python SDK [1.24.0](https://github.com/temporalio/sdk-python/releases/tag/1.24.0)
 
@@ -62,7 +62,7 @@ from google.genai import types
 from temporalio import activity, workflow
 from temporalio.common import RetryPolicy
 from temporalio.contrib.google_adk_agents import TemporalModel
-from temporalio.contrib.google_adk_agents.workflow import activity_tool
+from temporalio.contrib.google_adk_agents.workflow import activity_as_tool
 from temporalio.workflow import ActivityConfig
 
 # Temporal 작업을 정의합니다
@@ -74,7 +74,7 @@ async def get_weather(city: str) -> str:
     return f"72°F and sunny in {city}"
 
 # Activity를 ADK 도구로 감쌉니다. 이 도구는 memoization, retry, timeout이 적용됩니다.
-weather_tool = activity_tool(
+weather_tool = activity_as_tool(
     get_weather,
     start_to_close_timeout=timedelta(seconds=30),
     retry_policy=RetryPolicy(maximum_attempts=3),
@@ -84,7 +84,7 @@ weather_tool = activity_tool(
 agent = Agent(
     name="weather_agent",
     model=TemporalModel(
-      "gemini-2.5-pro",
+      "gemini-flash-latest",
       activity_config=ActivityConfig(summary="Weather Agent")),
     tools=[weather_tool],
 )
@@ -169,7 +169,7 @@ asyncio.run(start())
 
 ### MCP 도구 사용
 
-[MCP](/tools-custom/mcp-tools/) 도구를 Temporal Activity로 실행합니다:
+[MCP](/ko/tools-custom/mcp-tools/) 도구를 Temporal Activity로 실행합니다:
 
 ```python
 from google.adk.agents import Agent
@@ -184,20 +184,22 @@ from temporalio.contrib.google_adk_agents import (
     TemporalMcpToolSetProvider,
 )
 
-# 필요할 때 Temporal이 MCPToolset을 인스턴스화할 수 있도록 팩토리를 정의합니다.
-toolset_provider = TemporalMcpToolSetProvider(
-    "my-tools",
-    lambda _: McpToolset(
+# Define a shared factory for your MCP toolset.
+# Both the worker (TemporalMcpToolSetProvider) and agent (TemporalMcpToolSet) use it.
+def toolset_factory(_):
+    return McpToolset(
         connection_params=StdioConnectionParams(
             server_params=StdioServerParameters(
                 command="npx",
                 args=["-y", "@modelcontextprotocol/server-filesystem", "/path/to/dir"],
             ),
         ),
-    ),
-)
+    )
 
-# 도구 세트 프로바이더로 클라이언트를 구성합니다.
+# The provider tells the worker how to instantiate the toolset.
+toolset_provider = TemporalMcpToolSetProvider("my-tools", toolset_factory)
+
+# Configure the client with the toolset provider
 async def main():
     client = await Client.connect(
         "localhost:7233",
@@ -205,13 +207,21 @@ async def main():
     )
     # ... start a worker or execute a workflow with this client
 
-# Agent를 선언할 때( @workflow.run 내부) 이름으로 도구 세트를 참조합니다.
+# Reference the toolset by name when you declare your Agent (inside a @workflow.run).
+# not_in_workflow_toolset lets this agent also run locally with `adk web`.
 agent = Agent(
     name="tool_agent",
-    model=TemporalModel("gemini-2.5-pro"),
-    tools=[TemporalMcpToolSet("my-tools")],
+    model=TemporalModel("gemini-flash-latest"),
+    tools=[TemporalMcpToolSet("my-tools", not_in_workflow_toolset=toolset_factory)],
 )
 ```
+
+### `adk web`으로 로컬 개발하기
+
+로컬 개발을 간편하게 하기 위해, Temporal 래퍼는 Temporal Workflow 외부에서 실행될 때 자동으로 직접 실행으로 폴백하므로 실행 중인 Temporal 서버 없이도 `adk web` 및 기타 ADK 개발 명령을 사용할 수 있습니다. 이 모드에서는 지속 실행의 이점을 얻을 수 없으며 프로덕션 동작을 정밀하게 테스트하는 것도 아닙니다.
+
+- `TemporalModel`과 `activity_as_tool`은 자동으로 동작합니다. 워크플로 외부에 있음을 감지하고 기반 LLM이나 함수를 직접 호출합니다.
+- `TemporalMcpToolSet`은 로컬에서 도구 세트를 인스턴스화하는 방법을 알 수 있도록 `not_in_workflow_toolset` 매개변수(위 MCP 예제 참조)가 필요합니다.
 
 ## 동작 방식
 
@@ -220,16 +230,16 @@ agent = Agent(
 
 - **LLM 호출**은 `TemporalModel`을 통해 Temporal Activity로 실행됩니다. 호출이 실패하거나 워커가 충돌하면 Temporal은 마지막으로 성공한 단계에서 재시도하거나 재생하여 복원력을 높이고 토큰 사용량을 줄입니다.
 - **비결정적 연산**(`time.time()`, `uuid.uuid4()` 등)은 Workflow 코드에서 실행될 때 Temporal의 결정론적 대체 함수(`workflow.now()`, `workflow.uuid4()`)로 자동 교체됩니다(단, Activity 코드에서는 해당되지 않음).
-- **ADK 및 Gemini 모듈**은 자동 passthrough가 적용된 Temporal의 [sandbox](https://docs.temporal.io/develop/python/sandbox-environment) 환경에 맞게 구성됩니다.
+- **ADK 및 Gemini 모듈**은 자동 passthrough가 적용된 Temporal의 [sandbox](https://docs.temporal.io/develop/python/best-practices/python-sdk-sandbox) 환경에 맞게 구성됩니다.
 - **Pydantic 직렬화**는 ADK의 데이터 타입에 대해 자동으로 구성됩니다.
 
 ## 추가 기능
 
 | 기능 | 설명 |
 | --- | --- |
-| 지속 가능한 도구 실행 | `activity_tool`은 도구 함수를 Activity로 감싸 장기 실행 도구, 자동 재시도, 하트비트를 지원합니다 |
+| 지속 가능한 도구 실행 | `activity_as_tool`은 도구 함수를 Activity로 감싸 장기 실행 도구, 자동 재시도, 하트비트를 지원합니다 |
 | MCP 도구 지원 | `TemporalMcpToolSet`은 전체 이벤트 전파를 유지하면서 MCP 도구를 Activity로 실행합니다 |
-| Human-in-the-loop | Agent Workflow는 [Signals](https://docs.temporal.io/signals)와 [Updates](https://docs.temporal.io/messages#updates)를 기다렸다가 사람 입력을 받을 수 있으며, 클라이언트는 이를 보내 에이전트를 재개할 수 있습니다 |
+| Human-in-the-loop | Agent Workflow는 [Signals](https://docs.temporal.io/sending-messages#sending-signals)와 [Updates](https://docs.temporal.io/sending-messages#sending-updates)를 기다렸다가 사람 입력을 받을 수 있으며, 클라이언트는 이를 보내 에이전트를 재개할 수 있습니다 |
 | 결정론적 런타임 | `GoogleAdkPlugin`은 비결정적 호출을 Temporal-safe 대체 함수로 바꿉니다 |
 | 디버깅 용이성 | 모든 LLM 호출과 도구 실행이 Temporal UI에서 Activity로 보이므로 오류를 쉽게 디버깅할 수 있습니다 |
 | 관측 가능성 | OpenTelemetry를 사용해 즐겨 쓰는 관측 가능성 솔루션과 연동할 수 있으며, 프로세스 간 span은 충돌에도 복원력을 가집니다 |

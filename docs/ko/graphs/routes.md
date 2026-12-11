@@ -1,7 +1,7 @@
 # 에이전트 워크플로를 위한 그래프 라우트 구축
 
 <div class="language-support-tag">
-  <span class="lst-supported">ADK에서 지원</span><span class="lst-python">Python v2.0.0</span><span class="lst-typescript">TypeScript v2.0.0</span><span class="lst-go">Go v2.0.0</span><span class="lst-kotlin">Kotlin v2.0.0</span>
+  <span class="lst-supported">ADK에서 지원</span><span class="lst-python">Python v2.0.0</span><span class="lst-typescript">TypeScript v2.0.0</span><span class="lst-go">Go v2.0.0</span><span class="lst-java">Java v1.13.0</span><span class="lst-kotlin">Kotlin v2.0.0</span>
 </div>
 
 ADK의 그래프 기반 워크플로는 에이전트 로직을 실행 노드와 에지의 그래프로 정의하므로, 인공 지능(AI) 추론과 코드 로직을 결합한 보다 신뢰할 수 있는 프로세스를 구축할 수 있습니다. 이러한 워크플로를 사용하면 코드 함수, AI 기반 에이전트, 도구 및 사람 입력을 캡슐화할 수 있는 실행 노드의 논리적 라우트를 생성할 수 있습니다. 라우팅 로직을 명시적으로 설계하는 이 접근 방식을 통해 코드에서 구체적이고 단계적인 프로세스 워크플로를 정의할 수 있으므로, 순수 프롬프트 기반 에이전트에 비해 향상된 정밀도와 신뢰성을 제공합니다.
@@ -68,6 +68,25 @@ ADK의 그래프 기반 워크플로는 에이전트 로직을 실행 노드와 
     })
     ```
 
+=== "Java"
+
+    ```java
+    Workflow rootAgent =
+        Workflow.builder()
+            .name("routing_workflow")
+            .edges(
+                g ->
+                    g.fromStart()
+                        .chain(processMessage, router)
+                        .route(
+                            r -> {
+                              r.on("output-1").then(response1);
+                              r.on("output-2").then(response2);
+                              r.on("output-3").then(response3);
+                            }))
+            .build();
+    ```
+
 === "Kotlin"
 
     ```kotlin
@@ -114,6 +133,14 @@ ADK의 그래프 기반 워크플로는 에이전트 로직을 실행 노드와 
 
     ```go
     --8<-- "examples/go/snippets/graphs/routes/main.go:function-node"
+    ```
+
+=== "Java"
+
+    ADK Java에서는 `FunctionNodes.of(...)`를 사용하여 `(ctx, input)`을 받고 노드의 출력을 반환하는 람다로부터 `FunctionNode`를 생성합니다. 입력 및 출력 클래스가 포트 타입을 설정하며, 후속 노드는 반환된 값을 타입이 지정된 입력으로 받습니다:
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/graphs/routes/FunctionNodeExample.java:function-node"
     ```
 
 === "Kotlin"
@@ -171,6 +198,14 @@ ADK의 그래프 기반 워크플로는 에이전트 로직을 실행 노드와 
 
     ```go
     --8<-- "examples/go/snippets/graphs/routes/main.go:sequential-nodes"
+    ```
+
+=== "Java"
+
+    `.edges(g -> ...)` 내부에서 `g.fromStart().chain(taskANode, taskBNode, taskCNode)`는 노드를 순서대로 연결하고, `g.fromStart().then(taskANode)`는 단일 노드를 실행합니다. 각 노드가 방출한 출력은 다음 노드에 `nodeInput`으로 전달됩니다:
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/graphs/routes/SequenceExample.java:sequence"
     ```
 
 === "Kotlin"
@@ -279,6 +314,14 @@ ADK의 그래프 기반 워크플로는 에이전트 로직을 실행 노드와 
 
         그래프 엔진 대신 `sequentialagent` / `parallelagent` / `loopagent`를 사용하는 경우에는 `Event.Routes` 디스패치가 없습니다. `OutputKey`를 통해 세션 상태에 라우팅 결정을 인코딩하고 다운스트림 에이전트가 `Instruction` 템플릿에서 이를 검사하도록 하거나, `Escalate` 기반 종료를 사용하는 `loopagent`를 사용하세요(아래의 [루프 및 에스컬레이션 종료 예제](#loop-and-escalation-exit) 참조).
 
+=== "Java"
+
+    노드는 `context.routes(...)`를 호출하여 라우트를 선택하고, `route(r -> ...)` 블록이 각 라우트 값을 처리할 노드에 매핑합니다. 라우트 값은 문자열(`Route.Tag`), 정수(`Route.Num`), 또는 불리언(`Route.Flag`)일 수 있습니다. `r.otherwise(node)` 항목은 동일한 소스 노드의 다른 어떤 라우트와도 일치하지 않을 때 매칭됩니다. 브랜치 대상은 어떤 `Node`든 될 수 있습니다. 이 예제에서 `taskBNode`는 `LlmAgent`이고 `taskCNode`는 `FunctionNodes.of(...)`로 빌드된 `FunctionNode`입니다.
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/graphs/routes/BranchesExample.java:branches"
+    ```
+
 === "Kotlin"
 
     노드는 `context.routes`를 설정하여 라우트를 선택하고, `route { }` 블록이 각 라우트 값을 처리할 노드에 매핑합니다. 라우트 값은 문자열(`Route.Tag`), 정수(`Route.Num`), 또는 불리언(`Route.Flag`)일 수 있습니다. `otherwise(node)` 항목은 동일한 소스 노드의 다른 어떤 라우트와도 일치하지 않을 때 매칭됩니다. 브랜치 대상은 어떤 노드든 될 수 있습니다. 이 예제에서 `taskBNode`는 `LlmAgent`이고 `taskCNode`는 함수 노드입니다.
@@ -345,6 +388,14 @@ ADK의 그래프 기반 워크플로는 에이전트 로직을 실행 노드와 
 
     ```go
     --8<-- "examples/go/snippets/graphs/routes/main.go:parallel-fan-out"
+    ```
+
+=== "Java"
+
+    `then(a, b, c)` 메서드는 동시에 실행되는 노드들로 팬아웃(fan out)하고, `joinTo`가 이들을 `JoinNode`에 연결합니다. 조인은 모든 이전 노드가 완료될 때까지 대기한 뒤, 이전 노드 이름을 키로 하는 `Map<String, Object>`를 후속 노드에 전달합니다:
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/graphs/routes/FanOutJoinExample.java:fan-out-join"
     ```
 
 === "Kotlin"
@@ -423,10 +474,12 @@ ADK의 그래프 기반 워크플로는 에이전트 로직을 실행 노드와 
     --8<-- "examples/go/snippets/graphs/routes/main.go:nested-workflows"
     ```
 
-    에이전트로 래핑하지 않고 그래프를 중첩하려면 `workflow.NewWorkflowNode`로 노드를 직접 생성하세요. 이 노드의 출력은 내부 그래프의 단일 터미널(종단) 노드의 출력이 됩니다(여러 터미널 노드가 출력을 생성하면 워크플로는 `workflow.ErrMultipleOutputs` 오류로 실패합니다):
+=== "Java"
 
-    ```go
-    --8<-- "examples/go/snippets/graphs/routes/main.go:workflow-node"
+    `Workflow`는 `Node`를 구현하므로, 재사용 가능한 하위 프로세스를 캡슐화하기 위해 다른 워크플로의 에지 내부에서 사용할 수 있습니다. 내부 워크플로가 끝나면 터미널 노드의 출력이 중첩 워크플로 노드의 출력이 됩니다:
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/graphs/routes/NestedWorkflowExample.java:nested-workflow"
     ```
 
 === "Kotlin"
@@ -484,6 +537,14 @@ ADK의 그래프 기반 워크플로는 에이전트 로직을 실행 노드와 
 
     ```go
     --8<-- "examples/go/snippets/graphs/routes/main.go:loop-escalate"
+    ```
+
+=== "Java"
+
+    루프는 역방향 에지(back-edge)입니다. `g.from(refine).then(critic)`이 다운스트림 노드를 이전 노드로 다시 라우팅하며, 엔진은 각 반복마다 새로운 라이프사이클로 해당 노드를 다시 활성화합니다. 비평(critic) 노드가 `DONE` 라우트를 선택하면 루프가 종료됩니다:
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/graphs/routes/LoopEscalationExample.java:loop-escalation"
     ```
 
 === "Kotlin"
