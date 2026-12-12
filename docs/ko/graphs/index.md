@@ -1,7 +1,7 @@
 # 그래프 기반 에이전트 워크플로
 
 <div class="language-support-tag">
-  <span class="lst-supported">ADK에서 지원</span><span class="lst-python">Python v2.0.0</span><span class="lst-typescript">TypeScript v2.0.0</span><span class="lst-go">Go v2.0.0</span><span class="lst-kotlin">Kotlin v2.0.0</span>
+  <span class="lst-supported">ADK에서 지원</span><span class="lst-python">Python v2.0.0</span><span class="lst-typescript">TypeScript v2.0.0</span><span class="lst-go">Go v2.0.0</span><span class="lst-java">Java v1.15.0</span><span class="lst-kotlin">Kotlin v2.0.0</span>
 </div>
 
 ADK의 그래프 기반 에이전트 워크플로를 사용하면 더 정밀한 제어를 갖춘 에이전트를 구축하여, 코드 로직과 AI 추론 기능을 결합한 결정론적 프로세스를 만들 수 있습니다. 그래프 기반 워크플로를 사용하면 에이전트 로직을 실행 노드와 에지의 그래프로 정의하여, AI 기반 에이전트 추론과 결정론적 도구 및 코드를 결합할 수 있습니다.
@@ -91,6 +91,14 @@ ADK의 그래프 기반 에이전트 워크플로를 사용하면 더 정밀한 
     --8<-- "examples/go/snippets/graphs/index/main.go:sequential-get-started"
     ```
 
+=== "Java"
+
+    ADK Java에서는 `Workflow.builder()`가 `EdgesBuilder` 람다를 사용해 그래프를 구성하며, `fromStart().chain(...)`으로 노드를 순서대로 연결합니다. `.mode(AgentMode.SINGLE_TURN)`이 설정된 `LlmAgent`는 그래프에서 바로 사용할 수 있습니다. 이전 노드의 출력이 에이전트의 사용자 턴(user turn)이 되고 에이전트의 응답이 노드 출력이 되므로, 세션 상태에 별도로 기록할 필요가 없습니다. `FunctionNodes.of(...)`는 각 코드 단계를 타입이 지정된 노드로 래핑하고 `CityTime` 같은 레코드를 다음 노드를 위해 JSON으로 변환합니다.
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/graphs/index/GetStarted.java:get-started"
+    ```
+
 === "Kotlin"
 
     ADK Kotlin에서는 `workflow` 함수가 블록 내에 선언된 에지로부터 `Workflow`를 생성하며, `chain`이 `Start`와 각 노드를 순서대로 연결합니다. `LlmAgent`는 그 자체로 노드이며, `node`는 함수를 타입이 지정된 입력과 출력을 가진 노드로 래핑합니다. 각 노드의 출력은 다음 노드의 입력으로 전달되며, 에이전트 노드는 이 입력을 사용자 메시지로 수신합니다.
@@ -172,6 +180,14 @@ ADK의 그래프 기반 에이전트 워크플로를 사용하면 더 정밀한 
 
     ```go
     --8<-- "examples/go/snippets/graphs/index/main.go:process-pipeline"
+    ```
+
+=== "Java"
+
+    ADK Java에서는 `FunctionNodes.of(...)` 라우터 노드가 `Route.Tag` 값 목록을 전달해 `Context.routes(...)`를 호출함으로써 나가는 분기를 선택하고, `EdgesBuilder`의 `route(r -> ...)`가 `r.on(...).then(...)`을 통해 각 라우트 값을 해당 핸들러 노드에 매핑합니다. 둘 이상의 라우트를 선택하면 일치하는 모든 분기로 디스패치되므로, `SINGLE_TURN` 분류기가 여러 카테고리를 반환할 수 있습니다.
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/graphs/index/ProcessPipeline.java:process-pipeline"
     ```
 
 === "Kotlin"

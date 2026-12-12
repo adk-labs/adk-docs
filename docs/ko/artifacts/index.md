@@ -229,13 +229,13 @@ ADK에서 **아티팩트(Artifacts)**는 특정 사용자 상호작용 세션에
     ```
 
 === "Java"
-    
+
     ```java
     import com.google.adk.agents.LlmAgent;
     import com.google.adk.runner.Runner;
     import com.google.adk.sessions.InMemorySessionService;
     import com.google.adk.artifacts.InMemoryArtifactService;
-    
+
     // 예시: Runner에 아티팩트 서비스 설정하기
     LlmAgent myAgent =  LlmAgent.builder()
       .name("artifact_user_agent")
@@ -299,7 +299,7 @@ ADK에서 **아티팩트(Artifacts)**는 특정 사용자 상호작용 세션에
     );
     console.log(`생성된 TypeScript 아티팩트의 MIME 타입: ${pdfArtifact.inlineData?.mimeType}`);
     ```
-    
+
 === "Go"
 
     ```go
@@ -399,17 +399,17 @@ ADK에서 **아티팩트(Artifacts)**는 특정 사용자 상호작용 세션에
 
     ```java
     // 네임스페이스 차이를 설명하는 예시 (개념적)
-    
+
     // 세션 특정 아티팩트 파일 이름
     String sessionReportFilename = "summary.txt";
-    
+
     // 사용자 특정 아티팩트 파일 이름
     String userConfigFilename = "user:settings.json"; // "user:" 접두사가 핵심입니다
-    
+
     // context.save_artifact를 통해 'summary.txt'를 저장하면
     // 현재 app_name, user_id, session_id에 연결됩니다.
     // artifactService.saveArtifact(appName, userId, sessionId1, sessionReportFilename, someData);
-    
+
     // context.save_artifact를 통해 'user:settings.json'을 저장하면
     // ArtifactService 구현체는 "user:" 접두사를 인식하고
     // app_name과 user_id에 범위를 지정하여 해당 사용자의 모든 세션에서 접근할 수 있도록 해야 합니다.
@@ -517,26 +517,26 @@ ADK에서 **아티팩트(Artifacts)**는 특정 사용자 상호작용 세션에
     import com.google.adk.artifacts.InMemoryArtifactService; // 또는 GcsArtifactService
     import com.google.adk.runner.Runner;
     import com.google.adk.sessions.InMemorySessionService;
-    
+
     public class SampleArtifactAgent {
-    
+
       public static void main(String[] args) {
-    
+
         // 에이전트 정의
         LlmAgent agent = LlmAgent.builder()
             .name("my_agent")
             .model("gemini-flash-latest")
             .build();
-    
+
         // 원하는 아티팩트 서비스 인스턴스화
         InMemoryArtifactService artifactService = new InMemoryArtifactService();
-    
+
         // Runner에 제공
         Runner runner = new Runner(agent,
             "APP_NAME",
             artifactService, // 서비스는 여기에 제공되어야 합니다
             new InMemorySessionService());
-    
+
       }
     }
     ```
@@ -631,7 +631,7 @@ ADK에서 **아티팩트(Artifacts)**는 특정 사용자 상호작용 세션에
         ```
 
     === "Java"
-    
+
         ```java
         import com.google.adk.agents.CallbackContext;
         import com.google.adk.artifacts.BaseArtifactService;
@@ -925,6 +925,26 @@ ADK에서 **아티팩트(Artifacts)**는 특정 사용자 상호작용 세션에
 
     이 에이전트의 `runner.Config`에 `ArtifactService`가 포함되어 있는지
     확인하세요. 그렇지 않으면 아티팩트 목록 조회와 로드가 실패합니다.
+
+=== "Java"
+
+    ```java
+    import com.google.adk.agents.LlmAgent;
+    import com.google.adk.tools.LoadArtifactsTool;
+
+    LlmAgent rootAgent =
+        LlmAgent.builder()
+            .name("artifact_reader")
+            .model("gemini-flash-latest")
+            .instruction(
+                "Answer questions about available user files. "
+                    + "Call load_artifacts before answering when you need file contents.")
+            .tools(LoadArtifactsTool.INSTANCE)
+            .build();
+    ```
+
+    이 에이전트의 `Runner`에 `artifactService`가 설정되어 있는지 확인하세요.
+    그렇지 않으면 아티팩트 목록 조회와 로드가 실패합니다.
 
 === "Kotlin"
 

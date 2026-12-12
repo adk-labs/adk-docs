@@ -1,7 +1,7 @@
 # 협업 에이전트 팀 구축하기
 
 <div class="language-support-tag">
-  <span class="lst-supported">ADK에서 지원</span><span class="lst-python">Python v2.0.0</span><span class="lst-go">Go v2.0.0</span><span class="lst-kotlin">Kotlin v2.0.0</span>
+  <span class="lst-supported">ADK에서 지원</span><span class="lst-python">Python v2.0.0</span><span class="lst-go">Go v2.0.0</span><span class="lst-java">Java v1.16.0</span><span class="lst-kotlin">Kotlin v2.0.0</span>
 </div>
 
 일부 복잡한 작업은 특정 책임을 가진 여러 에이전트를 필요로 하며, 특히 여러 개의
@@ -58,6 +58,21 @@
 
     ```go
     --8<-- "examples/go/snippets/workflows/collaboration/main.go:get-started"
+    ```
+
+=== "Java"
+
+    ADK Java에서는 `LlmAgent.builder()`의 `.mode(...)`에 `AgentMode` 열거형
+    (`AgentMode.CHAT`, `AgentMode.TASK` 또는 `AgentMode.SINGLE_TURN`)을
+    지정합니다. 조정 에이전트에 `.subAgents(...)`를 선언하면, 각 `TASK` 또는
+    `SINGLE_TURN` 서브 에이전트에 대해 해당 서브 에이전트 이름의 위임 도구가
+    자동으로 생성됩니다. `Runner`는 기존 루트 에이전트 트리에 `AgentMode`가
+    설정되어 있으면 이를 거부하므로, 조정 에이전트는 `rootAgent(...)`나
+    `InMemoryRunner(agent)` 대신 `App.builder().rootNode(...)`(또는 `Workflow`)에
+    전달하세요.
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/workflows/CollaborationExample.java:get-started"
     ```
 
 === "Kotlin"

@@ -1,7 +1,7 @@
 # ADK 에이전트용 스킬 (Skills)
 
 <div class="language-support-tag">
-    <span class="lst-supported">ADK에서 지원</span><span class="lst-python">Python v1.25.0</span><span class="lst-typescript">TypeScript v0.6.1</span><span class="lst-go">Go v1.2.0</span>
+    <span class="lst-supported">ADK에서 지원</span><span class="lst-python">Python v1.25.0</span><span class="lst-typescript">TypeScript v0.6.1</span><span class="lst-go">Go v1.2.0</span><span class="lst-java">Java v1.4.0</span><span class="lst-kotlin">Kotlin v0.1.0</span>
 </div>
 
 에이전트 ***Skill(스킬)***은 ADK 에이전트가 특정 작업을 수행하는 데 사용할 수 있는 독립적인 기능 단위입니다. 에이전트 스킬은 [Agent Skill 사양](https://agentskills.io/specification)을 기반으로 작업에 필요한 지침, 리소스 및 도구를 캡슐화합니다. 스킬의 구조 덕분에 필요한 시점에 점진적으로 로드할 수 있어 에이전트의 컨텍스트 윈도우에 미치는 영향을 최소화할 수 있습니다.
@@ -95,6 +95,12 @@
 
     완전한 예제는 [skills](https://github.com/google/adk-go/tree/main/examples/skills)의 코드 샘플을 참고하세요.
 
+=== "Java"
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/skills/SkillsGetStarted.java:full_example"
+    ```
+
 === "Kotlin"
 
     ```kotlin
@@ -105,7 +111,7 @@
 
 !!! note "`skills/` 경로 해석 기준 확인"
 
-    위의 Python 및 TypeScript 예제는 에이전트 소스 파일이 있는 디렉터리를 기준으로 `skills/` 경로를 해석하므로 해당 파일과 같은 위치에 `skills/`를 배치하세요. 반면 Go 및 Kotlin 예제는 상대 경로인 `skills`를 전달하므로 현재 작업 디렉터리를 기준으로 해석됩니다.
+    위의 Python 및 TypeScript 예제는 에이전트 소스 파일이 있는 디렉터리를 기준으로 `skills/` 경로를 해석하므로 해당 파일과 같은 위치에 `skills/`를 배치하세요. 반면 Go, Java, Kotlin 예제는 상대 경로인 `skills`를 전달하므로 현재 작업 디렉터리를 기준으로 해석됩니다.
 
 ## 스킬 구조
 
@@ -122,10 +128,9 @@
 
 `SkillToolset`은 에이전트가 스킬과 상호작용하는 방법을 설명하는 기본 시스템 지침을 제공합니다:
 
-*   스킬을 사용하기 전에 `load_skill` 도구를 사용하여 스킬의 지침을 읽어야 합니다.
+*   스킬을 사용하기 전에 ***Load Skill*** 도구를 사용하여 스킬의 지침을 읽어야 합니다.
 *   스킬 정의의 지침을 정확하게 따라야 합니다.
-*   스킬 디렉터리 내의 파일을 보려면 `load_skill_resource` 도구를 사용해야 합니다.
-*   스킬의 `scripts/` 디렉터리에서 스크립트를 실행하려면 `run_skill_script`를 사용해야 합니다.
+*   스킬의 `references/`, `assets/`, `scripts/` 디렉터리 내의 파일을 보려면 해당 전용 도구를 사용하세요.
 
 ### 스킬 유효성 검사
 
@@ -140,7 +145,7 @@
     *   1024자 이하여야 합니다.
 
 !!! note "디렉터리 이름이 스킬 이름과 일치해야 함"
-    
+
     파일 시스템에서 스킬을 로드할 때 디렉터리 이름이 frontmatter의 **name**과 일치해야 하며, 그렇지 않으면 로드에 실패합니다.
 
 ### 스킬 디렉터리 구조
@@ -268,6 +273,12 @@ my_agent/
     }
     ```
 
+=== "Java"
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/skills/InlineSkillExample.java:full_example"
+    ```
+
 === "Kotlin"
 
     !!! note
@@ -323,6 +334,12 @@ my_agent/
     if err != nil {
         // handle error
     }
+    ```
+
+=== "Java"
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/skills/FilesystemSkillExample.java:full_example"
     ```
 
 === "Kotlin"

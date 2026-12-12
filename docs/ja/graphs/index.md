@@ -1,7 +1,7 @@
 # グラフベースのエージェントワークフロー
 
 <div class="language-support-tag">
-  <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python v2.0.0</span><span class="lst-typescript">TypeScript v2.0.0</span><span class="lst-go">Go v2.0.0</span><span class="lst-kotlin">Kotlin v2.0.0</span>
+  <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python v2.0.0</span><span class="lst-typescript">TypeScript v2.0.0</span><span class="lst-go">Go v2.0.0</span><span class="lst-java">Java v1.15.0</span><span class="lst-kotlin">Kotlin v2.0.0</span>
 </div>
 
 ADK のグラフベースのエージェントワークフローを使用すると、コードロジックと AI の推論能力を組み合わせた決定論的なプロセスを構築でき、より精密な制御を備えたエージェントを作成できます。グラフベースワークフローでは、エージェントのロジックを実行ノードとエッジのグラフとして定義し、AI を活用したエージェントの推論と決定論的なツールやコードを組み合わせることができます。
@@ -91,6 +91,14 @@ ADK のグラフベースのエージェントワークフローを使用する�
     --8<-- "examples/go/snippets/graphs/index/main.go:sequential-get-started"
     ```
 
+=== "Java"
+
+    ADK Java では、`Workflow.builder()` が `EdgesBuilder` ラムダを使ってグラフを構築し、`fromStart().chain(...)` でノードを順番に接続します。`.mode(AgentMode.SINGLE_TURN)` を設定した `LlmAgent` はグラフ内で直接使用できます。前のノードの出力がそのエージェントのユーザーターンになり、その応答がノード出力になるため、セッション状態への書き込みは不要です。`FunctionNodes.of(...)` は各コードステップを型付きノードとしてラップし、`CityTime` などのレコードを次のノード向けに JSON へ変換します。
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/graphs/index/GetStarted.java:get-started"
+    ```
+
 === "Kotlin"
 
     ADK Kotlin では、`workflow` 関数がブロック内で宣言されたエッジから `Workflow` を構築し、`chain` が `Start` と各ノードを順番に接続します。`LlmAgent` はそれ自体がノードであり、`node` は関数を型付きの入力と出力を持つノードとしてラップします。各ノードの出力は次のノードに入力として渡され、エージェントノードはその入力をユーザーメッセージとして受け取ります。
@@ -113,7 +121,7 @@ ADK のグラフベースのエージェントワークフローを使用する�
 
 **図 2.** グラフベースワークフローに変換されたプロンプトベースエージェントの指示の構造です。
 
-プロンプトベースエージェントからグラフベースワークフローエージェントに移行すると、手順内のタスクを明示적으로分解して、特定の実行フローを定義できます。一度定義すれば、エージェントアプリケーションはグラフ内のステップに従って進行し、必要に応じて非決定論的な AI 搭載エージェントと決定論的なコードを切り替えます。
+プロンプトベースエージェントからグラフベースワークフローエージェントに移行すると、手順内のタスクを明示的に分解して、特定の実行フローを定義できます。一度定義すれば、エージェントアプリケーションはグラフ内のステップに従って進行し、必要に応じて非決定論的な AI 搭載エージェントと決定論的なコードを切り替えます。
 
 次のコードサンプルは、図 2 のワークフローグラフをグラフベースエージェントにどのように変換できるかを示しています:
 
@@ -172,6 +180,14 @@ ADK のグラフベースのエージェントワークフローを使用する�
 
     ```go
     --8<-- "examples/go/snippets/graphs/index/main.go:process-pipeline"
+    ```
+
+=== "Java"
+
+    ADK Java では、`FunctionNodes.of(...)` ルーターノードが `Route.Tag` 値のリストを指定して `Context.routes(...)` を呼び出すことで出力ブランチを選択し、`EdgesBuilder` の `route(r -> ...)` が `r.on(...).then(...)` によって各ルート値を対応するハンドラノードにマッピングします。複数のルートを選択すると一致するすべてのブランチにディスパッチされるため、`SINGLE_TURN` 分類器は複数のカテゴリを返すことができます。
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/graphs/index/ProcessPipeline.java:process-pipeline"
     ```
 
 === "Kotlin"

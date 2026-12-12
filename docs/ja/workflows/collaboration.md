@@ -1,7 +1,7 @@
 # 協調エージェントチームを構築する
 
 <div class="language-support-tag">
-  <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python v2.0.0</span><span class="lst-go">Go v2.0.0</span><span class="lst-kotlin">Kotlin v2.0.0</span>
+  <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python v2.0.0</span><span class="lst-go">Go v2.0.0</span><span class="lst-java">Java v1.16.0</span><span class="lst-kotlin">Kotlin v2.0.0</span>
 </div>
 
 複雑なタスクの中には、特定の責務を持つ複数のエージェントを必要とし、
@@ -60,6 +60,21 @@
 
     ```go
     --8<-- "examples/go/snippets/workflows/collaboration/main.go:get-started"
+    ```
+
+=== "Java"
+
+    ADK Java では、`LlmAgent.builder()` の `.mode(...)` に `AgentMode` 列挙型
+    （`AgentMode.CHAT`、`AgentMode.TASK`、または `AgentMode.SINGLE_TURN`）を
+    設定します。コーディネーターエージェントで `.subAgents(...)` を宣言すると、
+    各 `TASK` または `SINGLE_TURN` サブエージェントに対して、そのサブエージェント名を
+    持つ委譲ツールが自動的に生成されます。`Runner` は従来のルートエージェントの
+    ツリーに `AgentMode` が設定されていると拒否するため、コーディネーターは
+    `rootAgent(...)` や `InMemoryRunner(agent)` ではなく、
+    `App.builder().rootNode(...)`（または `Workflow`）に渡してください。
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/workflows/CollaborationExample.java:get-started"
     ```
 
 === "Kotlin"

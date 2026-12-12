@@ -1,27 +1,56 @@
 # 停止したエージェントを再開する
 
 <div class="language-support-tag">
-  <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python v1.16.0</span><span class="lst-kotlin">Kotlin v0.1.0</span>
+  <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python v1.16.0</span><span class="lst-java">Java v1.11.0</span><span class="lst-kotlin">Kotlin v0.1.0</span>
 </div>
 
 ADKエージェントの実行は、ネットワーク接続の切断、停電、または必要な外部システムのオフラインなど、さまざまな要因によって中断される可能性があります。ADKの再開機能を使用すると、エージェントワークフローが中断したところから再開できるため、ワークフロー全体を再起動する必要がありません。ADK Python 1.16以降では、ADKワークフローを再開可能に構成して、ワークフローの実行を追跡し、予期しない中断の後に再開できるようにできます。
 
 このガイドでは、ADKエージェントワークフローを再開可能に構成する方法について説明します。カスタムエージェントを使用している場合は、それらを再開可能に更新できます。詳細については、[カスタムエージェントに再開を追加する](#custom-agents)を参照してください。
 
+!!! example "Java での試験運用機能"
+
+    `ResumabilityConfig` クラスと再開可能な `Runner.runAsync` オーバーロードは、
+    ADK Java における試験運用版（Experimental）リリースです。今後のリリースで
+    動作が変更される可能性があります。
+
 ## 再開可能な構成を追加する
 
 次のコード例に示すように、ADK ワークフローの `App` オブジェクトに `ResumabilityConfig` を適用して、エージェントワークフローの再開機能を有効にします。
 
-```python
-app = App(
-    name='my_resumable_agent',
-    root_agent=root_agent,
-    # 再開可能性を有効にするには、再開可能性構成を設定します。
-    resumability_config=ResumabilityConfig(
-        is_resumable=True,
-    ),
-)
-```
+=== "Python"
+
+    ```python
+    app = App(
+        name='my_resumable_agent',
+        root_agent=root_agent,
+        # Set the resumability config to enable resumability.
+        resumability_config=ResumabilityConfig(
+            is_resumable=True,
+        ),
+    )
+    ```
+
+=== "Java"
+
+    ```java
+    import com.google.adk.apps.App;
+    import com.google.adk.apps.ResumabilityConfig;
+    import com.google.adk.runner.Runner;
+
+    App app =
+        App.builder()
+            .name("my_resumable_agent")
+            .rootAgent(rootAgent)
+            // Set the resumability config to enable resumability.
+            .resumabilityConfig(
+                ResumabilityConfig.builder()
+                    .resumable(true)
+                    .build())
+            .build();
+
+    Runner runner = Runner.builder().app(app).build();
+    ```
 
 === "Kotlin"
 
@@ -53,7 +82,7 @@ adk api_server my_resumable_agent/
 # エージェントを再開します。
 curl -X POST http://localhost:8000/run_sse \
  -H "Content-Type: application/json" \
- -d '{ 
+ -d '{
    "app_name": "my_resumable_agent",
    "user_id": "u_123",
    "session_id": "s_abc",
@@ -63,13 +92,38 @@ curl -X POST http://localhost:8000/run_sse \
 
 以下に示すように、`Runner` オブジェクトの `run_async` メソッドを使用してワークフローを再開することもできます。
 
-```python
-runner.run_async(user_id='u_123', session_id='s_abc', 
-    invocation_id='invocation-123')
+=== "Python"
 
-# new_messageが関数応答に設定されている場合、
-# 長時間実行される関数を再開しようとしています。
-```
+    ```python
+    async for event in runner.run_async(user_id='u_123', session_id='s_abc',
+        invocation_id='invocation-123'):
+      print(event)
+
+    # When new_message is set to a function response,
+    # we are trying to resume a long running function.
+    ```
+
+=== "Java"
+
+    ```java
+    import com.google.adk.agents.RunConfig;
+    import com.google.adk.events.Event;
+    import io.reactivex.rxjava3.core.Flowable;
+
+    Flowable<Event> events =
+        runner.runAsync(
+            "u_123",
+            "s_abc",
+            "invocation-123",
+            /* newMessage= */ null,
+            RunConfig.builder().build(),
+            /* stateDelta= */ null);
+
+    events.blockingForEach(System.out::println);
+
+    // When newMessage is set to a Content containing a FunctionResponse,
+    // the runner resumes a paused long-running function call.
+    ```
 
 === "Kotlin"
 

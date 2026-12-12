@@ -91,7 +91,7 @@ npm install && npm run dev
 
 AG-UI를 사용하여 UI에 구현할 수 있는 다양한 기능은 CopilotKit 문서를 참고하세요.
 
-- [에이전트형 생성형 UI (Agentic Generative UI)](https://docs.copilotkit.ai/adk/generative-ui/agentic)
+- [Display Components](https://docs.copilotkit.ai/google-adk/generative-ui/display)
 - [Human in the Loop](https://docs.copilotkit.ai/adk/human-in-the-loop/agent)
 - [프런트엔드 액션 (Frontend Actions)](https://docs.copilotkit.ai/adk/frontend-actions)
 

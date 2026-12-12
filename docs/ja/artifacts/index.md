@@ -229,13 +229,13 @@ ADKにおいて、**アーティファクト(Artifacts)**は、特定のユー�
     ```
 
 === "Java"
-    
+
     ```java
     import com.google.adk.agents.LlmAgent;
     import com.google.adk.runner.Runner;
     import com.google.adk.sessions.InMemorySessionService;
     import com.google.adk.artifacts.InMemoryArtifactService;
-    
+
     // 例：Runnerにアーティファクトサービスを設定する
     LlmAgent myAgent =  LlmAgent.builder()
       .name("artifact_user_agent")
@@ -299,7 +299,7 @@ ADKにおいて、**アーティファクト(Artifacts)**は、特定のユー�
     );
     console.log(`作成した TypeScript アーティファクトの MIME タイプ: ${pdfArtifact.inlineData?.mimeType}`);
     ```
-    
+
 === "Go"
 
     ```go
@@ -399,17 +399,17 @@ ADKにおいて、**アーティファクト(Artifacts)**は、特定のユー�
 
     ```java
     // 名前空間の違いを説明する例（概念的）
-    
+
     // セッション固有のアーティファクトファイル名
     String sessionReportFilename = "summary.txt";
-    
+
     // ユーザー固有のアーティファクトファイル名
     String userConfigFilename = "user:settings.json"; // "user:" プレフィックスが重要です
-    
+
     // context.save_artifact を介して 'summary.txt' を保存すると、
     // 現在の app_name, user_id, session_id に紐付けられます。
     // artifactService.saveArtifact(appName, userId, sessionId1, sessionReportFilename, someData);
-    
+
     // context.save_artifact を介して 'user:settings.json' を保存すると、
     // ArtifactService の実装は "user:" プレフィックスを認識し、
     // app_name と user_id にスコープを限定して、そのユーザーのセッション間でアクセス可能にする必要があります。
@@ -517,26 +517,26 @@ ADKにおいて、**アーティファクト(Artifacts)**は、特定のユー�
     import com.google.adk.artifacts.InMemoryArtifactService; // または GcsArtifactService
     import com.google.adk.runner.Runner;
     import com.google.adk.sessions.InMemorySessionService;
-    
+
     public class SampleArtifactAgent {
-    
+
       public static void main(String[] args) {
-    
+
         // エージェントの定義
         LlmAgent agent = LlmAgent.builder()
             .name("my_agent")
             .model("gemini-flash-latest")
             .build();
-    
+
         // 目的のアーティファクトサービスをインスタンス化
         InMemoryArtifactService artifactService = new InMemoryArtifactService();
-    
+
         // それを Runner に提供
         Runner runner = new Runner(agent,
             "APP_NAME",
             artifactService, // サービスはここで提供する必要があります
             new InMemorySessionService());
-    
+
       }
     }
     ```
@@ -631,7 +631,7 @@ ADKにおいて、**アーティファクト(Artifacts)**は、特定のユー�
         ```
 
     === "Java"
-    
+
         ```java
         import com.google.adk.agents.CallbackContext;
         import com.google.adk.artifacts.BaseArtifactService;
@@ -928,6 +928,26 @@ ADKにおいて、**アーティファクト(Artifacts)**は、特定のユー�
     このエージェントの `runner.Config` に `ArtifactService` が含まれていることを
     確認してください。設定されていない場合、アーティファクトの一覧表示とロードは
     失敗します。
+
+=== "Java"
+
+    ```java
+    import com.google.adk.agents.LlmAgent;
+    import com.google.adk.tools.LoadArtifactsTool;
+
+    LlmAgent rootAgent =
+        LlmAgent.builder()
+            .name("artifact_reader")
+            .model("gemini-flash-latest")
+            .instruction(
+                "Answer questions about available user files. "
+                    + "Call load_artifacts before answering when you need file contents.")
+            .tools(LoadArtifactsTool.INSTANCE)
+            .build();
+    ```
+
+    このエージェントの `Runner` に `artifactService` が設定されていることを確認してください。
+    設定されていない場合、アーティファクトの一覧表示と読み込みは失敗します。
 
 === "Kotlin"
 

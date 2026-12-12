@@ -1,10 +1,10 @@
 # 動的エージェントワークフロー
 
 <div class="language-support-tag">
-  <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python v2.0.0</span><span class="lst-typescript">TypeScript v2.0.0</span><span class="lst-go">Go v2.0.0</span>
+  <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python v2.0.0</span><span class="lst-typescript">TypeScript v2.0.0</span><span class="lst-go">Go v2.0.0</span><span class="lst-java">Java v1.16.0</span><span class="lst-kotlin">Kotlin v2.0.0</span>
 </div>
 
-ADK フレームワークは、[グラフベースワークフロー](/graphs/)に代わるより柔軟で強力な選択肢として、プログラムによってワークフローを定義する方法を提供します。グラフベースのアプローチを使用すると、ワークフローノードを使ってマルチステップの静的なプロセス構造を便利に構成できます。しかし、反復ループや複雑な分岐ロジックなど、ワークフローのロジックパスがより複雑な場合、グラフベースのアプローチはニーズに合わないか、管理が煩雑になりすぎることがあります。
+ADK フレームワークは、[グラフベースワークフロー](/ja/graphs/)に代わるより柔軟で強力な選択肢として、プログラムによってワークフローを定義する方法を提供します。グラフベースのアプローチを使用すると、ワークフローノードを使ってマルチステップの静的なプロセス構造を便利に構成できます。しかし、反復ループや複雑な分岐ロジックなど、ワークフローのロジックパスがより複雑な場合、グラフベースのアプローチはニーズに合わないか、管理が煩雑になりすぎることがあります。
 
 ADK の動的ワークフローを使用すると、グラフベースのパス構造にとらわれず、選択したプログラミング言語の機能を最大限に活用してワークフローを構築できます。動的ワークフローでは、シンプルなデコレータ（Python）やコンストラクタ関数（Go）でワークフローを作成し、ワークフローノードを関数として呼び出し、複雑なルーティングロジックを構築できます。ADK における動的ワークフローの主な利点は次のとおりです:
 
@@ -67,6 +67,26 @@ ADK の動的ワークフローを使用すると、グラフベースのパス�
     ```go
     --8<-- "examples/go/snippets/graphs/dynamic/main.go:get-started"
     ```
+
+=== "Kotlin"
+
+    Kotlin では、`node<I, O>()` ファクトリで型付きワークフローノードを作成し、`context.runNode()` で子ノードを実行してその出力を直接返します。`workflow("root_agent") { Start then myWorkflow }` は、`Start` からの単一エッジを持つワークフローを構築します:
+
+    ```kotlin
+    --8<-- "examples/kotlin/snippets/graphs/dynamic/GetStarted.kt:get-started"
+    ```
+
+    `context.runNode()` を呼び出すノードはすべて `rerunOnResume = true` を設定する必要があります（設定しない場合、`runNode()` は `IllegalStateException` をスローします）。これにより、再開時にオーケストレーター本体が再実行され、すでに完了した子ノードの出力がチェックポイントから再生されます。
+
+=== "Java"
+
+    Java では、`FunctionNodes.of` および `FunctionNodes.builder` が Java ラムダまたはメソッド参照をワークフローノードとしてラップし、`ctx.runNode()` が `ctx.run_node()` に相当します。`ctx.runNode()` を呼び出すと子ノードの出力に解決される RxJava の `Maybe<Object>` が返されるため、`FunctionNode` 本体内で `.blockingGet()` を呼び出して結果を待機します:
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/graphs/dynamic/GetStarted.java:get-started"
+    ```
+
+    `ctx.runNode()` を呼び出すノードはすべて `rerunOnResume(true)` を設定する必要があります。再開時、オーケストレーターは最初から再実行され、すでに完了した子ノードはチェックポイントから出力を再生します。
 
 ## ビルディング ブロック: ノードとワークフロー
 
@@ -149,6 +169,32 @@ ADK の動的ワークフローは*ノード*で構成されます。使用可�
     )
     ```
 
+=== "Kotlin"
+
+    Kotlin では、2 通りの方法でノードを構築できます。サスペンドラムダから `FunctionNode<I, O>` を作成する `node<I, O>()` ファクトリ関数を使用するか、再利用可能なノードクラスや直接的な `Flow<Any?>` の発行が必要な場合は `Node` インターフェースを直接実装します:
+
+    ```kotlin
+    --8<-- "examples/kotlin/snippets/graphs/dynamic/Nodes.kt:node-forms"
+    ```
+
+    `rerunOnResume` パラメータは、Human-in-the-Loop の一時停止後にワークフローが再開したときの挙動を制御します:
+
+    -   **`true`（再エントリ）:** 再開時にノード本体が先頭から再実行され、すでに完了した子のアクティベーションはチェックポイントから再生されます。`context.runNode()` を呼び出すノードはすべて `rerunOnResume = true` を設定する必要があります。
+    -   **`false`（ハンドオフ、`requireConfirmation` が設定されていない場合のリーフの既定値）:** `requestInput()` 後の再開時に、本体を再実行することなく人間の応答がそのままノードの出力になります。
+
+=== "Java"
+
+    Java では、`FunctionNodes` は型付きの入力ポートと出力ポートを持つ `FunctionNode` を構築する 2 つの方法を提供します。標準的なリーフノードには `FunctionNodes.of(...)` を使用し、`rerunOnResume`、スキーマ、または `NodeConfig`（リトライやタイムアウト）などのオプションを設定する必要がある場合は `FunctionNodes.builder(...)` を使用します。発行される `Flowable<?>` 項目をリアクティブに完全制御したい場合は、`Node` インターフェースを直接実装することもできます。
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/graphs/dynamic/NodesAndWorkflows.java:node-forms"
+    ```
+
+    `rerunOnResume` オプションは、Human-in-the-Loop の一時停止後にワークフローが再開したときのノードの動作を制御します:
+
+    -   **`true`（再エントリ）:** 再開時にノード本体が最初から再実行されます。`ctx.runNode()` を呼び出すオーケストレーターノードには必ずこのオプションを設定してください。すでに完了した子ノードは再実行されず、チェックポイントに保存された出力を再生します。
+    -   **`false`（ハンドオフ、`FunctionNode` の既定値）:** 本体を通らずに、再開時のユーザー応答がそのままノードの出力になります。
+
 
 ### ワークフロー
 
@@ -187,9 +233,24 @@ ADK の動的ワークフローでは、ノードの主要なオーケストレ�
     --8<-- "examples/go/snippets/graphs/dynamic/main.go:building-blocks-workflow"
     ```
 
-## データ処理
+=== "Kotlin"
 
-ADK で動的ワークフローを使用する場合、子ノードを実行するとそのノードの出力が呼び出し元に直接返されるため、データ転送のためにセッション状態キーを手動で読み書きする必要がなく、[グラフベースワークフロー](/graphs/)よりもデータの受け渡しがシンプルになります。
+    `node<I, O>(..., rerunOnResume = true)` で動的オーケストレーターを定義し、各子ステップに対して `context.runNode()` を呼び出します。`workflow("root_agent")` 内で `Start` をオーケストレーターに接続します:
+
+    ```kotlin
+    --8<-- "examples/kotlin/snippets/graphs/dynamic/Nodes.kt:workflows"
+
+=== "Java"
+
+    `FunctionNodes.builder(...)` と `rerunOnResume(true)` でオーケストレーターを構築し、各子ステップに対して `ctx.runNode(...)` を呼び出します。`Workflow.builder()` で `Start.INSTANCE` をオーケストレーターに接続します:
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/graphs/dynamic/NodesAndWorkflows.java:workflows"
+    ```
+
+## データ処理 {#data-handling}
+
+ADK で動的ワークフローを使用する場合、子ノードを実行するとそのノードの出力が呼び出し元に直接返されるため、データ転送のためにセッション状態キーを手動で読み書きする必要がなく、[グラフベースワークフロー](/ja/graphs/)よりもデータの受け渡しがシンプルになります。
 
 === "Python"
 
@@ -258,11 +319,31 @@ ADK で動的ワークフローを使用する場合、子ノードを実行す�
     --8<-- "examples/go/snippets/graphs/dynamic/main.go:data-handling"
     ```
 
-ワークフローノード間のデータ処理の詳細については、[エージェントワークフローのデータ処理](/graphs/data-handling/)を参照してください。
+=== "Kotlin"
+
+    Kotlin では、`context.runNode()` が子ノードの出力を直接返すため、セッション状態へ書き込むことなくステップ間で値を受け渡せます。`LlmAgent` は `Node` を実装しているため、ラップせずに `LlmAgent` をそのまま `context.runNode()` に渡すことができます:
+
+    ```kotlin
+    --8<-- "examples/kotlin/snippets/graphs/dynamic/DataHandling.kt:data-handling"
+    ```
+
+    入力スキーマと出力スキーマは、グラフワークフローと同じように機能します。[シーケンスルート](#sequence-route) セクションに示すように、実行するノードやエージェントにスキーマをアタッチしてください。
+
+=== "Java"
+
+    Java では、`LlmAgent` が `Node` を実装しているため、ラップせずに `LlmAgent` を直接 `ctx.runNode()` に渡すことができます。シングルターンモード（`.mode(AgentMode.SINGLE_TURN)`）では、エージェントは `nodeInput` をユーザーターンとして受け取り、最終的なテキスト応答をノードの出力として返します。ADK Java 2.0.0 以降では、この動作が既定値です。
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/graphs/dynamic/DataHandling.java:data-handling"
+    ```
+
+    型付き Java レコードと `Schema` 契約は、以下の [シーケンスルート](#sequence-route) セクションに示すように、グラフベースワークフローと同じように機能します。
+
+ワークフローノード間のデータ処理の詳細については、[エージェントワークフローのデータ処理](/ja/graphs/data-handling/)を参照してください。
 
 ## ワークフロー ルート
 
-ADK の動的ワークフローは、反復ループやより複雑な分岐ロジックなど、[グラフベースワークフロー](/graphs/)と比較してルーティングロジックの面でより高い柔軟性を提供します。このセクションでは、ルーティングに使用できるいくつかの手法について説明します。
+ADK の動的ワークフローは、反復ループやより複雑な分岐ロジックなど、[グラフベースワークフロー](/ja/graphs/)と比較してルーティングロジックの面でより高い柔軟性を提供します。このセクションでは、ルーティングに使用できるいくつかの手法について説明します。
 
 ### シーケンスルート {#sequence-route}
 
@@ -293,6 +374,21 @@ ADK の動的ワークフローは、反復ループやより複雑な分岐ロ�
 === "Go"
 
     `NewDynamicNode` の本体内で `workflow.RunNode` を順番に呼び出します。各呼び出しは、次の呼び出しが始まる前に子の完了を待機します。[上記のデータ処理の例](#data-handling)はまさにこのパターンを示しており、`cityWorkflow` は `cityTimeNode`、次に `cityReportNode` の順で `workflow.RunNode` を呼び出し、各ノードの型付き出力を次のノードに渡しています。
+
+=== "Kotlin"
+
+    サスペンド `node` 本体の内部で `context.runNode()` を順番に呼び出します。各呼び出しは、次のステップが始まる前に子ノードが完了するまでサスペンドします:
+
+    ```kotlin
+    --8<-- "examples/kotlin/snippets/graphs/dynamic/SequenceRoute.kt:sequence-route"
+
+=== "Java"
+
+    `FunctionNode` オーケストレーターの内部で `ctx.runNode(...).blockingGet()` を順番に呼び出します。ステップ間で渡される構造化データを検証するには、`outputSchema(...)` と `inputSchema(...)` を使ってノードに `Schema` 契約をアタッチします:
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/graphs/dynamic/SequenceRoute.java:sequence-route"
+    ```
 
 ### ループルート {#loop-route}
 
@@ -358,6 +454,21 @@ ADK の動的ワークフローは、反復ループやより複雑な分岐ロ�
     --8<-- "examples/go/snippets/graphs/dynamic/main.go:loop-route"
     ```
 
+=== "Kotlin"
+
+    Kotlin では、動的ノード本体の内部で通常の `while` ループを使用します。中間値はローカル変数に保持し、下流のエージェントの指示テンプレートがセッション状態から値（`{code}`、`{findings}`）を読み取る場合は、`stateDelta` を含む `Event` を発行します:
+
+    ```kotlin
+    --8<-- "examples/kotlin/snippets/graphs/dynamic/LoopRoute.kt:loop-route"
+
+=== "Java"
+
+    Java では、動的オーケストレーター本体の内部に通常の `for` または `while` ループを記述します。値はローカル変数に格納し、子の `LlmAgent` の指示テンプレートがそれらを読み取る必要がある場合（`{code}`、`{findings}`）は `ctx.state()` に書き込みます:
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/graphs/dynamic/LoopRoute.java:loop-route"
+    ```
+
 ### 並列実行ルート
 
 ADK の動的ワークフローは並列実行をサポートできます。
@@ -421,6 +532,30 @@ ADK の動的ワークフローは並列実行をサポートできます。
 
         ワークフローフレームワークは、動的ワークフローが再開された場合、`NewParallelWorker` によって管理される並列ワーカーノードを含め、失敗または中断されたワーカーノードのみが再実行されることを保証します。
 
+=== "Kotlin"
+
+    Kotlin では、`coroutineScope` 内で `async` を使って `context.runNode()` 呼び出しを並行起動し、`awaitAll()` で結果を収集します。チェックポイント ID がコルーチンのスケジューリング順序に依存しないように、並行実行する各子ノードへ明示的な `runId`（数字以外の文字を少なくとも 1 つ含む）を指定し、各ワーカーのイベントを分離するために `useSubBranch = true` を設定します:
+
+    ```kotlin
+    --8<-- "examples/kotlin/snippets/graphs/dynamic/ParallelRoute.kt:parallel-route"
+    ```
+
+    !!! tip "ヒント: リストのファンアウトには `parallelNode` を推奨"
+
+        リスト入力の各要素に対して 1 つのノードを実行するには、`parallelNode(workerNode, maxParallelWorkers = 4)`（またはブロック形式 `parallelNode<I, O>(name = ..., maxParallelWorkers = 4) { ... }`）を使用してください。`parallelNode` はファンアウト、サブブランチ分離、オプションの同時実行数制限を自動的に処理します。カスタムスケジューリングや項目ごとのエラーハンドリングが必要な場合にのみ、手動で `coroutineScope` + `async` を使用してください。どちらの場合も、再開時には失敗または中断されたワーカーノードのみが再実行されます。
+
+=== "Java"
+
+    `ctx.runNode()` は RxJava の `Maybe<Object>` を返すため、`Flowable.concatMapEager` と `Schedulers.io()` を使用して入力順序を保ったまま子ノードを並行実行できます。各子ノードのイベントを独自のサブブランチに分離するには `useSubBranch(true)` を設定した `RunNodeConfig` を渡し、再開をまたいでも並行実行される子ノードが決定論的な ID を保持できるように明示的な `runId(...)` を指定してください:
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/graphs/dynamic/ParallelRoute.java:parallel-route"
+    ```
+
+    !!! tip "ヒント: 組み込みの並列ワーカーを推奨"
+
+        リスト入力の各要素に対して 1 つのノードを実行するには、`ParallelWorkers.parallelNode(workerNode, 4)`（または無制限の同時実行の場合は `ParallelWorkers.parallelNode(workerNode)`）を使用してください。ファンアウト、サブブランチ、決定論的な実行 ID が自動的に処理されます。どちらのアプローチでも、再開時には失敗または中断されたワーカーのみが再実行されます。
+
 ## 人間の入力 (Human Input)
 
 ADK の動的ワークフローには、人間の入力または Human-in-the-Loop（HITL）ステップを含めることもできます。
@@ -475,6 +610,30 @@ ADK の動的ワークフローには、人間の入力または Human-in-the-Lo
     ```go
     --8<-- "examples/go/snippets/graphs/dynamic/main.go:human-input"
     ```
+
+=== "Kotlin"
+
+    リーフノードの内部で `requestInput()` を呼び出してワークフローを一時停止し、ユーザー入力を待機します。`rerunOnResume = false`（既定値）の場合、ユーザーの回答がそのままリーフノードの出力になります。親オーケストレーターは `rerunOnResume = true` を設定することで、再開時に再実行されて `context.runNode()` からユーザーの応答を受け取ります:
+
+    ```kotlin
+    --8<-- "examples/kotlin/snippets/graphs/dynamic/HumanInput.kt:human-input"
+    ```
+
+    !!! important "重要: `context.runNode()` の周囲で `Throwable` をキャッチしないでください"
+
+        `context.runNode()` を呼び出す親ノードは、`rerunOnResume = true` を設定する必要があります。子ノードが入力待ちで一時停止すると、`context.runNode()` は（`Exception` ではなく）内部の `Throwable` をスローして、ワークフローエンジンが親を一時停止し、再開時に子の出力を再生できるようにします。`context.runNode()` や `requestInput()` を `runCatching` や `catch (t: Throwable)` で囲まないでください。
+
+=== "Java"
+
+    Java では、リーフの `FunctionNode` から `FunctionNodes.requestInput(...)` を呼び出してワークフローを一時停止し、ユーザー入力を待機します。再開時にユーザーの応答がそのまま出力になるようにリーフノードでは `rerunOnResume(false)`（既定値）のままにし、それを呼び出すオーケストレーターには `rerunOnResume(true)` を設定してください:
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/graphs/dynamic/HumanInput.java:human-input"
+    ```
+
+    !!! important "重要: `ctx.runNode` を使用する親ノード"
+
+        動的ワークフロー内で `ctx.runNode` を呼び出す親ノードは、中断を適切に処理するために `rerunOnResume(true)` を設定する必要があります。子ノードが入力待ちで一時停止すると、`ctx.runNode()` は内部の `Error` を通知して親も同様に一時停止させます。`ctx.runNode()` の周囲で `Throwable` をキャッチしたり、`onErrorReturnItem` などの Rx エラーハンドラーを追加したりしないでください。いずれを行っても一時停止が止まり、親が回答なしのまま続行してしまいます。
 
 ## 高度な機能
 
@@ -550,4 +709,19 @@ ADK フレームワークは、親 ID とカウンターに基づいて子ノー
 
     ```go
     --8<-- "examples/go/snippets/graphs/dynamic/main.go:custom-execution-ids"
+    ```
+
+=== "Kotlin"
+
+    `context.runNode()` に `runId` 引数を渡します。自動生成される連番 ID と衝突したりノードパスを破損させたりしないよう、ID には数字以外の文字を少なくとも 1 つ含める必要があり、`'/'`、`'@'`、`'.'` を含めてはなりません:
+
+    ```kotlin
+    --8<-- "examples/kotlin/snippets/graphs/dynamic/CustomRunIds.kt:custom-execution-ids"
+
+=== "Java"
+
+    Java では、`ctx.runNode()` の第 3 引数として `.runId(...)` を指定した `RunNodeConfig` を渡します。カスタム `runId` には（自動生成される連番 ID との衝突を避けるため）数字以外の文字を少なくとも 1 つ含める必要があり、`/`、`@`、`.` を含めることはできません:
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/graphs/dynamic/CustomRunIds.java:custom-execution-ids"
     ```

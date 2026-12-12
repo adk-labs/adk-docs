@@ -7,10 +7,10 @@ catalog_tags: ["google"]
 # Gemini を使用した Computer Use ツールセット
 
 <div class="language-support-tag">
-  <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python v1.17.0</span><span class="lst-preview">プレビュー</span>
+  <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python v1.17.0</span><span class="lst-java">Java v1.16.0</span><span class="lst-preview">プレビュー</span>
 </div>
 
-Computer Use（コンピュータ操作）ツールセットを使用すると、エージェントはブラウザーなどのコンピュータのユーザーインターフェースを操作してタスクを完了できます。このツールは、対応する Gemini モデルと [Playwright](https://playwright.dev/) テストツールを使用して Chromium ブラウザーを制御し、スクリーンショットの撮影、クリック、入力、ナビゲーションによって Web ページを操作できます。
+Computer Use（コンピュータ操作）ツールセットを使用すると、エージェントはブラウザーなどのコンピュータのユーザーインターフェースを操作してタスクを完了できます。Python サンプルでは、このツールは専用の Gemini モデルと [Playwright](https://playwright.dev/) テストツールを使用して Chromium ブラウザーを制御し、スクリーンショットの撮影、クリック、入力、ナビゲーションによって Web ページを操作します。
 
 Computer Use モデルの詳細については、Gemini API の [Computer Use](https://ai.google.dev/gemini-api/docs/computer-use) または Google Cloud Vertex AI API の [Computer Use](https://cloud.google.com/vertex-ai/generative-ai/docs/computer-use) を参照してください。
 
@@ -66,25 +66,51 @@ Computer Use ツールセットに必要なソフトウェアライブラリを�
 
 ## ツールの使用
 
-エージェントにツールとして追加して、Computer Use ツールセットを使用します。ツールを設定するときは、エージェントがコンピュータを操作するためのインターフェースを定義する `BaseComputer` クラスの実装を提供する必要があります。次の例では、この目的のために `PlaywrightComputer` クラスが定義されています。この実装のコードは、[computer_use](https://github.com/google/adk-python/blob/main/contributing/samples/computer_use/playwright.py) エージェントサンプルプロジェクトの `playwright.py` ファイルにあります。
+エージェントにツールとして追加して、Computer Use ツールセットを使用します。ツールを設定する際は、エージェントがコンピュータを操作する方法を定義する `BaseComputer` の実装を提供します。Python では `BaseComputer` はクラスであり、Python の例では [computer_use](https://github.com/google/adk-python/blob/main/contributing/samples/multimodal/computer_use/playwright.py) サンプルプロジェクトの `playwright.py` にある `PlaywrightComputer` を使用します。Java では `BaseComputer` はインターフェース（`com.google.adk.tools.computeruse.BaseComputer`）であり、ブラウザーアクションに加えて `screenSize()`、`initialize()`、`close()`、`environment()` メソッドを直接実装します。
 
-```python
-from google.adk import Agent
-from google.adk.tools.computer_use.computer_use_toolset import ComputerUseToolset
+=== "Python"
 
-from .playwright import PlaywrightComputer
+    ```python
+    from google.adk import Agent
+    from google.adk.tools.computer_use.computer_use_toolset import ComputerUseToolset
 
-root_agent = Agent(
-    model='gemini-2.5-computer-use-preview-10-2025',
-    name='hello_world_agent',
-    description=(
-        'コンピュータ上のブラウザを操作してユーザーのタスクを完了できるコンピュータ使用エージェント'
-    ),
-    instruction='あなたはコンピュータ使用エージェントです',
-    tools=[
-        ComputerUseToolset(computer=PlaywrightComputer(screen_size=(1280, 936)))
-    ],
-)
-```
+    from .playwright import PlaywrightComputer
 
-完全なコード例については、[computer_use](https://github.com/google/adk-python/tree/main/contributing/samples/computer_use)エージェントサンプルプロジェクトを参照してください。
+    root_agent = Agent(
+        model='gemini-2.5-computer-use-preview-10-2025',
+        name='hello_world_agent',
+        description=(
+            'computer use agent that can operate a browser on a computer to finish'
+            ' user tasks'
+        ),
+        instruction='you are a computer use agent',
+        tools=[
+            ComputerUseToolset(computer=PlaywrightComputer(screen_size=(1280, 936)))
+        ],
+    )
+    ```
+
+=== "Java"
+
+    ```java
+    import com.google.adk.agents.BaseAgent;
+    import com.google.adk.agents.LlmAgent;
+    import com.google.adk.tools.computeruse.BaseComputer;
+    import com.google.adk.tools.computeruse.ComputerUseToolset;
+
+    // Provide your own BaseComputer implementation
+    BaseComputer computer = new MyBrowserComputer(new int[] {1280, 936});
+
+    BaseAgent rootAgent =
+        LlmAgent.builder()
+            .model("gemini-2.5-computer-use-preview-10-2025")
+            .name("hello_world_agent")
+            .description(
+                "computer use agent that can operate a browser on a computer to finish"
+                    + " user tasks")
+            .instruction("you are a computer use agent")
+            .tools(new ComputerUseToolset(computer))
+            .build();
+    ```
+
+完全な Python コード例については、[computer_use](https://github.com/google/adk-python/tree/main/contributing/samples/multimodal/computer_use) エージェントサンプルプロジェクトを参照してください。

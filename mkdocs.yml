@@ -364,16 +364,18 @@ plugins:
                 - Gemini:
                   - agents/models/google-gemini/index.md
                   - 지연 스케줄링: agents/models/google-gemini/deferred-schedule.md
-                - Gemma: agents/models/google-gemma.md
                 - Claude: agents/models/anthropic.md
-                - Agent Platform 호스팅: agents/models/agent-platform.md
-                - Apigee AI Gateway: agents/models/apigee.md
-                - 모델 라우팅: agents/models/routing.md
                 - OpenAI: agents/models/openai.md
-                - Ollama: agents/models/ollama.md
-                - vLLM: agents/models/vllm.md
-                - LiteLLM: agents/models/litellm.md
-                - LiteRT-LM: agents/models/litert-lm.md
+                - Gemma: agents/models/google-gemma.md
+                - 분류기 모델: agents/models/classifiers/index.md
+                - 모델 라우팅: agents/models/routing.md
+                - 모델 커넥터:
+                  - Agent Platform 호스팅: agents/models/agent-platform.md
+                  - Apigee AI Gateway: agents/models/apigee.md
+                  - Ollama: agents/models/ollama.md
+                  - vLLM: agents/models/vllm.md
+                  - LiteLLM: agents/models/litellm.md
+                  - LiteRT-LM: agents/models/litert-lm.md
             - 에이전트 실행:
               - 에이전트 런타임:
                 - 에이전트 런타임: runtime/index.md
@@ -569,16 +571,18 @@ plugins:
                 - Gemini:
                   - agents/models/google-gemini/index.md
                   - 遅延スケジューリング: agents/models/google-gemini/deferred-schedule.md
-                - Gemma: agents/models/google-gemma.md
                 - Claude: agents/models/anthropic.md
-                - Agent Platform hosted: agents/models/agent-platform.md
-                - Apigee AI Gateway: agents/models/apigee.md
-                - モデルルーティング: agents/models/routing.md
                 - OpenAI: agents/models/openai.md
-                - Ollama: agents/models/ollama.md
-                - vLLM: agents/models/vllm.md
-                - LiteLLM: agents/models/litellm.md
-                - LiteRT-LM: agents/models/litert-lm.md
+                - Gemma: agents/models/google-gemma.md
+                - 分類器モデル: agents/models/classifiers/index.md
+                - モデルルーティング: agents/models/routing.md
+                - モデルコネクタ:
+                  - Agent Platform hosted: agents/models/agent-platform.md
+                  - Apigee AI Gateway: agents/models/apigee.md
+                  - Ollama: agents/models/ollama.md
+                  - vLLM: agents/models/vllm.md
+                  - LiteLLM: agents/models/litellm.md
+                  - LiteRT-LM: agents/models/litert-lm.md
             - エージェントの実行:
               - エージェントランタイム:
                 - エージェントランタイム: runtime/index.md

@@ -203,6 +203,6 @@ PaymentIntent | `list_payment_intents` | PaymentIntent 목록 조회
 ## 추가 리소스
 
 - [Stripe MCP 서버 문서](https://docs.stripe.com/mcp)
-- [GitHub의 Stripe MCP 서버](https://github.com/stripe/ai/tree/main/tools/modelcontextprotocol)
+- [GitHub의 Stripe MCP 서버(아카이브됨)](https://github.com/stripe/ai/tree/ai-packages-final/tools/modelcontextprotocol)
 - [LLM으로 Stripe 기반 서비스 구축하기](https://docs.stripe.com/building-with-llms)
 - [에이전트 워크플로에 Stripe 추가하기](https://docs.stripe.com/agents)

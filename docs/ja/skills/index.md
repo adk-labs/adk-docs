@@ -1,7 +1,7 @@
 # ADK エージェント用スキル (Skills)
 
 <div class="language-support-tag">
-    <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python v1.25.0</span><span class="lst-typescript">TypeScript v0.6.1</span><span class="lst-go">Go v1.2.0</span>
+    <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python v1.25.0</span><span class="lst-typescript">TypeScript v0.6.1</span><span class="lst-go">Go v1.2.0</span><span class="lst-java">Java v1.4.0</span><span class="lst-kotlin">Kotlin v0.1.0</span>
 </div>
 
 エージェント ***Skill***（スキル）は、ADK エージェントが特定のタスクを実行するために使用できる自己完結型の機能単位です。エージェント スキルは、[Agent Skill 仕様](https://agentskills.io/specification) に基づいて、タスクに必要な指示、リソース、ツールをカプセル化します。スキルの構造により、段階的にロードしてエージェントの動作コンテキストウィンドウへの影響を最小限に抑えることができます。
@@ -95,6 +95,12 @@
 
     完全な例については、[skills](https://github.com/google/adk-go/tree/main/examples/skills) のコード サンプルを参照してください。
 
+=== "Java"
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/skills/SkillsGetStarted.java:full_example"
+    ```
+
 === "Kotlin"
 
     ```kotlin
@@ -105,7 +111,7 @@
 
 !!! note "`skills/` が解決される場所の確認"
 
-    上記の Python と TypeScript の例では、エージェントのソースファイルがあるディレクトリを基準として `skills/` を解決するため、そのファイルの隣に `skills/` を配置してください。一方、Go と Kotlin の例では相対パス `skills` を渡しているため、現在の作業ディレクトリを基準として解決されます。
+    上記の Python と TypeScript の例では、エージェントのソースファイルがあるディレクトリを基準として `skills/` を解決するため、そのファイルの隣に `skills/` を配置してください。一方、Go、Java、Kotlin の例では相対パス `skills` を渡しているため、現在の作業ディレクトリを基準として解決されます。
 
 ## スキルの構造
 
@@ -122,10 +128,9 @@
 
 `SkillToolset` は、スキルとの対話方法の概要を示すデフォルトのシステム指示をエージェントに提供します。
 
-*   スキルを使用する前に、`load_skill` ツールを使用してスキルの指示を読む必要があります。
-*   スキル定義の指示に正確に従う必要があります。
-*   スキル ディレクトリ内のファイルを表示するには、`load_skill_resource` ツールを使用する必要があります。
-*   スキルの `scripts/` ディレクトリからスクリプトを実行するには、`run_skill_script` を使用する必要があります。
+*   スキルを使用する前に、***Load Skill*** ツールを使用してスキルの指示を読んでください。
+*   スキル定義の指示に正確に従ってください。
+*   スキルの `references/`、`assets/`、`scripts/` ディレクトリ内のファイルを表示するには、専用のツールを使用してください。
 
 ### スキルの検証
 
@@ -140,7 +145,7 @@
     *   1024 文字以下である必要があります。
 
 !!! note "ディレクトリ名は名前と一致する必要があります"
-    
+
     ファイルシステムからスキルを読み込む場合、ディレクトリ名は frontmatter の **name** と一致している必要があります。一致しない場合、読み込みに失敗します。
 
 ### スキル ディレクトリ構造
@@ -268,6 +273,12 @@ my_agent/
     }
     ```
 
+=== "Java"
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/skills/InlineSkillExample.java:full_example"
+    ```
+
 === "Kotlin"
 
     !!! note
@@ -323,6 +334,12 @@ my_agent/
     if err != nil {
         // エラー処理
     }
+    ```
+
+=== "Java"
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/skills/FilesystemSkillExample.java:full_example"
     ```
 
 === "Kotlin"

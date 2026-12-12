@@ -20,12 +20,18 @@ Knowledge Engine으로 그라운딩(Grounding)을 사용할 때는 사전에 RAG
 
     이 도구는 에이전트 인스턴스 내에서 **단독으로만**(다른 도구와 함께 사용 불가) 사용할 수 있습니다.
     이 제한 사항 및 우회 방법에 대한 자세한 내용은
-    [ADK 도구 제한 사항](/tools/limitations/)을 참고하세요.
+    [ADK 도구 제한 사항](/ko/tools/limitations/)을 참고하세요.
 
 === "Python"
 
     ```py
     --8<-- "examples/python/snippets/tools/built-in-tools/rag_engine.py"
+    ```
+
+=== "Java"
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/tools/RagEngineAgent.java:full_code"
     ```
 
 === "Kotlin"

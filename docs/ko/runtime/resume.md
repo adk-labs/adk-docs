@@ -1,27 +1,56 @@
 # 중지된 에이전트 재개
 
 <div class="language-support-tag">
-  <span class="lst-supported">ADK에서 지원</span><span class="lst-python">Python v1.16.0</span><span class="lst-kotlin">Kotlin v0.1.0</span>
+  <span class="lst-supported">ADK에서 지원</span><span class="lst-python">Python v1.16.0</span><span class="lst-java">Java v1.11.0</span><span class="lst-kotlin">Kotlin v0.1.0</span>
 </div>
 
 ADK 에이전트의 실행은 네트워크 연결 끊김, 정전 또는 필요한 외부 시스템 오프라인과 같은 다양한 요인으로 인해 중단될 수 있습니다. ADK의 재개 기능을 사용하면 에이전트 워크플로가 중단된 지점부터 다시 시작하여 전체 워크플로를 다시 시작할 필요가 없습니다. ADK Python 1.16 이상에서는 ADK 워크플로를 재개 가능하도록 구성하여 워크플로 실행을 추적한 다음 예기치 않은 중단 후 재개할 수 있습니다.
 
 이 가이드에서는 ADK 에이전트 워크플로를 재개 가능하도록 구성하는 방법을 설명합니다. 사용자 지정 에이전트를 사용하는 경우 재개 가능하도록 업데이트할 수 있습니다. 자세한 내용은 [사용자 지정 에이전트에 재개 추가](#custom-agents)를 참고하세요.
 
+!!! example "Java 실험적 기능"
+
+    `ResumabilityConfig` 클래스와 재개 가능한 `Runner.runAsync` 오버로드는
+    ADK Java에서 실험적(Experimental) 릴리스로 제공됩니다. 향후 릴리스에서
+    동작이 변경될 수 있습니다.
+
 ## 재개 가능 구성 추가
 
 다음 코드 예제와 같이 ADK 워크플로의 `App` 객체에 `ResumabilityConfig`를 설정하여 에이전트 워크플로의 재개 기능을 활성화합니다.
 
-```python
-app = App(
-    name='my_resumable_agent',
-    root_agent=root_agent,
-    # 재개 가능성을 활성화하려면 재개 가능성 구성을 설정합니다.
-    resumability_config=ResumabilityConfig(
-        is_resumable=True,
-    ),
-)
-```
+=== "Python"
+
+    ```python
+    app = App(
+        name='my_resumable_agent',
+        root_agent=root_agent,
+        # Set the resumability config to enable resumability.
+        resumability_config=ResumabilityConfig(
+            is_resumable=True,
+        ),
+    )
+    ```
+
+=== "Java"
+
+    ```java
+    import com.google.adk.apps.App;
+    import com.google.adk.apps.ResumabilityConfig;
+    import com.google.adk.runner.Runner;
+
+    App app =
+        App.builder()
+            .name("my_resumable_agent")
+            .rootAgent(rootAgent)
+            // Set the resumability config to enable resumability.
+            .resumabilityConfig(
+                ResumabilityConfig.builder()
+                    .resumable(true)
+                    .build())
+            .build();
+
+    Runner runner = Runner.builder().app(app).build();
+    ```
 
 === "Kotlin"
 
@@ -53,7 +82,7 @@ adk api_server my_resumable_agent/
 # 에이전트 재개:
 curl -X POST http://localhost:8000/run_sse \
  -H "Content-Type: application/json" \
- -d '{ 
+ -d '{
    "app_name": "my_resumable_agent",
    "user_id": "u_123",
    "session_id": "s_abc",
@@ -63,13 +92,38 @@ curl -X POST http://localhost:8000/run_sse \
 
 아래와 같이 `Runner` 객체의 `run_async` 메서드를 사용하여 워크플로를 재개할 수도 있습니다.
 
-```python
-runner.run_async(user_id='u_123', session_id='s_abc', 
-    invocation_id='invocation-123')
+=== "Python"
 
-# new_message가 함수 응답으로 설정되면
-# 장기 실행 함수를 재개하려고 합니다.
-```
+    ```python
+    async for event in runner.run_async(user_id='u_123', session_id='s_abc',
+        invocation_id='invocation-123'):
+      print(event)
+
+    # When new_message is set to a function response,
+    # we are trying to resume a long running function.
+    ```
+
+=== "Java"
+
+    ```java
+    import com.google.adk.agents.RunConfig;
+    import com.google.adk.events.Event;
+    import io.reactivex.rxjava3.core.Flowable;
+
+    Flowable<Event> events =
+        runner.runAsync(
+            "u_123",
+            "s_abc",
+            "invocation-123",
+            /* newMessage= */ null,
+            RunConfig.builder().build(),
+            /* stateDelta= */ null);
+
+    events.blockingForEach(System.out::println);
+
+    // When newMessage is set to a Content containing a FunctionResponse,
+    // the runner resumes a paused long-running function call.
+    ```
 
 === "Kotlin"
 

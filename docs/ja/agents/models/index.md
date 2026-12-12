@@ -1,7 +1,7 @@
 # ADK エージェント向けの AI モデル
 
 <div class="language-support-tag">
-  <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python</span><span class="lst-typescript">Typescript</span><span class="lst-go">Go</span><span class="lst-java">Java</span>
+  <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python</span><span class="lst-typescript">TypeScript</span><span class="lst-go">Go</span><span class="lst-java">Java</span>
 </div>
 
 Agent Development Kit (ADK) は柔軟な設計により、様々な大規模言語モデル（LLM）を
@@ -16,20 +16,24 @@ ADK はモデル統合のために複数の仕組みを提供します。
    エンドポイントリソース文字列を渡すと、ADK の内部レジストリが適切なバックエンド
    クライアントに解決します。
 
-      *  [Gemini モデル](/agents/models/google-gemini/)
-      *  [Claude モデル](/agents/models/anthropic/)
-      *  [Agent Platform ホスティングモデル](/agents/models/agent-platform/)
+      *  [Gemini モデル](/ja/agents/models/google-gemini/)
+      *  [Claude モデル](/ja/agents/models/anthropic/)
+      *  [Agent Platform ホスティングモデル](/ja/agents/models/agent-platform/)
 
 2. **モデルコネクター:** Google エコシステム外のモデルや、特定のクライアント設定を要するモデルに対しては、
    `ApigeeLlm` や `LiteLlm` のようなラッパークラスをインスタンス化し、`LlmAgent` の
    `model` パラメータに渡します。
 
-      *  [Apigee モデル](/agents/models/apigee/)
-      *  [LiteLLM モデル](/agents/models/litellm/)
-      *  [Ollama モデルホスティング](/agents/models/ollama/)
-      *  [vLLM モデルホスティング](/agents/models/vllm/)
+      *  [Apigee モデル](/ja/agents/models/apigee/)
+      *  [LiteLLM モデル](/ja/agents/models/litellm/)
+      *  [Ollama モデルホスティング](/ja/agents/models/ollama/)
+      *  [vLLM モデルホスティング](/ja/agents/models/vllm/)
       *  [LiteRT-LM モデルホスティング](/ja/agents/models/litert-lm/)
 
 3. **[モデルルーティング](/ja/agents/models/routing/):** ルーター関数を使って
    実行時に複数のモデルから動的に選択し、エラー時には自動的に別のモデルへ
    フェイルオーバーできます。
+
+4. **[分類器（Classifier）モデル](/ja/agents/models/classifiers/):** モデルに型付きの
+   質問を投げかけて確率分布を取得し、その回答に基づいてグラフワークフローを
+   ルーティングするために使用します。
