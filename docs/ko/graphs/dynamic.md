@@ -528,6 +528,10 @@ ADK의 동적 워크플로는 병렬 실행을 지원할 수 있습니다.
     --8<-- "examples/go/snippets/graphs/dynamic/main.go:parallel-route"
     ```
 
+    실패한 항목을 재시도하려면 래핑된 노드가 아니라 `ParallelWorker`의
+    `NodeConfig`에 `RetryConfig`를 설정하세요. 래핑된 노드에 자체
+    `RetryConfig`가 있으면 `NewParallelWorker` 함수가 오류를 반환합니다.
+
     !!! tip "팁: 병렬 노드 재개하기"
 
         워크플로 프레임워크는 동적 워크플로가 재개될 때 `NewParallelWorker`가 관리하는 병렬 워커 노드를 포함하여 실패했거나 중단된 워커 노드만 다시 실행되도록 보장합니다.

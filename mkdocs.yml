@@ -369,8 +369,9 @@ plugins:
                 - Claude: agents/models/anthropic.md
                 - OpenAI: agents/models/openai.md
                 - Gemma: agents/models/google-gemma.md
-                - 분류기 모델: agents/models/classifiers/index.md
-                - 모델 라우팅: agents/models/routing.md
+                - 분류기 모델:
+                  - agents/models/classifiers/index.md
+                  - TypeSafe Jev: agents/models/classifiers/typesafe-jev.md
                 - 모델 커넥터:
                   - Agent Platform 호스팅: agents/models/agent-platform.md
                   - Apigee AI Gateway: agents/models/apigee.md
@@ -378,6 +379,8 @@ plugins:
                   - vLLM: agents/models/vllm.md
                   - LiteLLM: agents/models/litellm.md
                   - LiteRT-LM: agents/models/litert-lm.md
+                - 모델 라우팅: agents/models/routing.md
+                - 모델 폴백: agents/models/fallback.md
             - 에이전트 실행:
               - 에이전트 런타임:
                 - 에이전트 런타임: runtime/index.md
@@ -465,6 +468,7 @@ plugins:
                   - Java: a2a/quickstart-exposing-java.md
                 - A2A 빠른 시작 (사용):
                   - Python: a2a/quickstart-consuming.md
+                  - TypeScript: a2a/quickstart-consuming-typescript.md
                   - Go: a2a/quickstart-consuming-go.md
                   - Java: a2a/quickstart-consuming-java.md
                   - Kotlin: a2a/quickstart-consuming-kotlin.md
@@ -520,6 +524,7 @@ plugins:
               - Python: 2.0/adk-python.md
               - TypeScript: 2.0/adk-typescript.md
               - Go: 2.0/adk-go.md
+              - Java: 2.0/adk-java.md
               - Kotlin: 2.0/adk-kotlin.md
         - locale: ja
           name: 日本語
@@ -576,8 +581,9 @@ plugins:
                 - Claude: agents/models/anthropic.md
                 - OpenAI: agents/models/openai.md
                 - Gemma: agents/models/google-gemma.md
-                - 分類器モデル: agents/models/classifiers/index.md
-                - モデルルーティング: agents/models/routing.md
+                - 分類器モデル:
+                  - agents/models/classifiers/index.md
+                  - TypeSafe Jev: agents/models/classifiers/typesafe-jev.md
                 - モデルコネクタ:
                   - Agent Platform hosted: agents/models/agent-platform.md
                   - Apigee AI Gateway: agents/models/apigee.md
@@ -585,6 +591,8 @@ plugins:
                   - vLLM: agents/models/vllm.md
                   - LiteLLM: agents/models/litellm.md
                   - LiteRT-LM: agents/models/litert-lm.md
+                - モデルルーティング: agents/models/routing.md
+                - モデルフォールバック: agents/models/fallback.md
             - エージェントの実行:
               - エージェントランタイム:
                 - エージェントランタイム: runtime/index.md
@@ -672,6 +680,7 @@ plugins:
                   - Java: a2a/quickstart-exposing-java.md
                 - A2Aクイックスタート(利用):
                   - Python: a2a/quickstart-consuming.md
+                  - TypeScript: a2a/quickstart-consuming-typescript.md
                   - Go: a2a/quickstart-consuming-go.md
                   - Java: a2a/quickstart-consuming-java.md
                   - Kotlin: a2a/quickstart-consuming-kotlin.md
@@ -727,6 +736,7 @@ plugins:
               - Python: 2.0/adk-python.md
               - TypeScript: 2.0/adk-typescript.md
               - Go: 2.0/adk-go.md
+              - Java: 2.0/adk-java.md
               - Kotlin: 2.0/adk-kotlin.md
 
 nav:

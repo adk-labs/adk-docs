@@ -30,10 +30,14 @@ ADK はモデル統合のために複数の仕組みを提供します。
       *  [vLLM モデルホスティング](/ja/agents/models/vllm/)
       *  [LiteRT-LM モデルホスティング](/ja/agents/models/litert-lm/)
 
-3. **[モデルルーティング](/ja/agents/models/routing/):** ルーター関数を使って
+3. **[モデルフォールバック](/ja/agents/models/fallback/):**
+   指定された順序でモデルを順番に試行し、リクエストが再試行可能なエラーを返した場合に
+   自動的にバックアップモデルへフェイルオーバーします。
+
+4. **[モデルルーティング](/ja/agents/models/routing/):** ルーター関数を使って
    実行時に複数のモデルから動的に選択し、エラー時には自動的に別のモデルへ
    フェイルオーバーできます。
 
-4. **[分類器（Classifier）モデル](/ja/agents/models/classifiers/):** モデルに型付きの
+5. **[分類器（Classifier）モデル](/ja/agents/models/classifiers/):** モデルに型付きの
    質問を投げかけて確率分布を取得し、その回答に基づいてグラフワークフローを
    ルーティングするために使用します。

@@ -524,7 +524,9 @@ Kotlin では、KDoc コメントまたは `@Tool(description="...")` および
 
 Python では、関数を `LongRunningFunctionTool` でラップします。Java では、メソッド
 名を `LongRunningFunctionTool.create()` に渡します。TypeScript では、
-`LongRunningFunctionTool` クラスをインスタンス化します。
+`LongRunningFunctionTool` クラスをインスタンス化します。Go では、
+`functiontool.New` に渡す `functiontool.Config` で
+`IsLongRunning: true` を設定します。
 
 1. **開始:** LLM がツールを呼び出すと、関数は長時間実行操作を開始します。
 2. **初期更新:** 関数はオプションで初期結果（長時間実行操作 ID など）を返す

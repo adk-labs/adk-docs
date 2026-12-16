@@ -30,10 +30,14 @@ ADK는 모델 통합을 위해 여러 가지 메커니즘을 제공합니다.
       *  [vLLM 모델 호스팅](/ko/agents/models/vllm/)
       *  [LiteRT-LM 모델 호스팅](/ko/agents/models/litert-lm/)
 
-3. **[모델 라우팅](/ko/agents/models/routing/):** 라우터 함수를 사용해 런타임에
+3. **[모델 폴백(Model fallbacks)](/ko/agents/models/fallback/):**
+   순서대로 지정된 모델 목록을 시도하고, 요청에서 재시도 가능한 오류가 반환되면
+   자동으로 백업 모델로 페일오버(failover)합니다.
+
+4. **[모델 라우팅](/ko/agents/models/routing/):** 라우터 함수를 사용해 런타임에
    여러 모델 중 하나를 동적으로 선택하고, 오류가 발생하면 자동으로 다른 모델로
    폴백할 수 있습니다.
 
-4. **[분류기(Classifier) 모델](/ko/agents/models/classifiers/):** 모델에 타입이 지정된
+5. **[분류기(Classifier) 모델](/ko/agents/models/classifiers/):** 모델에 타입이 지정된
    질문을 던져 확률 분포를 반환받고, 그 응답에 따라 그래프 워크플로를 라우팅하는
    데 사용합니다.

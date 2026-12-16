@@ -512,7 +512,9 @@ Java에서는 Javadoc 주석이나 메서드의 `@Schema(description="...")` 어
 
 Python에서는 함수를 `LongRunningFunctionTool`로 래핑합니다. Java에서는 메서드
 이름을 `LongRunningFunctionTool.create()`에 전달합니다. TypeScript에서는
-`LongRunningFunctionTool` 클래스를 인스턴스화합니다.
+`LongRunningFunctionTool` 클래스를 인스턴스화합니다. Go에서는
+`functiontool.New`에 전달하는 `functiontool.Config`에서
+`IsLongRunning: true`를 설정합니다.
 
 1. **시작:** LLM이 도구를 호출하면 함수가 장기 실행 작업을 시작합니다.
 2. **초기 업데이트:** 함수는 선택적으로 초기 결과(예: 장기 실행 작업 ID)를 반환할

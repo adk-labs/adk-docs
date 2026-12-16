@@ -754,7 +754,7 @@ Agent Development Kit (ADK) の分類器（classifier）モデルを使用する
 
 ### 分類器の実装を切り替える
 
-`LlmClassifier` は共通の分類器インターフェース（Python では `BaseClassifier`、Go、Java、Kotlin では `Classifier`）を実装しているため、すでに設定済みの任意の LLM から始めて、後から後続のコードやワークフローノードを変更せずに、専用の意思決定モデルや独自のカスタム分類器実装へ切り替えることができます。専用の意思決定モデルは、自由形式のテキストを生成せずに分類の回答を返します。組み込みの専用意思決定モデルの実装は言語 SDK ごとに異なりますが、共通の分類器インターフェースを直接実装することも可能です。
+`LlmClassifier` は共通の分類器インターフェース（Python では `BaseClassifier`、Go、Java、Kotlin では `Classifier`）を実装しているため、すでに設定済みの任意の LLM から始めて、後から後続のコードやワークフローノードを変更せずに、専用の意思決定モデルや独自のカスタム分類器実装へ切り替えることができます。専用の意思決定モデルは、自由形式のテキストを生成せずに分類の回答を返します。組み込みの専用意思決定モデルの実装は言語 SDK ごとに異なりますが、共通の分類器インターフェースを直接実装することも可能です。たとえば、[TypeSafe Jev 分類器モデル](/ja/agents/models/classifiers/typesafe-jev/)は、ADK エージェントで利用可能な専用の意思決定モデルです。
 
 ### 構造化入力の分類と生成設定の調整
 
@@ -903,6 +903,7 @@ Agent Development Kit (ADK) の分類器（classifier）モデルを使用する
 
 ## 次のステップ
 
+-   [ADK 向け TypeSafe Jev 分類器モデル](/ja/agents/models/classifiers/typesafe-jev/)
 -   [エージェントワークフローのグラフルートを構築する](/ja/graphs/routes/)
 -   [ADK エージェントの AI モデル](/ja/agents/models/)
 -   [ワークフローノードとエージェントでのデータ処理](/ja/graphs/data-handling/)

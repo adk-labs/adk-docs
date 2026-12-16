@@ -528,6 +528,10 @@ ADK の動的ワークフローは並列実行をサポートできます。
     --8<-- "examples/go/snippets/graphs/dynamic/main.go:parallel-route"
     ```
 
+    失敗した項目をリトライするには、ラップされたノードではなく `ParallelWorker` の
+    `NodeConfig` に `RetryConfig` を設定してください。ラップされたノードに独自の
+    `RetryConfig` がある場合、`NewParallelWorker` 関数はエラーを返します。
+
     !!! tip "ヒント: 並列ノードの再開"
 
         ワークフローフレームワークは、動的ワークフローが再開された場合、`NewParallelWorker` によって管理される並列ワーカーノードを含め、失敗または中断されたワーカーノードのみが再実行されることを保証します。
