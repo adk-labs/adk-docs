@@ -756,7 +756,7 @@ Agent Development Kit(ADK)의 분류기(classifier) 모델을 사용하면 AI �
 
 ### 분류기 구현체 교체
 
-`LlmClassifier`는 공통 분류기 인터페이스(Python에서는 `BaseClassifier`, Go, Java, Kotlin에서는 `Classifier`)를 구현하므로, 이미 구성된 LLM으로 시작한 뒤 나중에 후속 코드나 워크플로 노드를 변경하지 않고도 전용 의사결정 모델이나 직접 만든 커스텀 분류기 구현체로 교체할 수 있습니다. 전용 의사결정 모델은 자유 형식 텍스트를 생성하지 않고 분류 답변을 반환합니다. 내장 전용 의사결정 모델 구현체는 언어별 SDK에 따라 다르며, 공통 분류기 인터페이스를 직접 구현할 수도 있습니다. 예를 들어 [TypeSafe Jev 분류기 모델](/ko/agents/models/classifiers/typesafe-jev/)은 ADK 에이전트에서 사용할 수 있는 전용 의사결정 모델입니다.
+`LlmClassifier`는 공통 분류기 인터페이스(Python에서는 `BaseClassifier`, Go, Java, Kotlin에서는 `Classifier`)를 구현하므로, 이미 구성된 LLM으로 시작한 뒤 나중에 후속 코드나 워크플로 노드를 변경하지 않고도 전용 의사결정 모델이나 직접 만든 커스텀 분류기 구현체로 교체할 수 있습니다. 전용 의사결정 모델은 자유 형식 텍스트를 생성하지 않고 분류 답변을 반환합니다. 내장 전용 의사결정 모델 구현체는 언어별 SDK에 따라 다르며, 공통 분류기 인터페이스를 직접 구현할 수도 있습니다. 예를 들어 [Gemini Decisions API 분류기](/ko/agents/models/classifiers/gemini-decisions/)와 [TypeSafe Jev 분류기 모델](/ko/agents/models/classifiers/typesafe-jev/)은 ADK 에이전트에서 사용할 수 있는 전용 의사결정 모델입니다.
 
 ### 구조화된 입력 분류 및 생성 설정 튜닝
 
@@ -905,6 +905,7 @@ Agent Development Kit(ADK)의 분류기(classifier) 모델을 사용하면 AI �
 
 ## 다음 단계
 
+-   [ADK용 Gemini Decisions API 분류기](/ko/agents/models/classifiers/gemini-decisions/)
 -   [ADK용 TypeSafe Jev 분류기 모델](/ko/agents/models/classifiers/typesafe-jev/)
 -   [에이전트 워크플로를 위한 그래프 라우트 구축하기](/ko/graphs/routes/)
 -   [ADK 에이전트용 AI 모델](/ko/agents/models/)

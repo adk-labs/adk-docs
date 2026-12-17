@@ -372,6 +372,7 @@ plugins:
                 - 분류기 모델:
                   - agents/models/classifiers/index.md
                   - TypeSafe Jev: agents/models/classifiers/typesafe-jev.md
+                  - Gemini Decisions API: agents/models/classifiers/gemini-decisions.md
                 - 모델 커넥터:
                   - Agent Platform 호스팅: agents/models/agent-platform.md
                   - Apigee AI Gateway: agents/models/apigee.md
@@ -478,6 +479,7 @@ plugins:
                 - 시작하기:
                   - live/get-started/index.md
                   - Python: live/get-started/streaming-python.md
+                  - Go: live/get-started/streaming-go.md
                   - Java: live/get-started/streaming-java.md
                   - Kotlin: live/get-started/streaming-kotlin.md
                 - 아키텍처:
@@ -584,6 +586,7 @@ plugins:
                 - 分類器モデル:
                   - agents/models/classifiers/index.md
                   - TypeSafe Jev: agents/models/classifiers/typesafe-jev.md
+                  - Gemini Decisions API: agents/models/classifiers/gemini-decisions.md
                 - モデルコネクタ:
                   - Agent Platform hosted: agents/models/agent-platform.md
                   - Apigee AI Gateway: agents/models/apigee.md
@@ -690,6 +693,7 @@ plugins:
                 - はじめに:
                   - live/get-started/index.md
                   - Python: live/get-started/streaming-python.md
+                  - Go: live/get-started/streaming-go.md
                   - Java: live/get-started/streaming-java.md
                   - Kotlin: live/get-started/streaming-kotlin.md
                 - アーキテクチャ:

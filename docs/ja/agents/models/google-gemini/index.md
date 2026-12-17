@@ -5,11 +5,12 @@
 </div>
 
 ADK は、幅広い機能を備えた Google Gemini シリーズの生成 AI モデルをサポートしています。
-[コード実行](/tools/gemini-api/code-execution/)、
-[Google Search](/tools/gemini-api/google-search/)、
+[コード実行](/ja/tools/gemini-api/code-execution/)、
+[Google Search](/ja/tools/gemini-api/google-search/)、
 [コンテキストキャッシュ](/ja/context/caching/)、
 [コンピュータ使用](/ja/tools/gemini-api/computer-use/)、
-および [Interactions API](#interactions-api) などの豊富な Gemini 機能を利用できます。
+[Interactions API](#interactions-api)、
+および [Gemini Decisions API](#decisions-api) などの豊富な Gemini 機能を利用できます。
 
 ## はじめに
 
@@ -193,6 +194,10 @@ Vertex AI 上の Gemini はエンタープライズ向け機能、セキュリ�
 
     常に公式 Gemini ドキュメントで最新のモデル名を確認してください。
     プレビュー版は利用可能性やクォータ制限が異なる場合があります。
+
+## Gemini Decisions API {#decisions-api}
+
+Gemini Decisions API は、出力トークンを生成せずに、入力に関する型付きの分類質問に回答し、校正された（calibrated）確率を返す専用の意思決定モデルです。`GeminiDecisionsClassifier` クラスを使用すると、エージェントやグラフワークフローからリクエストのルーティング、ツール呼び出しのゲーティング、または入力のスコアリングを行えます。詳細は、[ADK で Gemini Decisions API を使用する](/ja/agents/models/classifiers/gemini-decisions/)を参照してください。
 
 ## トラブルシューティング
 

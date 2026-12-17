@@ -32,7 +32,7 @@ ADK はライブエージェントと音声エージェントを構築するた�
     最初のライブエージェントを構築し、ブラウザで対話してみましょう。
 
     - [ここから開始](get-started/index.md) — 言語を選択して構築する
-    - [Python](get-started/streaming-python.md)、[Java](get-started/streaming-java.md)、または [Kotlin](get-started/streaming-kotlin.md) へ直接移動
+    - [Python](get-started/streaming-python.md)、[Go](get-started/streaming-go.md)、[Java](get-started/streaming-java.md)、または [Kotlin](get-started/streaming-kotlin.md) へ直接移動
     - [アーキテクチャの選択](architectures/index.md): [Speech-to-speech](architectures/speech-to-speech.md) または [カスケード (Cascade)](architectures/cascade.md)
 
 -   :material-book-open-variant: **開発ガイド**

@@ -16,6 +16,14 @@
 
     [:octicons-arrow-right-24: Python クイックスタート](streaming-python.md)
 
+-   :fontawesome-brands-golang:{ .lg .middle } **Go**
+
+    ---
+
+    Go モジュールをセットアップし、音声エージェントを構築して、ADK Web で対話します。
+
+    [:octicons-arrow-right-24: Go クイックスタート](streaming-go.md)
+
 -   :fontawesome-brands-java:{ .lg .middle } **Java**
 
     ---

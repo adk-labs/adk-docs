@@ -32,7 +32,7 @@ ADK는 라이브 및 음성 에이전트를 구축하기 위한 프레임워크�
     첫 번째 라이브 에이전트를 만들고 브라우저에서 대화해 보세요.
 
     - [여기서 시작](get-started/index.md) — 언어를 선택하고 에이전트 구축하기
-    - [Python](get-started/streaming-python.md), [Java](get-started/streaming-java.md), 또는 [Kotlin](get-started/streaming-kotlin.md)으로 바로 이동
+    - [Python](get-started/streaming-python.md), [Go](get-started/streaming-go.md), [Java](get-started/streaming-java.md), 또는 [Kotlin](get-started/streaming-kotlin.md)으로 바로 이동
     - [아키텍처 선택](architectures/index.md): [음성 대 음성(speech-to-speech)](architectures/speech-to-speech.md) 또는 [캐스케이드(cascade)](architectures/cascade.md)
 
 -   :material-book-open-variant: **개발 가이드**

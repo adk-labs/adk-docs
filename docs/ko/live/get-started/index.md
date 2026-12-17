@@ -16,6 +16,14 @@
 
     [:octicons-arrow-right-24: Python 빠른 시작](streaming-python.md)
 
+-   :fontawesome-brands-golang:{ .lg .middle } **Go**
+
+    ---
+
+    Go 모듈을 설정하고, 음성 에이전트를 구축한 후 ADK Web에서 대화해 보세요.
+
+    [:octicons-arrow-right-24: Go 빠른 시작](streaming-go.md)
+
 -   :fontawesome-brands-java:{ .lg .middle } **Java**
 
     ---
