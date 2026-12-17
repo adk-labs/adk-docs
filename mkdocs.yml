@@ -794,6 +794,7 @@ nav:
       - Classifier models:
         - agents/models/classifiers/index.md
         - TypeSafe Jev: agents/models/classifiers/typesafe-jev.md
+        - Gemini Decisions API: agents/models/classifiers/gemini-decisions.md
       - Model connectors:
         - Agent Platform hosted: agents/models/agent-platform.md
         - Apigee AI Gateway: agents/models/apigee.md
@@ -902,6 +903,7 @@ nav:
       - Get started:
         - live/get-started/index.md
         - Python: live/get-started/streaming-python.md
+        - Go: live/get-started/streaming-go.md
         - Java: live/get-started/streaming-java.md
         - Kotlin: live/get-started/streaming-kotlin.md
       - Architectures:
