@@ -69,6 +69,7 @@ Google Agent Development Kitライブラリをインストールし、Gemini API
             GOOGLE_CLOUD_LOCATION=us-central1
 
         Cloudプロジェクトの作成の詳細については、Google Cloudドキュメントの[プロジェクトの作成と管理](https://cloud.google.com/resource-manager/docs/creating-managing-projects)を参照してください。
+        ADKエージェントからGoogle Cloudに接続する方法の詳細については、[Google Cloudに接続](/ja/get-started/google-cloud/)を参照してください。
 
 1.  テキストエディタを使用して、以下に示すようにエージェント設定ファイル`my_agent/root_agent.yaml`を編集します。
 

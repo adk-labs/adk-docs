@@ -9,7 +9,7 @@
 음성 및 비디오 스트리밍에는 Live API를 지원하는 Gemini 모델이 필요합니다. 지원하는 **모델 ID**는 다음 문서에서 확인할 수 있습니다.
 
 - [Google AI Studio: Gemini Live API](https://ai.google.dev/gemini-api/docs/models#live-api)
-- [Agent Platform: Gemini Live API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api)
+- [Google Cloud: Gemini Live API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api)
 
 ## 1. 환경 설정 및 ADK 설치 { #setup-environment-install-adk }
 
@@ -83,7 +83,7 @@ from . import agent
 
 ## 3\. 플랫폼 설정 { #set-up-the-platform }
 
-에이전트를 실행하려면 Google AI Studio 또는 Google Cloud Vertex AI 중 하나의 플랫폼을 선택하세요.
+에이전트를 실행하려면 Google AI Studio 또는 Google Cloud 중 하나의 플랫폼을 선택하세요.
 
 === "Gemini - Google AI Studio"
     1. [Google AI Studio](https://aistudio.google.com/apikey)에서 API 키를 발급받습니다.
@@ -96,12 +96,12 @@ from . import agent
 
     3. `PASTE_YOUR_ACTUAL_API_KEY_HERE` 부분을 실제 `API KEY`로 교체하세요.
 
-=== "Gemini - Google Cloud Vertex AI"
+=== "Gemini - Google Cloud"
     1. 기존 [Google Cloud](https://cloud.google.com/?e=48754805&hl=en) 계정과 프로젝트가 필요합니다.
         * [Google Cloud 프로젝트](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start)를 설정합니다.
         * [gcloud CLI](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start)를 설정합니다.
         * 터미널에서 `gcloud auth login`을 실행하여 Google Cloud에 인증합니다.
-        * [Vertex AI API를 활성화](https://console.cloud.google.com/flows/enableapi?apiid=aiplatform.googleapis.com)합니다.
+        * [Gemini platform API를 활성화](https://console.cloud.google.com/flows/enableapi?apiid=aiplatform.googleapis.com)합니다.
     2. (`app/`) 내부에 있는 **`.env`** 파일을 엽니다. 다음 코드를 복사하여 붙여넣고 프로젝트 ID와 위치(Region)를 업데이트하세요.
 
         ```env title=".env"
@@ -111,7 +111,7 @@ from . import agent
         ```
 
     ADK 에이전트에서 Google Cloud에 연결하는 방법에 대한 자세한 내용은
-    [Google Cloud 및 에이전트 플랫폼에 연결](../../get-started/google-cloud.md)을 참고하세요.
+    [Google Cloud에 연결](../../get-started/google-cloud.md)을 참고하세요.
 
 ## 4. `adk web`으로 에이전트 체험하기 { #try-the-agent-with-adk-web }
 

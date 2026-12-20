@@ -4,13 +4,13 @@
     <span class="lst-supported">ADK에서 지원</span><span class="lst-python">Python</span><span class="lst-go">Go v1.2.0</span>
 </div>
 
-Google Cloud Agent Platform의 [Agent Runtime](https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/overview)은 프로덕션 환경에서 에이전트를 확장하고 관리할 수 있도록 돕는 모듈형 서비스 모음입니다. Agent Runtime은 엔드투엔드 관리형 인프라를 제공하므로, 인프라 운영 부담 없이 지능적이고 영향력 있는 에이전트를 구축하는 데 집중하며 프로덕션 환경에 배포할 수 있습니다. ADK 에이전트를 Agent Runtime에 배포하면 코드는 Agent Runtime 제품이 제공하는 광범위한 에이전트 서비스 중 하나인 *Agent Runtime* 환경에서 실행됩니다.
+Google Cloud의 [Agent Runtime](https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/overview)은 프로덕션 환경에서 에이전트를 확장하고 관리할 수 있도록 돕는 모듈형 서비스 모음입니다. Agent Runtime은 엔드투엔드 관리형 인프라를 제공하므로, 인프라 운영 부담 없이 지능적이고 영향력 있는 에이전트를 구축하는 데 집중하며 프로덕션 환경에 배포할 수 있습니다. ADK 에이전트를 Agent Runtime에 배포하면 코드는 Agent Runtime 제품이 제공하는 광범위한 에이전트 서비스 중 하나인 *Agent Runtime* 환경에서 실행됩니다.
 
 이 가이드는 목적에 따라 다음 두 가지 배포 경로를 안내합니다.
 
 * **[표준 배포](/deploy/agent-runtime/deploy/)**: ADK 에이전트를 Agent Runtime에 배포하는 과정을 세밀하게 관리하려는 경우 이 표준 배포 경로를 따르세요. Google Cloud 콘솔과 ADK 명령줄 인터페이스(CLI)를 사용하며 단계별 지침을 제공합니다. Google Cloud 프로젝트 구성에 이미 익숙한 사용자나 프로덕션 배포를 준비하는 사용자에게 권장됩니다.
 
-* **[Agents CLI 배포](/deploy/agent-runtime/agents-cli/)**: ADK 에이전트를 위한 CI/CD, 코드형 인프라(IaC), 배포 파이프라인이 완비된 Google Cloud 환경을 빠르게 구축하려면 이 가속 배포 경로를 따르세요. 결제가 활성화된 Google Cloud 프로젝트가 필요합니다. Agent Platform의 Agents CLI는 ADK 프로젝트를 신속하게 배포할 수 있도록 지원하며, 성숙한 프로덕션 사용 사례를 위해 Agent Runtime의 핵심 기능을 확장하는 고급 서비스 구성을 포함합니다.
+* **[Agents CLI 배포](/deploy/agent-runtime/agents-cli/)**: ADK 에이전트를 위한 CI/CD, 코드형 인프라(IaC), 배포 파이프라인이 완비된 Google Cloud 환경을 빠르게 구축하려면 이 가속 배포 경로를 따르세요. 결제가 활성화된 Google Cloud 프로젝트가 필요합니다. Google Cloud의 Agents CLI는 ADK 프로젝트를 신속하게 배포할 수 있도록 지원하며, 성숙한 프로덕션 사용 사례를 위해 Agent Runtime의 핵심 기능을 확장하는 고급 서비스 구성을 포함합니다.
 
 !!! note "Google Cloud의 Agent Runtime 서비스"
 

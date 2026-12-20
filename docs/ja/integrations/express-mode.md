@@ -1,25 +1,25 @@
 ---
-catalog_title: Vertex AI express mode
-catalog_description: Vertex AI サービスを無料で試しながら開発できます
+catalog_title: Google Cloud Express Mode
+catalog_description: Google Cloud サービスを無料で試しながら開発できます
 catalog_icon: /integrations/assets/agent-platform.svg
 catalog_tags: ["google"]
 ---
-# Vertex AI Expressモード：Vertex AIセッションとメモリの使用
+# Google Cloud Expressモード：Agent Runtime セッションとメモリの使用
 
 <div class="language-support-tag">
   <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python v0.1.0</span><span class="lst-java">Java v0.1.0</span><span class="lst-preview">プレビュー</span>
 </div>
 
-`VertexAiSessionService` または `VertexAiMemoryBankService` の利用に興味があるものの、Google Cloudプロジェクトをお持ちでない場合は、Vertex AI Expressモードに登録することで、無料でこれらのサービスにアクセスして試すことができます。対象となる Gmail アカウントで[こちら](https://console.cloud.google.com/expressmode)から登録できます。Vertex AI Expressモードの詳細については、[概要ページ](https://cloud.google.com/vertex-ai/generative-ai/docs/start/express-mode/overview)をご覧ください。
-登録後、[APIキー](https://cloud.google.com/vertex-ai/generative-ai/docs/start/express-mode/overview#api-keys)を取得すれば、ローカルのADKエージェントでVertex AIセッションおよびメモリサービスを使い始めることができます！
+`VertexAiSessionService` または `VertexAiMemoryBankService` の利用に興味があるものの、Google Cloudプロジェクトをお持ちでない場合は、Google Cloud Expressモードに登録することで、無料でこれらのサービスにアクセスして試すことができます。対象となる Gmail アカウントで[こちら](https://console.cloud.google.com/expressmode)から登録できます。Google Cloud Expressモードの詳細については、[概要ページ](https://cloud.google.com/vertex-ai/generative-ai/docs/start/express-mode/overview)をご覧ください。
+登録後、[APIキー](https://cloud.google.com/vertex-ai/generative-ai/docs/start/express-mode/overview#api-keys)を取得すれば、ローカルのADKエージェントで Agent Runtime セッションおよびメモリサービスを使い始めることができます！
 
-!!! info Vertex AI Expressモードの制限事項
+!!! info Google Cloud Expressモードの制限事項
 
-    Vertex AI Expressモードは、無料利用枠にいくつかの制限があります。無料のExpressモードプロジェクトは90日間のみ有効で、限られた割り当てで一部のサービスのみが利用可能です。例えば、エージェントエンジン（Agent Engine）の数は10個に制限されており、エージェントエンジンへのデプロイは有料利用枠専用です。割り当て制限を解除し、Vertex AIのすべてのサービスを利用するには、Expressモードプロジェクトに請求先アカウントを追加してください。
+    Google Cloud Expressモードは、無料利用枠にいくつかの制限があります。無料のExpressモードプロジェクトは90日間のみ有効で、限られた割り当てで一部のサービスのみが利用可能です。例えば、エージェントエンジン（Agent Engine）の数は10個に制限されており、エージェントエンジンへのデプロイは有料利用枠専用です。割り当て制限を解除し、Google Cloud のすべてのサービスを利用するには、Expressモードプロジェクトに請求先アカウントを追加してください。
 
 ## エージェントエンジンの作成
 
-`Session` オブジェクトは `AgentEngine` の子要素です。Vertex AI Expressモードを使用する場合、すべての `Session` および `Memory` オブジェクトを管理するための親として、空の `AgentEngine` を作成できます。
+`Session` オブジェクトは `AgentEngine` の子要素です。Google Cloud Expressモードを使用する場合、すべての `Session` および `Memory` オブジェクトを管理するための親として、空の `AgentEngine` を作成できます。
 まず、環境変数が正しく設定されていることを確認してください。例えば、Pythonの場合は以下のようになります。
 
 ```env title="agent/.env"
@@ -27,18 +27,18 @@ GOOGLE_GENAI_USE_ENTERPRISE=TRUE
 GOOGLE_API_KEY=ここに実際のEXPRESSモードのAPIキーを貼り付けてください
 ```
 
-次に、エージェントエンジンのインスタンスを作成します。Vertex AI SDKを使用できます。
+次に、エージェントエンジンのインスタンスを作成します。Gemini platform SDK を使用できます。
 
-=== "Vertex AI SDK"
+=== "Gemini platform SDK"
 
-    1. Vertex AI SDKをインポートします。
+    1. Gemini platform SDK をインポートします。
 
         ```py
         import vertexai
         from vertexai import agent_engines
         ```
 
-    2. APIキーでVertex AIクライアントを初期化し、エージェントエンジンのインスタンスを作成します。
+    2. APIキーで Gemini platform SDK クライアントを初期化し、エージェントエンジンのインスタンスを作成します。
         
         ```py
         # Gen AI SDKでエージェントエンジンを作成
@@ -62,7 +62,7 @@ GOOGLE_API_KEY=ここに実際のEXPRESSモードのAPIキーを貼り付けて�
 
 ## `VertexAiSessionService`によるセッション管理
 
-[`VertexAiSessionService`](../sessions/session/index.md) は Vertex AI ExpressモードのAPIキーと互換性があります。プロジェクトやロケーションを指定せずにセッションオブジェクトを初期化できます。
+[`VertexAiSessionService`](../sessions/session/index.md) は Google Cloud ExpressモードのAPIキーと互換性があります。プロジェクトやロケーションを指定せずにセッションオブジェクトを初期化できます。
 
 ```py
 # 必要なライブラリ: pip install google-adk[gcp]
@@ -84,12 +84,12 @@ session_service = VertexAiSessionService(agent_engine_id=APP_ID)
 
     無料のExpressモードプロジェクトの場合、`VertexAiSessionService` には以下の割り当てがあります：
 
-    - Vertex AI エージェントエンジンセッションの作成、削除、更新：毎分10回
-    - Vertex AI エージェントエンジンセッションへのイベント追加：毎分30回
+    - Agent Runtime セッションの作成、削除、更新：毎分10回
+    - Agent Runtime セッションへのイベント追加：毎分30回
 
 ## `VertexAiMemoryBankService`によるメモリ管理 {#memory-bank}
 
-[`VertexAiMemoryBankService`](../sessions/memory.md#memory-bank) クラスは Agent Platform Express モードの API キーと互換性があります。プロジェクトやロケーションを指定せずにメモリオブジェクトを初期化できます。
+[`VertexAiMemoryBankService`](../sessions/memory.md#memory-bank) クラスは Google Cloud Express モードの API キーと互換性があります。プロジェクトやロケーションを指定せずにメモリオブジェクトを初期化できます。
 
 ```py
 # 必要なライブラリ: pip install google-adk[gcp]
@@ -111,11 +111,11 @@ memory_service = VertexAiMemoryBankService(agent_engine_id=APP_ID)
 
     無料のExpressモードプロジェクトの場合、`VertexAiMemoryBankService` には以下の割り当てがあります：
 
-    - Vertex AI エージェントエンジンメモリリソースの作成、削除、更新：毎分10回
-    - Vertex AI エージェントエンジンメモリバンクからの単一取得（Get）、一覧表示、または取得（Retrieve）：毎分10回
+    - Agent Runtime メモリリソースの作成、削除、更新：毎分10回
+    - Agent Runtime Memory Bank からの単一取得（Get）、一覧表示、または取得（Retrieve）：毎分10回
 
-## コードサンプル：Vertex AI Expressモードを使用したセッションとメモリ機能を持つ天気エージェント
+## コードサンプル：Google Cloud Expressモードを使用したセッションとメモリ機能を持つ天気エージェント
 
 このサンプルでは、`VertexAiSessionService` と `VertexAiMemoryBankService` の両方を利用してコンテキスト管理を行う天気エージェントを作成します。これにより、エージェントはユーザーの好みや会話を思い出すことができます！
 
-**[Vertex AI Expressモードを使用したセッションとメモリ機能を持つ天気エージェント](https://github.com/google/blob/main/examples/python/notebooks/express-mode-weather-agent.ipynb)**
+**[Google Cloud Expressモードを使用したセッションとメモリ機能を持つ天気エージェント](https://github.com/google/blob/main/examples/python/notebooks/express-mode-weather-agent.ipynb)**

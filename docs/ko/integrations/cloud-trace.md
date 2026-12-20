@@ -243,4 +243,4 @@ Agent Development Kit(ADK)는 에이전트 동작을 필터링, 모니터링 및
 
 - [Google Cloud Trace 문서](https://cloud.google.com/trace)
 - [OpenTelemetry 문서](https://opentelemetry.io/docs/)
-- [Google Cloud 및 에이전트 플랫폼에 연결](/get-started/google-cloud/)
+- [Google Cloud에 연결](/get-started/google-cloud/)

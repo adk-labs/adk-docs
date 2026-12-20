@@ -12,7 +12,7 @@ catalog_tags: ["code", "google"]
 </div>
 
 Agent Runtime Environment 통합(`google.adk.integrations.vmaas`)은
-Agent Development Kit(ADK) 에이전트를 Google Cloud Agent Platform의
+Agent Development Kit(ADK) 에이전트를 Google Cloud의
 [Agent Runtime](https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/overview)에서
 호스팅되는 관리형 샌드박스에 연결합니다.
 이 통합을 사용하면 신뢰할 수 없는 코드나 브라우저 자동화를 로컬 머신에서 실행하지 않고도
@@ -26,7 +26,7 @@ Agent Development Kit(ADK) 에이전트를 Google Cloud Agent Platform의
 | :--- | :--- | :--- |
 | 영구 Linux 컨테이너에서 셸 명령 실행 및 파일 관리 | `AgentEngineEnvironment` | [Environment Toolset](/ko/integrations/environment-toolset/) (`EnvironmentToolset`) |
 | 클릭, 입력, 스크린샷으로 호스팅된 Chromium 브라우저 자동화 | `AgentEngineSandboxComputer` | [Computer Use](/ko/integrations/computer-use/) (`ComputerUseToolset`) |
-| 브라우저 샌드박스에 원시 Chrome DevTools Protocol(CDP) 명령 전송 | `SandboxClient` | Agent Platform SDK를 사용하는 커스텀 클라이언트 코드 |
+| 브라우저 샌드박스에 원시 Chrome DevTools Protocol(CDP) 명령 전송 | `SandboxClient` | Gemini platform SDK를 사용하는 커스텀 클라이언트 코드 |
 
 셸 도구나 원격 브라우저 자동화 대신 모델이 생성한 코드 블록의 인라인 실행만 필요한 경우에는
 [Agent Runtime Code Execution 도구](/ko/integrations/code-exec-agent-runtime/)
@@ -53,18 +53,18 @@ Agent Development Kit(ADK) 에이전트를 Google Cloud Agent Platform의
 
 - `AgentEngineEnvironment`의 경우 ADK Python `v2.13.0` 이상이 설치된 Python 3.11 이상,
   사용 후 환경을 피클링(pickle)해야 하는 경우 `v2.15.0` 이상.
-- Agent Platform API(`aiplatform.googleapis.com`)가 활성화된 Google Cloud 프로젝트.
+- Gemini platform API(`aiplatform.googleapis.com`)가 활성화된 Google Cloud 프로젝트.
 - [애플리케이션 기본 사용자 인증 정보(ADC)](https://cloud.google.com/docs/authentication/provide-credentials-adc)
   (`gcloud auth application-default login`)로 인증이 구성되어 있거나,
   `roles/aiplatform.user`와 같이 Agent Runtime 리소스 및 샌드박스를 생성·관리할 권한이 있는 서비스 계정.
-  자세한 내용은 [Google Cloud 및 Agent Platform에 연결](/ko/get-started/google-cloud/)을 참고하세요.
+  자세한 내용은 [Google Cloud에 연결](/ko/get-started/google-cloud/)을 참고하세요.
 - `AgentEngineSandboxComputer`의 경우: 샌드박스 액세스 토큰을 생성할 수 있도록
   (전체 프로젝트가 아닌 해당 서비스 계정에 범위가 지정된) `roles/iam.serviceAccountTokenCreator` 역할이 부여된 서비스 계정과
   [Computer Use](/ko/integrations/computer-use/)를 지원하는 Gemini 모델.
 
 ## 설치
 
-Agent Platform SDK(`google-cloud-agentplatform[agent_engines]`)가 포함된 `gcp` extra와 함께 ADK를 설치합니다.
+Gemini platform SDK(`google-cloud-agentplatform[agent_engines]`)가 포함된 `gcp` extra와 함께 ADK를 설치합니다.
 
 ```bash
 pip install "google-adk[gcp]"
@@ -221,7 +221,7 @@ async def run_and_remember(store: dict[str, str]) -> None:
 `ComputerUseToolset` 외부에서 커스텀 브라우저 자동화를 수행하려면 `google.adk.integrations.vmaas`에서
 `SandboxClient`를 임포트하고 `SandboxClient(vertexai_client, sandbox, access_token)`을 직접 인스턴스화하여
 브라우저 헬퍼 호출이나 원시 Chrome DevTools Protocol(CDP) 요청을 전송하세요.
-`sandbox`에는 문자열 리소스 이름 대신 Agent Platform SDK의 `SandboxEnvironment` 객체를 전달해야 합니다.
+`sandbox`에는 문자열 리소스 이름 대신 Gemini platform SDK의 `SandboxEnvironment` 객체를 전달해야 합니다.
 사용 가능한 메서드는
 [`google.adk.integrations.vmaas` API 레퍼런스](/ko/api-reference/python/google-adk.html#module-google.adk.integrations.vmaas)를
 참고하세요.
@@ -240,7 +240,7 @@ async def run_and_remember(store: dict[str, str]) -> None:
 | `sandbox_name` | `str \| None` | `None` | 새로 생성하는 대신 연결할 기존 셸 샌드박스 리소스 이름(`projects/{project}/locations/{location}/reasoningEngines/{id}/sandboxEnvironments/{id}`)입니다. |
 | `sandbox_template_name` | `str \| None` | `None` | 샌드박스를 생성할 때 사용할 셸 샌드박스 템플릿 리소스 이름(`projects/{project}/locations/{location}/reasoningEngines/{id}/sandboxEnvironmentTemplates/{id}`)입니다. 템플릿의 상위 Agent Runtime이 `agent_engine_name`보다 우선 적용됩니다. |
 | `sandbox_ttl_seconds` | `int \| None` | `None` | 생성된 샌드박스의 TTL(초 단위, 일시 중지 시간 포함)입니다. `None`이면 서비스 기본값을 사용합니다. |
-| `vertexai_client` | `agentplatform.Client \| None` | `None` | 여러 환경에서 재사용할 사전 구성된 Agent Platform 클라이언트입니다. `None`이면 ADK가 `project_id`와 `location`으로부터 지연 생성합니다. |
+| `vertexai_client` | `agentplatform.Client \| None` | `None` | 여러 환경에서 재사용할 사전 구성된 Gemini platform 클라이언트입니다. `None`이면 ADK가 `project_id`와 `location`으로부터 지연 생성합니다. |
 
 커스텀 `vertexai_client`를 전달하면 에이전트 배포 시 등에 `AgentEngineEnvironment`를 피클링(pickle)할 수 없게 됩니다.
 직렬화(serialize) 가능한 환경이 필요한 경우 대신 `project_id`와 `location`을 전달하세요.
@@ -259,7 +259,7 @@ async def run_and_remember(store: dict[str, str]) -> None:
 | `sandbox_snapshot_name` | `str \| None` | `None` | 저장된 브라우저 샌드박스 상태를 복원하기 위한 샌드박스 스냅샷 리소스 이름(`projects/{project}/locations/{location}/reasoningEngines/{id}/sandboxEnvironmentSnapshots/{id}`)입니다. 상위 Agent Runtime을 자동으로 추출합니다. |
 | `sandbox_ttl_seconds` | `int` | `3600` | 인스턴스에 저장되는 구성된 TTL 값(초 단위)입니다. ADK Python `v2.16.0` 기준으로 `AgentEngineSandboxComputer`는 샌드박스 생성 시 이 매개변수를 전달하지 않으므로 서비스 기본 TTL이 적용됩니다. |
 | `search_engine_url` | `str` | `"https://www.google.com"` | 에이전트가 `search` 도구를 호출할 때 열리는 URL입니다. |
-| `vertexai_client` | `agentplatform.Client \| None` | `None` | 사전 구성된 Agent Platform 클라이언트입니다. `None`이면 ADK가 `project_id`와 `location`으로부터 지연 생성합니다. |
+| `vertexai_client` | `agentplatform.Client \| None` | `None` | 사전 구성된 Gemini platform 클라이언트입니다. `None`이면 ADK가 `project_id`와 `location`으로부터 지연 생성합니다. |
 
 ## 제한 사항 {#limitations}
 

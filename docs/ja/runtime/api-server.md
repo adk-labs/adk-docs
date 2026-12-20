@@ -63,7 +63,7 @@
 
     ```kotlin title="build.gradle.kts (add to dependencies)"
     dependencies {
-        implementation("com.google.adk:google-adk-kotlin-webserver:2.1.0")
+        implementation("com.google.adk:google-adk-kotlin-webserver:2.2.0")
         // ...
     }
     application {
@@ -238,7 +238,7 @@ ADKは [コールバック](../callbacks/index.md) を使用して、サード�
 
 エージェントのローカルでの動作を確認したので、エージェントのデプロイに進む準備ができました！エージェントをデプロイする方法はいくつかあります。
 
-* [Agent Runtime](../deploy/agent-runtime/index.md) にデプロイする: ADK エージェントを Google Cloud のマネージド Agent Platform サービスにデプロイする最も簡単な方法です。
+* [Agent Runtime](../deploy/agent-runtime/index.md) にデプロイする: ADK エージェントを Google Cloud のマネージドサービスにデプロイする最も簡単な方法です。
 * [Cloud Run](../deploy/cloud-run.md) にデプロイする: Google Cloud上のサーバーレスアーキテクチャを使用して、エージェントのスケーリングと管理を完全に制御できます。
 
 

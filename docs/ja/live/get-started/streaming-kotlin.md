@@ -13,7 +13,7 @@
 
 - [ライブエージェントでサポートされているモデル](../models.md)
 - [Google AI Studio: Gemini Live API](https://ai.google.dev/gemini-api/docs/models#audio-models)
-- [Google Cloud Agent Platform: Gemini Live API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api)
+- [Google Cloud: Gemini Live API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api)
 
 ## 環境のセットアップと ADK のインストール {#setup-environment-install-adk}
 
@@ -57,8 +57,8 @@ repositories {
 }
 
 dependencies {
-    implementation("com.google.adk:google-adk-kotlin-core:2.1.0")
-    implementation("com.google.adk:google-adk-kotlin-webserver:2.1.0")
+    implementation("com.google.adk:google-adk-kotlin-core:2.2.0")
+    implementation("com.google.adk:google-adk-kotlin-webserver:2.2.0")
 }
 
 kotlin {
@@ -143,7 +143,7 @@ fun main() {
 
 ## プラットフォームのセットアップ {#set-up-the-platform}
 
-エージェントを実行するプラットフォームとして、Google AI Studio または Google Cloud Agent Platform のいずれかを選択します。
+エージェントを実行するプラットフォームとして、Google AI Studio または Google Cloud のいずれかを選択します。
 
 === "Gemini - Google AI Studio"
     1. [Google AI Studio](https://aistudio.google.com/apikey) から API キーを取得します。
@@ -167,7 +167,7 @@ fun main() {
 
     3. `PASTE_YOUR_ACTUAL_API_KEY_HERE` を実際の API キーに置き換えます。
 
-=== "Gemini - Google Cloud Agent Platform"
+=== "Gemini - Google Cloud"
     1. Google Cloud アカウントとプロジェクトを準備します。ADK エージェントを Google Cloud に接続する方法の詳細は、[Google Cloud への接続](/ja/get-started/google-cloud/)を参照してください。
     2. `adk-streaming/` 内の **`.env`** ファイルを開くか（Windows PowerShell の場合は **`.env.ps1`** を作成）、次の環境変数を追加してプロジェクト ID とリージョンを更新します。このファイルはソース管理にコミットしないでください。
 
@@ -191,7 +191,7 @@ fun main() {
 
         Live API モデルには、`global` エンドポイントではなく `us-central1` などのリージョンエンドポイントが必要です。
 
-ADK エージェントから Google Cloud に接続する方法の詳細については、[Google Cloud および Agent Platform への接続](/ja/get-started/google-cloud/)を参照してください。
+ADK エージェントから Google Cloud に接続する方法の詳細については、[Google Cloud への接続](/ja/get-started/google-cloud/)を参照してください。
 
 ## ADK Web でエージェントを実行する {#test-with-adk-web}
 

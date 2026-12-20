@@ -4,7 +4,7 @@
   <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python v2.4.0</span><span class="lst-preview">Preview</span>
 </div>
 
-Managed agents（マネージドエージェント）を使用すると、Managed Agents API を基盤とする、標準ですぐに利用可能な Google ファーストパーティ製のエージェントを ADK フロー内から使用できます。Managed agents は、[Gemini API](https://ai.google.dev/gemini-api/docs/agents) および [Agent Platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/managed-agents) を通じて提供されます。`ManagedAgent` クラスは、専用のサーバーサイド実行環境で実行されるマネージドエージェント（Antigravity エージェントなど）に接続するため、サンドボックスの管理やクライアントサイドの関数宣言の作成を行うことなく、強力な組み込み機能を利用できます。
+Managed agents（マネージドエージェント）を使用すると、Managed Agents API を基盤とする、標準ですぐに利用可能な Google ファーストパーティ製のエージェントを ADK フロー内から使用できます。Managed agents は、[Gemini API](https://ai.google.dev/gemini-api/docs/agents) および [Google Cloud](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/managed-agents) を通じて提供されます。`ManagedAgent` クラスは、専用のサーバーサイド実行環境で実行されるマネージドエージェント（Antigravity エージェントなど）に接続するため、サンドボックスの管理やクライアントサイドの関数宣言の作成を行うことなく、強力な組み込み機能を利用できます。
 
 `ManagedAgent` は、他の ADK エージェントと同じ `BaseAgent` 契約を実装しているため、スタンドアロンで使用することも、ADK フローに直接組み込むこともできます。この環境を自分で構築して運用するのではなく、専用の組み込みツールを備えた堅牢なサーバーホスト型のエージェントが必要な場合に適しています。
 
@@ -35,10 +35,10 @@ Managed agents と ADK エージェントは、それぞれ異なる問題を解
     - [Gemini API エージェントのドキュメント](https://ai.google.dev/gemini-api/docs/agents)に従って、新しいエージェントを作成します。
     - 以下の例で使用されている `antigravity-preview-09-2026` などの、標準提供のエージェント ID を使用します。
 
-### Agent Platform バックエンド
+### Google Cloud バックエンド
 
-- **認証:** Agent Platform には Google Cloud の認証情報が必要です。[Agent Platform のセットアップ手順](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/managed-agents/create-manage#before-you-begin)に従って、ローカル環境を認証します（例: `gcloud auth application-default login` を使用）。
-- **ロケーション:** Managed Agents API は `global` ロケーションからのみ提供されます。`ManagedAgent` は、Agent Platform バックエンドで `global` への接続を強制します。
+- **認証:** Google Cloud には Google Cloud の認証情報が必要です。[Google Cloud のセットアップ手順](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/managed-agents/create-manage#before-you-begin)に従って、ローカル環境を認証します（例: `gcloud auth application-default login` を使用）。
+- **ロケーション:** Managed Agents API は `global` ロケーションからのみ提供されます。`ManagedAgent` は、Google Cloud バックエンドで `global` への接続を強制します。
 - **エージェント ID:** Gemini API と同様に `agent_id` が必要です。[エージェントの作成と管理ガイド](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/managed-agents/create-manage)を介して作成するか、プロジェクトで利用可能な既製のエージェント ID を使用します。
 
 ## はじめに
@@ -98,7 +98,7 @@ ADK Python では、`RemoteMcpServer` クラスを使用して `ManagedAgent` �
 
 ### 要件
 
-- **Gemini API バックエンド:** サーバーサイドのリモート MCP には、`GEMINI_API_KEY` が設定された Gemini API バックエンドが必要です（`GOOGLE_GENAI_USE_VERTEXAI` または `GOOGLE_GENAI_USE_ENTERPRISE` が有効になっていないこと）。Agent Platform バックエンドは現在サーバーサイドのリモート MCP をサポートしていません。以下の例を実行する前に、[Gemini API バックエンド](#gemini-api-backend)の前提条件を完了してください。
+- **Gemini API バックエンド:** サーバーサイドのリモート MCP には、`GEMINI_API_KEY` が設定された Gemini API バックエンドが必要です（`GOOGLE_GENAI_USE_VERTEXAI` または `GOOGLE_GENAI_USE_ENTERPRISE` が有効になっていないこと）。Google Cloud バックエンドは現在サーバーサイドのリモート MCP をサポートしていません。以下の例を実行する前に、[Gemini API バックエンド](#gemini-api-backend)の前提条件を完了してください。
 - **リモートから到達可能な HTTPS エンドポイント:** Managed Agents バックエンドは、HTTPS 経由で MCP サーバーに到達できる必要があります。バックエンドは `npx` や `python3` などのローカルの `stdio` コマンドや、`localhost` URL には接続できません。
 
 ### 動的ヘッダーを使用して `RemoteMcpServer` を構成する
@@ -178,13 +178,13 @@ ADK は、ツールの解決中にターンごとに 1 回 `header_provider` コ
 
 ## 制限事項
 
-- **ロケーションの固定（Agent Platform のみ）:** Agent Platform バックエンドの場合、Managed Agents API は現在 `global` ロケーションからのみ提供されます。リージョナルエンドポイントはエラーを発生させます。
+- **ロケーションの固定（Google Cloud のみ）:** Google Cloud バックエンドの場合、Managed Agents API は現在 `global` ロケーションからのみ提供されます。リージョナルエンドポイントはエラーを発生させます。
 - **サーバーサイドツールのみ:** クライアントで実行されるツール（Python 関数、呼び出し可能オブジェクト）および生の `types.Tool` MCP 設定（`types.Tool.mcp_servers`）はサポートされておらず、`NotImplementedError` を発生させます。サーバーサイドのリモート MCP サーバーはサポートされており、`tools` に `google.adk.tools.RemoteMcpServer` 仕様として宣言します。
 - **ストリーミングのみ:** エージェントはストリーミングインタラクション（`stream=True`）を使用します。バックグラウンドポーリング実行および厳密な非ストリーミング接続は、まだ完全にはサポートされていません。
-- **バックエンドの違い:** Gemini API と Agent Platform バックエンドは、現在、動作パターンが若干異なります。使用する予定の特定のバックエンドに対してテストを行ってください。
+- **バックエンドの違い:** Gemini API と Google Cloud バックエンドは、現在、動作パターンが若干異なります。使用する予定の特定のバックエンドに対してテストを行ってください。
 
 ## 次のステップ
 
 - **サンプル:** [Managed Agent Basic](https://github.com/google/adk-python/tree/main/contributing/samples/managed_agent/basic)、[Managed Agent Code Execution](https://github.com/google/adk-python/tree/main/contributing/samples/managed_agent/code_execution)、[Managed Agent Remote MCP](https://github.com/google/adk-python/tree/main/contributing/samples/managed_agent/remote_mcp)、[Managed Agent Single Turn](https://github.com/google/adk-python/tree/main/contributing/samples/managed_agent/single_turn)、および [Managed Agent System Instruction](https://github.com/google/adk-python/tree/main/contributing/samples/managed_agent/system_instruction)。
-- **バックエンドドキュメント:** [Gemini API エージェント](https://ai.google.dev/gemini-api/docs/agents) および [Agent Platform Managed Agents](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/managed-agents)。
+- **バックエンドドキュメント:** [Gemini API エージェント](https://ai.google.dev/gemini-api/docs/agents) および [Google Cloud Managed Agents](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/managed-agents)。
 - **関連する ADK トピック:** [エージェント向けのモデル](/ja/agents/models/)、[マルチエージェントワークフロー](/ja/workflows/)、[カスタムツール](/ja/tools-custom/)。

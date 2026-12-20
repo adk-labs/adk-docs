@@ -16,7 +16,7 @@ catalog_tags: ["google", "data"]
 ## ユースケース
 
 - **コードベースとドキュメントの検索**: ローカルリポジトリから関連する関数、設計メモ、ドキュメントを取得して技術的な質問に回答します。
-- **ローカルナレッジベースのグラウンディング**: ホストされたドキュメントストアに最初にロードすることなく、自身のファイルシステムから内部の Markdown ファイル、技術仕様、ガイドを直接インデックス作成します。ドキュメントの内容はインデックス作成のために設定されたエンベディングモデルに送信されるため、機密情報をインデックス作成する前に Google AI Studio または Agent Platform のデータ処理規約を確認してください。
+- **ローカルナレッジベースのグラウンディング**: ホストされたドキュメントストアに最初にロードすることなく、自身のファイルシステムから内部の Markdown ファイル、技術仕様、ガイドを直接インデックス作成します。ドキュメントの内容はインデックス作成のために設定されたエンベディングモデルに送信されるため、機密情報をインデックス作成する前に Google AI Studio または Google Cloud のデータ処理規約を確認してください。
 - **コンテキスト拡張アシスタント**: レポート、ログ、テキストファイルからドメイン固有の関連データを取得し、検証済みのソース資料に基づいてエージェントのレスポンスをグラウンディングします。
 
 ## 前提条件
@@ -27,7 +27,7 @@ catalog_tags: ["google", "data"]
 pip install "google-adk[extensions]"
 ```
 
-次に、Google AI Studio または Agent Platform の認証情報を設定します。
+次に、Google AI Studio または Google Cloud の認証情報を設定します。
 
 === "Google AI Studio"
 
@@ -37,9 +37,9 @@ pip install "google-adk[extensions]"
     export GOOGLE_API_KEY="your-api-key"
     ```
 
-=== "Agent Platform"
+=== "Google Cloud"
 
-    Google Cloud の認証情報を使用して Agent Platform へのアクセスを設定します。
+    Google Cloud の認証情報を使用して Google Cloud へのアクセスを設定します。
 
     ```bash
     export GOOGLE_GENAI_USE_ENTERPRISE=TRUE

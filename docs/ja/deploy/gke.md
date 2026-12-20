@@ -8,7 +8,7 @@
 
 エージェントをデプロイするには、GKE上で実行されているKubernetesクラスタが必要です。Google Cloudコンソールまたは`gcloud`コマンドラインツールを使用してクラスタを作成できます。
 
-この例では、シンプルなエージェントをGKEにデプロイします。エージェントは、LLMとして`Gemini 2.0 Flash`を使用するFastAPIアプリケーションになります。環境変数`GOOGLE_GENAI_USE_ENTERPRISE`を使用して、LLMプロバイダーとしてVertex AIまたはAI Studioを使用できます。
+この例では、シンプルなエージェントをGKEにデプロイします。エージェントは、LLMとして`Gemini 2.0 Flash`を使用するFastAPIアプリケーションになります。環境変数`GOOGLE_GENAI_USE_ENTERPRISE`を使用して、LLMプロバイダーとしてGoogle CloudまたはAI Studioを使用できます。
 
 ## 環境変数
 
@@ -317,7 +317,7 @@ gcloud container clusters get-credentials adk-cluster \
         }
         ```
 
-        AI Studio の代わりに Agent Platform を使用する場合は、`genai.ClientConfig` で Agent Platform バックエンドを設定します。
+        AI Studio の代わりに Google Cloud を使用する場合は、`genai.ClientConfig` で Google Cloud バックエンドを設定します。
 
         ```go
         model, err := gemini.NewModel(ctx, "gemini-flash-latest", &genai.ClientConfig{
@@ -410,9 +410,9 @@ gcloud artifacts docker images list \
   --project=$GOOGLE_CLOUD_PROJECT
 ```
 
-### Vertex AI用Kubernetesサービスアカウントの設定
+### Google Cloud 用 Kubernetes サービスアカウントの設定 {#configure-kubernetes-service-account-for-google-cloud}
 
-エージェントがVertex AIを使用する場合、必要な権限を持つKubernetesサービスアカウントを作成する必要があります。この例では、`adk-agent-sa`という名前のサービスアカウントを作成し、`Vertex AI User`ロールにバインドします。
+エージェントがGoogle Cloudを使用する場合、必要な権限を持つKubernetesサービスアカウントを作成する必要があります。この例では、`adk-agent-sa`という名前のサービスアカウントを作成し、`Agent Platform User`ロールにバインドします。
 
 > AI Studioを使用してAPIキーでモデルにアクセスしている場合は、この手順をスキップできます。
 
@@ -550,9 +550,9 @@ ADKは、GKEデプロイを効率化するためのCLIコマンドを提供し�
 
    *   **ログ書き込み担当者** (`roles/logging.logWriter`): Cloud BuildがビルドログをCloud Loggingに書き込めるようにするため。
 
-### Agent PlatformのWorkload Identity設定
+### Google Cloud の Workload Identity 設定 {#configure-workload-identity-for-google-cloud}
 
-エージェントがAgent Platformを使用する場合、クラスタで実行されるワークロードにはAgent Platform APIを呼び出す権限が必要です。手動パスとは異なり、`adk deploy gke`は`default`ネームスペースの `default` Kubernetesサービスアカウントを使用するマニフェストを生成します。エージェントがGeminiなどのモデルにアクセスできるように、Workload Identityを介してそのサービスアカウントに`Agent Platform User`ロールを付与します。
+エージェントがGoogle Cloudを使用する場合、クラスタで実行されるワークロードにはGemini platform APIを呼び出す権限が必要です。手動パスとは異なり、`adk deploy gke`は`default`ネームスペースの `default` Kubernetesサービスアカウントを使用するマニフェストを生成します。エージェントがGeminiなどのモデルにアクセスできるように、Workload Identityを介してそのサービスアカウントに`Agent Platform User`ロールを付与します。
 
 !!! tip "AI Studioを使用する場合はスキップ可能"
 
@@ -762,7 +762,7 @@ adk-default-service-name   LoadBalancer   34.118.228.70   34.63.153.253   80:325
 
 ### `Gemini 2.0 Flash`の403 Permission Denied
 
-これは通常、KubernetesサービスアカウントがVertex AI APIにアクセスするために必要な権限を持っていないことを意味します。[Vertex AI用Kubernetesサービスアカウントの設定](#configure-kubernetes-service-account-for-vertex-ai)セクションで説明されているように、サービスアカウントを作成し、`Vertex AI User`ロールにバインドしたことを確認してください。`adk deploy gke`でデプロイした場合は、[Agent PlatformのWorkload Identity設定](#configure-workload-identity-for-agent-platform)セクションの説明に従って、代わりに`default`サービスアカウントをバインドしてください。AI Studioを使用している場合は、デプロイメントマニフェストに`GOOGLE_API_KEY`環境変数を設定し、それが有効であることを確認してください。
+これは通常、KubernetesサービスアカウントがGemini platform APIにアクセスするために必要な権限を持っていないことを意味します。[Google Cloud 用 Kubernetes サービスアカウントの設定](#configure-kubernetes-service-account-for-google-cloud)セクションで説明されているように、サービスアカウントを作成し、`Agent Platform User`ロールにバインドしたことを確認してください。`adk deploy gke`でデプロイした場合は、[Google Cloud の Workload Identity 設定](#configure-workload-identity-for-google-cloud)セクションの説明に従って、代わりに`default`サービスアカウントをバインドしてください。AI Studioを使用している場合は、デプロイメントマニフェストに`GOOGLE_API_KEY`環境変数を設定し、それが有効であることを確認してください。
 
 ### 404またはNot Foundレスポンス
 

@@ -52,9 +52,9 @@ Agents CLI에서 에이전트를 실행하려면 생성형 AI API 인증 정보�
 GEMINI_API_KEY=YOUR_API_KEY
 ```
 
-동일한 파일에서 `GOOGLE_CLOUD_*`로 시작하는 세 줄을 주석 처리하면 SDK가 Vertex AI 대신 해당 API 키를 사용합니다.
+동일한 파일에서 `GOOGLE_CLOUD_*`로 시작하는 세 줄을 주석 처리하면 SDK가 Google Cloud 대신 해당 API 키를 사용합니다.
 
-??? note "대신 Google Cloud Agent Platform 사용하기"
+??? note "대신 Google Cloud 사용하기"
 
     이미 Google Cloud 프로젝트가 있다면 Agents CLI가 애플리케이션 기본 사용자 인증 정보(ADC)를 자동으로 가져옵니다.
 

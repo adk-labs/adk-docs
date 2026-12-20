@@ -19,7 +19,7 @@ Google Maps 그라운딩(Grounding) 도구는 Gemini 모델을 통해 Agent Deve
 
 !!! warning "서비스 사용 요구 사항"
 
-    Google Maps 기반으로 그라운딩된 결과를 표시할 때는 애플리케이션에 관련 Google Maps 출처와 저작자 표시(attribution)를 반드시 함께 표시해야 합니다. 전체 표시, 출처 표기 및 사용 요구 사항은 [Gemini API](https://ai.google.dev/gemini-api/docs/maps-grounding#service-usage-requirements) 또는 [Agent Platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/grounding-with-google-maps)의 Google Maps 그라운딩 문서를 참고하세요.
+    Google Maps 기반으로 그라운딩된 결과를 표시할 때는 애플리케이션에 관련 Google Maps 출처와 저작자 표시(attribution)를 반드시 함께 표시해야 합니다. 전체 표시, 출처 표기 및 사용 요구 사항은 [Gemini API](https://ai.google.dev/gemini-api/docs/maps-grounding#service-usage-requirements) 또는 [Google Cloud](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/grounding-with-google-maps)의 Google Maps 그라운딩 문서를 참고하세요.
 
 ## 사용 사례
 
@@ -29,8 +29,8 @@ Google Maps 그라운딩(Grounding) 도구는 Gemini 모델을 통해 Agent Deve
 
 ## 사전 요구 사항
 
-- 지원되는 Gemini 모델. 지원 모델 목록은 [Gemini API](https://ai.google.dev/gemini-api/docs/maps-grounding#supported-models) 또는 [Agent Platform](https://cloud.google.com/vertex-ai/generative-ai/docs/grounding/grounding-with-google-maps#supported-models) 문서를 참고하세요.
-- `GOOGLE_GENAI_USE_ENTERPRISE=TRUE`, `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION`을 설정하여 구성된 [Google Cloud Agent Platform](/ko/get-started/google-cloud/) 자격 증명.
+- 지원되는 Gemini 모델. 지원 모델 목록은 [Gemini API](https://ai.google.dev/gemini-api/docs/maps-grounding#supported-models) 또는 [Google Cloud](https://docs.cloud.google.com/gemini/platform/models/tools/grounding/grounding-with-google-maps#supported-models) 문서를 참고하세요.
+- `GOOGLE_GENAI_USE_ENTERPRISE=TRUE`, `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION`을 설정하여 구성된 [Google Cloud](/ko/get-started/google-cloud/) 자격 증명.
 - 대상 언어에 맞는 ADK 설치. 설치 방법은 [ADK 빠른 시작](/ko/get-started/)을 참고하세요.
 
 ## 에이전트와 함께 사용하기
@@ -317,7 +317,7 @@ Google Maps 그라운딩(Grounding) 도구는 Gemini 모델을 통해 Agent Deve
 }
 ```
 
-각 Maps 그라운딩 청크의 `title` 및 `uri` 값을 사용하여 [Gemini API](https://ai.google.dev/gemini-api/docs/maps-grounding#service-usage-requirements) 또는 [Agent Platform](https://cloud.google.com/vertex-ai/generative-ai/docs/grounding/grounding-with-google-maps#service-usage-requirements)의 표시 및 출처 표기 요구 사항에 따라 Google Maps 출처 링크를 표시하세요.
+각 Maps 그라운딩 청크의 `title` 및 `uri` 값을 사용하여 [Gemini API](https://ai.google.dev/gemini-api/docs/maps-grounding#service-usage-requirements) 또는 [Google Cloud](https://docs.cloud.google.com/gemini/platform/models/tools/grounding/grounding-with-google-maps#service-usage-requirements)의 표시 및 출처 표기 요구 사항에 따라 Google Maps 출처 링크를 표시하세요.
 
 ## 사용 가능한 도구
 
@@ -335,7 +335,7 @@ Google Maps 그라운딩(Grounding) 도구는 Gemini 모델을 통해 Agent Deve
 ## 추가 리소스
 
 - [Google Maps 그라운딩 (Gemini API)](https://ai.google.dev/gemini-api/docs/maps-grounding)
-- [Google Maps 그라운딩 (Agent Platform)](https://cloud.google.com/vertex-ai/generative-ai/docs/grounding/grounding-with-google-maps)
+- [Google Maps 그라운딩 (Google Cloud)](https://docs.cloud.google.com/gemini/platform/models/tools/grounding/grounding-with-google-maps)
 - [Google Maps 및 Google Earth 법적 고지](https://www.google.com/help/legalnotices_maps/)
 - [ADK용 Google Search 도구](/ko/integrations/google-search/)
 - [ADK 도구 제한 사항](/ko/tools/limitations/)

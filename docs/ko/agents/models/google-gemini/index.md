@@ -82,7 +82,7 @@ ADK는 [코드 실행](/ko/tools/gemini-api/code-execution/),
 
 ## Gemini 모델 인증
 
-이 섹션에서는 Google AI Studio를 통한 빠른 개발 또는 Google Cloud Vertex AI를 통한 엔터프라이즈 애플리케이션 개발에서 Gemini 모델 인증을 다룹니다. ADK 내에서 Google의 대표 모델을 사용하기 위한 가장 직접적인 방법입니다.
+이 섹션에서는 Google AI Studio를 통한 빠른 개발 또는 Google Cloud를 통한 엔터프라이즈 애플리케이션 개발에서 Gemini 모델 인증을 다룹니다. ADK 내에서 Google의 대표 모델을 사용하기 위한 가장 직접적인 방법입니다.
 
 **통합 방식:** 아래 중 하나로 인증을 완료하면 `LlmAgent`의 `model` 매개변수에
 모델 식별자 문자열을 직접 전달할 수 있습니다.
@@ -91,7 +91,7 @@ ADK는 [코드 실행](/ko/tools/gemini-api/code-execution/),
 !!! tip
 
     ADK가 Gemini 모델에 대해 내부적으로 사용하는 `google-genai` 라이브러리는
-    Google AI Studio 또는 Vertex AI 모두를 통해 연결할 수 있습니다.
+    Google AI Studio 또는 Google Cloud 모두를 통해 연결할 수 있습니다.
 
     **음성/영상 스트리밍 모델 지원**
 
@@ -99,7 +99,7 @@ ADK는 [코드 실행](/ko/tools/gemini-api/code-execution/),
     사용해야 합니다. Gemini Live API를 지원하는 **모델 ID**는 다음 문서에서 확인할 수 있습니다.
 
     - [Google AI Studio: Gemini Live API](https://ai.google.dev/gemini-api/docs/models#live-api)
-    - [Vertex AI: Gemini Live API](https://cloud.google.com/vertex-ai/generative-ai/docs/live-api)
+    - [Google Cloud: Gemini Live API](https://docs.cloud.google.com/gemini/platform/models/live-api)
 
 ### Google AI Studio
 
@@ -122,10 +122,12 @@ ADK는 [코드 실행](/ko/tools/gemini-api/code-execution/),
 * **모델:** 모든 사용 가능 모델은
   [Google AI for Developers 사이트](https://ai.google.dev/gemini-api/docs/models)에서 확인할 수 있습니다.
 
-### Google Cloud Vertex AI
+### Google Cloud
 
-확장성과 프로덕션 사용에 적합한 방식으로 Vertex AI를 권장합니다.
-Vertex AI의 Gemini는 엔터프라이즈급 기능, 보안, 규정 준수 제어를 제공합니다. 개발 환경과 사용 사례에 따라 아래 방법 중 하나를 선택해 인증하세요.
+확장성과 프로덕션 사용에 적합한 방식으로 Google Cloud를 권장합니다.
+Google Cloud의 Gemini는 엔터프라이즈급 기능, 보안, 규정 준수 제어를 제공합니다. 개발 환경과 사용 사례에 따라 아래 방법 중 하나를 선택해 인증하세요.
+
+Google Cloud 호스팅 모델 및 서비스에 ADK 에이전트를 연결하는 자세한 방법은 [Google Cloud에 연결](/ko/get-started/google-cloud/) 가이드를 참고하세요.
 
 **사전 요구 사항:** [Vertex AI 사용 설정](https://console.cloud.google.com/apis/enableflow;apiid=aiplatform.googleapis.com)이 된 Google Cloud 프로젝트가 있어야 합니다.
 
@@ -142,14 +144,14 @@ Vertex AI의 Gemini는 엔터프라이즈급 기능, 보안, 규정 준수 제�
     export GOOGLE_CLOUD_LOCATION="YOUR_VERTEX_AI_LOCATION" # e.g., us-central1
     ```
 
-    라이브러리에서 Vertex AI 사용을 명시적으로 지정합니다.
+    라이브러리에서 Google Cloud 사용을 명시적으로 지정합니다.
 
     ```shell
     export GOOGLE_GENAI_USE_ENTERPRISE=TRUE
     ```
 
 4. **모델:** 사용 가능한 모델 ID는
-  [Vertex AI 문서](https://cloud.google.com/vertex-ai/generative-ai/docs/learn/models)에서 확인하세요.
+  [Google Cloud 문서](https://cloud.google.com/vertex-ai/generative-ai/docs/learn/models)에서 확인하세요.
 
 ### **방식 B: Vertex AI Express Mode**
 [Vertex AI Express Mode](https://cloud.google.com/vertex-ai/generative-ai/docs/start/express-mode/overview)는 API 키 기반의 간편 설정을 통해 신속한 프로토타이핑을 지원합니다.

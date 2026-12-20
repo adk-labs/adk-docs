@@ -106,7 +106,7 @@ public class ScienceTeacherAgent {
 サーバーを実行するには、2 つの環境変数をエクスポートする必要があります。
 
 *   Gemini キー（[AI Studio から取得](https://ai.google.dev/gemini-api/docs/api-key)できます）
-*   今回は Vertex AI を使用しないことを指定する変数
+*   今回は Google Cloud を使用しないことを指定する変数
 
 ```shell
 export GOOGLE_GENAI_USE_ENTERPRISE=FALSE

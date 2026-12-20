@@ -82,7 +82,7 @@ ADK は、幅広い機能を備えた Google Gemini シリーズの生成 AI モ
 
 ## Gemini モデル認証
 
-このセクションでは、Google AI Studio（迅速な開発）または Google Cloud Vertex AI
+このセクションでは、Google AI Studio（迅速な開発）または Google Cloud
 （エンタープライズ用途）による Gemini モデルの認証を説明します。
 これは ADK 内で Google の主要モデルを利用する最も直接的な方法です。
 
@@ -93,7 +93,7 @@ ADK は、幅広い機能を備えた Google Gemini シリーズの生成 AI モ
 !!! tip
 
     ADK が Gemini モデルで内部的に使用する `google-genai` ライブラリは、
-    Google AI Studio または Vertex AI のどちらでも接続できます。
+    Google AI Studio または Google Cloud のどちらでも接続できます。
 
     **音声/動画ストリーミングのサポート**
 
@@ -102,7 +102,7 @@ ADK は、幅広い機能を備えた Google Gemini シリーズの生成 AI モ
     は以下を参照してください。
 
     - [Google AI Studio: Gemini Live API](https://ai.google.dev/gemini-api/docs/models#live-api)
-    - [Vertex AI: Gemini Live API](https://cloud.google.com/vertex-ai/generative-ai/docs/live-api)
+    - [Google Cloud: Gemini Live API](https://docs.cloud.google.com/gemini/platform/models/live-api)
 
 ### Google AI Studio
 
@@ -126,11 +126,13 @@ ADK は、幅広い機能を備えた Google Gemini シリーズの生成 AI モ
 * **モデル:** 利用可能モデル一覧は
   [Google AI for Developers](https://ai.google.dev/gemini-api/docs/models) を参照してください。
 
-### Google Cloud Vertex AI
+### Google Cloud
 
-スケーラブルで本番利用向けには Vertex AI を推奨します。
-Vertex AI 上の Gemini はエンタープライズ向け機能、セキュリティ、コンプライアンス制御を提供します。
+スケーラブルで本番利用向けには Google Cloud を推奨します。
+Google Cloud 上の Gemini はエンタープライズ向け機能、セキュリティ、コンプライアンス制御を提供します。
 開発環境とユースケースに応じて、以下の方法のいずれかで認証します。
+
+Google Cloud 上でホストされているモデルやサービスに ADK エージェントを接続する方法の詳細については、[Google Cloud に接続](/ja/get-started/google-cloud/) ガイドを参照してください。
 
 **事前要件:** [Vertex AI が有効化された](https://console.cloud.google.com/apis/enableflow;apiid=aiplatform.googleapis.com) Google Cloud プロジェクトが必要です。
 
@@ -147,14 +149,14 @@ Vertex AI 上の Gemini はエンタープライズ向け機能、セキュリ�
     export GOOGLE_CLOUD_LOCATION="YOUR_VERTEX_AI_LOCATION" # e.g., us-central1
     ```
 
-    ライブラリに Vertex AI の使用を明示します。
+    ライブラリに Google Cloud の使用を明示します。
 
     ```shell
     export GOOGLE_GENAI_USE_ENTERPRISE=TRUE
     ```
 
 4. **モデル:** 利用可能なモデル ID は
-  [Vertex AI ドキュメント](https://cloud.google.com/vertex-ai/generative-ai/docs/learn/models) で確認してください。
+  [Google Cloud ドキュメント](https://cloud.google.com/vertex-ai/generative-ai/docs/learn/models) で確認してください。
 
 ### **方法 B: Vertex AI Express Mode**
 [Vertex AI Express Mode](https://cloud.google.com/vertex-ai/generative-ai/docs/start/express-mode/overview)

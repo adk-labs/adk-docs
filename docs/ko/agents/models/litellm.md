@@ -50,7 +50,7 @@ LiteLLM 라이브러리를 사용해 원격 또는 로컬로 호스팅된 AI 모
         export OPENAI_API_KEY="YOUR_OPENAI_API_KEY"
         ```
 
-    * *Anthropic 예시(비-Vertex AI):*
+    * *Anthropic 예시(비-Google Cloud):*
 
         ```shell
         export ANTHROPIC_API_KEY="YOUR_ANTHROPIC_API_KEY"

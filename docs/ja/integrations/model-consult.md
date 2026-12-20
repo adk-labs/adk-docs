@@ -25,7 +25,7 @@ Model Consult を使用すると、エージェントは両方の長所を活用
 
 - ADK Python v2.11.0 以降。
 - 2 つのモデルへのアクセス: 低コストの実行モデルと、より強力なアドバイザーモデル（Google Cloud でホストされている Gemini Flash と Gemini Pro など）。
-- ADK 用に構成されたモデルの認証情報: Vertex AI API が有効になっている Google Cloud プロジェクト、または Gemini API キーのいずれか。
+- ADK 用に構成されたモデルの認証情報: Gemini platform API `aiplatform.googleapis.com` が有効になっている Google Cloud プロジェクト、または Gemini API キーのいずれか。
 
 ## インストール
 

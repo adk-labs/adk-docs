@@ -28,7 +28,7 @@ Agent Development Kit (ADK) の Agent Registry クライアントライブラリ
 - 環境変数 `GOOGLE_CLOUD_PROJECT` をプロジェクト ID に設定し、`GOOGLE_CLOUD_LOCATION` を適切なリージョン (例: `global`、`us-central1`) に設定します。
 - [インストール](#installation) の手順に従って、使用する言語の ADK をインストールしていること。
 
-ADK エージェントから Google Cloud への接続に関する詳細については、[Google Cloud および Agent Platform への接続](/get-started/google-cloud/) を参照してください。
+ADK エージェントから Google Cloud への接続に関する詳細については、[Google Cloud への接続](/get-started/google-cloud/) を参照してください。
 
 ## インストール
 

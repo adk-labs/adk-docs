@@ -12,7 +12,7 @@ catalog_tags: ["google"]
 
 Computer Use（コンピュータ操作）ツールセットを使用すると、エージェントはブラウザーなどのコンピュータのユーザーインターフェースを操作してタスクを完了できます。Python サンプルでは、このツールは専用の Gemini モデルと [Playwright](https://playwright.dev/) テストツールを使用して Chromium ブラウザーを制御し、スクリーンショットの撮影、クリック、入力、ナビゲーションによって Web ページを操作します。
 
-Computer Use モデルの詳細については、Gemini API の [Computer Use](https://ai.google.dev/gemini-api/docs/computer-use) または Google Cloud Vertex AI API の [Computer Use](https://cloud.google.com/vertex-ai/generative-ai/docs/computer-use) を参照してください。
+Computer Use モデルの詳細については、Gemini API の [Computer Use](https://ai.google.dev/gemini-api/docs/computer-use) または Gemini platform API の [Computer Use](https://cloud.google.com/vertex-ai/generative-ai/docs/computer-use) を参照してください。
 
 !!! example "プレビューリリース"
     Computer Use モデルとツールはプレビューリリースです。詳細については、[リリースステージの説明](https://cloud.google.com/products#product-launch-stages)を参照してください。

@@ -4,14 +4,14 @@
    <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python v1.18.0</span><span class="lst-java">Java v0.4.0</span>
 </div>
 
-[Apigee](https://docs.cloud.google.com/apigee/docs/api-platform/get-started/what-apigee) は強力な [AI Gateway](https://cloud.google.com/solutions/apigee-ai) を提供し、生成 AI モデルのトラフィックを管理および制御する方法を変革します。Apigee プロキシ経由で AI モデル エンドポイント (Agent Platform や Gemini API など) を公開することで、次のエンタープライズ グレードの機能を即座に利用できます。
+[Apigee](https://docs.cloud.google.com/apigee/docs/api-platform/get-started/what-apigee) は強力な [AI Gateway](https://cloud.google.com/solutions/apigee-ai) を提供し、生成 AI モデルのトラフィックを管理および制御する方法を変革します。Apigee プロキシ経由で AI モデル エンドポイント (Google Cloud や Gemini API など) を公開することで、次のエンタープライズ グレードの機能を即座に利用できます。
 
 - **モデルの安全性:** 脅威保護のための Model Armor などのセキュリティ ポリシーを実装します。
 - **トラフィック ガバナンス:** コストを管理し、不正使用を防止するために、レート制限とトークン制限を適用します。
 - **パフォーマンス:** セマンティック キャッシュと高度なモデル ルーティングを使用して、応答時間と効率を向上させます。
 - **モニタリングと可視性:** すべての AI リクエストに対して、きめ細かなモニタリング、分析、監査を実現します。
 
-`ApigeeLlm` ラッパーは、Agent Platform および Gemini API (`generateContent`) で使用するように設計されています。他のモデルやインターフェースのサポートも継続的に拡大しています。セルフホスト型または他のプロバイダーを含む OpenAI 互換モデルの場合は、`CompletionsHTTPClient` を使用して Apigee プロキシ経由でトラフィックをルーティングします。
+`ApigeeLlm` ラッパーは、Google Cloud および Gemini API (`generateContent`) で使用するように設計されています。他のモデルやインターフェースのサポートも継続的に拡大しています。セルフホスト型または他のプロバイダーを含む OpenAI 互換モデルの場合は、`CompletionsHTTPClient` を使用して Apigee プロキシ経由でトラフィックをルーティングします。
 
 ## 実装例
 
@@ -71,7 +71,7 @@
 
 ## OpenAI との互換性
 
-`CompletionsHTTPClient` は、OpenAI API 形式との互換性を考慮して設計された汎用 HTTP クライアントです。ネイティブの Gemini または Vertex AI プロトコルではなく、標準の OpenAI 互換 `/chat/completions` エンドポイントを期待するプロキシ (Apigee など) を介してリクエストをルーティングできます。このクライアントは以下を処理します。
+`CompletionsHTTPClient` は、OpenAI API 形式との互換性を考慮して設計された汎用 HTTP クライアントです。ネイティブの Gemini または Google Cloud プロトコルではなく、標準の OpenAI 互換 `/chat/completions` エンドポイントを期待するプロキシ (Apigee など) を介してリクエストをルーティングできます。このクライアントは以下を処理します。
 
 - **ペイロードの構築**: `LlmRequest` オブジェクトを OpenAI 互換 API で必要な形式に変換します。
 - **応答の処理**: プロキシからのストリーミング応答と非ストリーミング応答を管理します。

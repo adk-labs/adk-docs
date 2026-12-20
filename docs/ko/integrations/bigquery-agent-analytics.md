@@ -291,7 +291,7 @@ ADK Python v2.13.0 및 Go는 아래의 28가지 이벤트 유형을 지원하고
     제공되므로 통합(integrations) 아티팩트를 추가합니다.
 
     ```kotlin title="build.gradle.kts"
-    implementation("com.google.adk:google-adk-kotlin-integrations:2.1.0")
+    implementation("com.google.adk:google-adk-kotlin-integrations:2.2.0")
     ```
 
     ```kotlin title="BigQueryAnalyticsExample.kt"
@@ -2336,8 +2336,7 @@ Hub](https://console.cloud.google.com/bigquery/agents_hub)에서 만든 뒤, 다
 
 BigQuery Agent Analytics 플러그인이 포함된 에이전트를 [Agent
 Runtime](https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/overview)에
-배포할 수 있습니다. 이 섹션에서는 ADK CLI를 사용한 배포 절차와, 대안으로 Agent
-Platform SDK를 사용한 프로그래밍 방식 배포를 설명합니다.
+배포할 수 있습니다. 이 섹션에서는 ADK CLI를 사용한 배포 절차와, 대안으로 Gemini platform SDK를 사용한 프로그래밍 방식 배포를 설명합니다.
 
 !!! important "버전 요구사항"
 
@@ -2352,7 +2351,7 @@ Platform SDK를 사용한 프로그래밍 방식 배포를 설명합니다.
 배포하기 전에 다음 항목을 포함해 일반 [Agent Runtime
 설정](/ko/deploy/agent-runtime/deploy/#setup-cloud-project)을 완료하세요.
 
-1. **Agent Platform API**와 **Cloud Resource Manager API**가 활성화된 Google Cloud 프로젝트
+1. **Gemini platform API**(`aiplatform.googleapis.com`)와 **Cloud Resource Manager API**가 활성화된 Google Cloud 프로젝트
 2. 대상 프로젝트의 **BigQuery 데이터 세트**(또는 올바른 권한이 있는 cross-project 데이터 세트)
 3. 배포 아티팩트를 위한 **Cloud Storage staging 버킷**
 4. 배포용 서비스 계정에 [IAM 권한](#iam-permissions)에 나열된 역할이 있어야 함
@@ -2475,7 +2474,7 @@ AgentEngine created. Resource name: projects/123456789/locations/us-central1/rea
 
 ### 3단계: 배포된 에이전트 테스트
 
-배포 후 Agent Platform SDK를 사용해 에이전트에 쿼리할 수 있습니다.
+배포 후 Gemini platform SDK를 사용해 에이전트에 쿼리할 수 있습니다.
 
 ```python title="test_deployed_agent.py"
 import uuid
@@ -2514,9 +2513,9 @@ LIMIT 20;
 `INVOCATION_STARTING`, `LLM_REQUEST`, `LLM_RESPONSE`, `TOOL_STARTING`,
 `TOOL_COMPLETED`, `INVOCATION_COMPLETED` 같은 이벤트가 보여야 합니다.
 
-### 대안: Agent Platform SDK로 배포
+### 대안: Gemini platform SDK로 배포
 
-Agent Platform SDK를 직접 사용해 프로그래밍 방식으로 배포할 수도 있습니다. 이는
+Gemini platform SDK를 직접 사용해 프로그래밍 방식으로 배포할 수도 있습니다. 이는
 CI/CD 파이프라인 또는 커스텀 배포 워크플로에 유용합니다.
 
 ```python title="deploy.py"

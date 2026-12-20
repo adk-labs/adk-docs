@@ -54,8 +54,8 @@ Agent Development Kit（ADK）の **Google Cloud Skill Registry** 統合によ�
     環境変数をデプロイリージョン（例: `us-central1`）に設定していること。
 
 !!! warning "インターネットアクセス要件"
-    GCP Skill Registry は Vertex AI Client SDK を使って Vertex AI サービスと
-    通信するため、Vertex AI エンドポイントへの外向きネットワークアクセスが
+    GCP Skill Registry は Gemini platform SDK を使って Google Cloud サービスと
+    通信するため、Google Cloud エンドポイントへの外向きネットワークアクセスが
     ないサンドボックス環境で実行されるエージェントは registry に到達できません。
     適切なネットワークアクセスを構成してください。構成されていない場合、
     システムはローカルファイルシステムから読み込む skill にフォールバックします。
@@ -123,7 +123,7 @@ sequenceDiagram
     actor User
     participant Agent as ADK Agent (LLM)
     participant Toolset as SkillToolset
-    participant Registry as Vertex AI SDK
+    participant Registry as Gemini platform SDK
 
     User->>Agent: "How to optimize a BigQuery query?"
     Note over Agent: LLM realizes it does not have<br/>instructions for BigQuery locally.
@@ -158,7 +158,7 @@ sequenceDiagram
 エージェントが一致するリモート skill（例: `"bigquery"`）を特定すると、
 `load_skill` ツールを呼び出します。
 
-*   **SDK 取得**: ADK は Vertex AI Client SDK を呼び出してリモート skill を
+*   **SDK 取得**: ADK は Gemini platform SDK を呼び出してリモート skill を
     取得します。
 *   **抽出と解析**: リモート payload を展開し、実行可能な `Skill` オブジェクトに
     解析します。
@@ -187,6 +187,6 @@ sequenceDiagram
     registry カタログに対してセマンティックまたはキーワードクエリを実行し、
     skill frontmatter メタデータ（名前と説明）の一覧を返します。
 *   **`async get_skill(*, name: str) -> Skill`**:
-    特定の skill 名と任意の revision/version について、Vertex AI Client SDK
+    特定の skill 名と任意の revision/version について、Gemini platform SDK
     でリモート skill payload を取得し、展開して読み込まれた `Skill`
     オブジェクトを返します。

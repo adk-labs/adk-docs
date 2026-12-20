@@ -4,7 +4,7 @@
     <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python</span><span class="lst-go">Go v1.2.0</span>
 </div>
 
-Google クラウド エージェント プラットフォーム
+Google Cloud
 [Agent Runtime](https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/overview)
 開発者がエージェントを拡張および管理するのに役立つモジュール式サービスのセットです。
 生産。 Agent Runtime を使用すると、実稼働環境にエージェントをデプロイできます。
@@ -27,7 +27,7 @@ Agent Runtime 製品が提供するエージェント サービスの概要。
     この高速導入パスに従って、完全に構成された Google をセットアップします。
     CI/CD、コードとしてのインフラストラクチャ、およびデプロイメント パイプラインを備えたクラウド環境
     ADK エージェント用。課金が有効になっている Google Cloud プロジェクトが必要です。
-    エージェント プラットフォームのエージェント CLI は、ADK プロジェクトを迅速にデプロイするのに役立ちます。
+    Google Cloud の Agents CLI は、ADK プロジェクトを迅速にデプロイするのに役立ちます。
     のコア機能を拡張する高度なサービス構成が含まれています。
     より成熟したユースケース向けの Agent Runtime。
 

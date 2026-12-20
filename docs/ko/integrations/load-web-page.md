@@ -22,7 +22,7 @@ Load Web Page는 단일 공개 HTTP 또는 HTTPS 웹 페이지를 가져와 읽�
 ## 사전 요구 사항
 
 - 지원되는 런타임: Python 3.11 이상 또는 Node.js 20.19 이상. ADK TypeScript 도구는 Node.js 네트워킹 모듈이 필요하므로 Node.js 환경에서만 실행됩니다.
-- ADK용으로 구성된 모델 자격 증명(예: `GOOGLE_API_KEY`에 설정된 Gemini API 키, 또는 Agent Platform API가 활성화된 Google Cloud 프로젝트).
+- ADK용으로 구성된 모델 자격 증명(예: `GOOGLE_API_KEY`에 설정된 Gemini API 키, 또는 Gemini platform API(`aiplatform.googleapis.com`)가 활성화된 Google Cloud 프로젝트).
 
 ## 설치
 

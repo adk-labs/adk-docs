@@ -67,7 +67,7 @@ root_agent = Agent(
 
 ADK エージェントで Agent Runtime コード実行ツールを使用するには、次の要件を満たす必要があります。
 
-- Agent Platform API が有効になっている Google Cloud プロジェクト
+- Gemini platform API（`aiplatform.googleapis.com`）が有効になっている Google Cloud プロジェクト
 - エージェントのサービスアカウントに **roles/aiplatform.user** ロールが付与されていること（以下の操作に必要です）:
     - コード実行サンドボックスの作成、取得、一覧表示、および削除
     - コード実行サンドボックスでのコード実行

@@ -176,7 +176,7 @@ finally:
 | `CANCELLED` | 클라이언트 취소 | `break` — 정리 작업 수행 |
 | `UNKNOWN` | 시스템 오류 | 로깅 후 `continue` |
 
-1초 미만의 일시적인 오류는 사용자에게 알리지 마세요. `RESOURCE_EXHAUSTED`의 경우 무한 루프를 방지하기 위해 재시도 횟수를 제한하고 백오프를 적용하세요. 오류 코드는 Gemini API에서 비롯됩니다. [FinishReason](https://ai.google.dev/api/python/google/ai/generativelanguage/Candidate/FinishReason) 및 [Agent Platform 레퍼런스](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/inference)를 참고하세요.
+1초 미만의 일시적인 오류는 사용자에게 알리지 마세요. `RESOURCE_EXHAUSTED`의 경우 무한 루프를 방지하기 위해 재시도 횟수를 제한하고 백오프를 적용하세요. 오류 코드는 Gemini API에서 비롯됩니다. [FinishReason](https://ai.google.dev/api/python/google/ai/generativelanguage/Candidate/FinishReason) 및 [Google Cloud 레퍼런스](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/inference)를 참고하세요.
 
 ## 클라이언트로 이벤트 전송하기
 

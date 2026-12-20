@@ -27,15 +27,15 @@ Python ADK는 세 가지 `MemoryService` 구현을 제공합니다. 아래 표�
 
 | **기능** | **InMemoryMemoryService** | **VertexAiMemoryBankService** | **VertexAiRagMemoryService** |
 | :--- | :--- | :--- | :--- |
-| **지속성** | 없음(다시 시작하면 데이터가 손실됨) | 예(Agent Platform에서 관리) | 예(Knowledge Engine에 저장) |
+| **지속성** | 없음(다시 시작하면 데이터가 손실됨) | 예(Google Cloud에서 관리) | 예(Knowledge Engine에 저장) |
 | **주요 사용 사례** | 프로토타이핑, 로컬 개발 및 간단한 테스트. | 사용자 대화에서 의미 있고 진화하는 메모리를 구축합니다. | 전체 대화 코퍼스 또는 다른 RAG 색인 콘텐츠와 함께 벡터 검색을 수행합니다. |
 | **메모리 추출** | 전체 대화 저장 | LLM을 기반으로 대화에서 [의미 있는 정보](https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/memory-bank/generate-memories)를 추출하고 기존 메모리와 통합합니다. | [Knowledge Engine](https://cloud.google.com/vertex-ai/generative-ai/docs/rag-engine/rag-overview)으로 색인된 전체 대화를 저장합니다. |
 | **검색 기능** | 기본 키워드 일치. | 고급 시맨틱 검색. | Knowledge Engine 기반 벡터 유사도 검색. |
-| **설정 복잡성** | 없음. 기본값입니다. | 낮음. Agent Platform의 [Agent Runtime](https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/memory-bank/overview) 인스턴스가 필요합니다. | 중간. [Knowledge Engine](https://cloud.google.com/vertex-ai/generative-ai/docs/rag-engine/manage-your-rag-corpus)이 필요합니다. |
-| **종속성** | 없음. | Google Cloud 프로젝트, Agent Platform API | Google Cloud 프로젝트, Knowledge Engine, Agent Platform SDK(선택 설치). |
+| **설정 복잡성** | 없음. 기본값입니다. | 낮음. Google Cloud의 [Agent Runtime](https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/memory-bank/overview) 인스턴스가 필요합니다. | 중간. [Knowledge Engine](https://cloud.google.com/vertex-ai/generative-ai/docs/rag-engine/manage-your-rag-corpus)이 필요합니다. |
+| **종속성** | 없음. | Google Cloud 프로젝트, Gemini platform API(`aiplatform.googleapis.com`) | Google Cloud 프로젝트, Knowledge Engine, Gemini platform SDK(선택 설치). |
 | **사용 시기** | 프로토타이핑을 위해 여러 세션의 채팅 기록을 검색하려는 경우. | 에이전트가 과거 상호작용을 기억하고 학습하기를 원하는 경우. | 이미 RAG 인프라가 있거나 원시 대화 기록을 검색하려는 경우. |
 
-`google.adk.memory`에서 `VertexAiRagMemoryService`를 항상 가져올 수 있지만, `pip install google-adk[gcp]`를 통해 Agent Platform SDK가 설치되어 있지 않으면 생성 시 `ImportError`가 발생합니다. Memory Bank와 RAG 기반 메모리는 아래의 [Memory Bank](#memory-bank) 및 [RAG 메모리](#rag-memory)에 설명되어 있습니다.
+`google.adk.memory`에서 `VertexAiRagMemoryService`를 항상 가져올 수 있지만, `pip install google-adk[gcp]`를 통해 Gemini platform SDK가 설치되어 있지 않으면 생성 시 `ImportError`가 발생합니다. Memory Bank와 RAG 기반 메모리는 아래의 [Memory Bank](#memory-bank) 및 [RAG 메모리](#rag-memory)에 설명되어 있습니다.
 
 
 ## `InMemoryMemoryService`
@@ -321,8 +321,8 @@ Python ADK는 세 가지 `MemoryService` 구현을 제공합니다. 아래 표�
 
 이 기능을 사용하려면 다음이 있어야 합니다:
 
-1. **Google Cloud 프로젝트:** Agent Platform API가 활성화되어 있어야 합니다.
-2. **Agent Runtime:** Agent Platform에서 Agent Runtime을 생성해야 합니다. Memory Bank를 사용하기 위해 에이전트를 Agent Runtime에 배포할 필요는 없습니다. 이 설정을 통해 구성에 필요한 **Agent Runtime ID**를 얻을 수 있습니다.
+1. **Google Cloud 프로젝트:** Gemini platform API(`aiplatform.googleapis.com`)가 활성화되어 있어야 합니다.
+2. **Agent Runtime:** Google Cloud에서 Agent Runtime을 생성해야 합니다. Memory Bank를 사용하기 위해 에이전트를 Agent Runtime에 배포할 필요는 없습니다. 이 설정을 통해 구성에 필요한 **Agent Runtime ID**를 얻을 수 있습니다.
 3. **인증:** 로컬 환경이 Google Cloud 서비스에 액세스하도록 인증되었는지 확인합니다. 가장 간단한 방법은 다음을 실행하는 것입니다:
 
     ```bash
@@ -336,7 +336,7 @@ Python ADK는 세 가지 `MemoryService` 구현을 제공합니다. 아래 표�
     export GOOGLE_CLOUD_LOCATION="your-gcp-location"
     ```
 
-ADK 에이전트에서 Google Cloud에 연결하는 방법에 대한 자세한 내용은 [Google Cloud 및 Agent Platform에 연결](/get-started/google-cloud/)을 참조하세요.
+ADK 에이전트에서 Google Cloud에 연결하는 방법에 대한 자세한 내용은 [Google Cloud에 연결](/get-started/google-cloud/)을 참조하세요.
 
 ### 구성
 
@@ -374,7 +374,7 @@ adk web path/to/your/agents_dir --memory_service_uri="agentengine://1234567890"
 
 ## RAG 메모리 {#rag-memory}
 
-`VertexAiRagMemoryService`는 대화를 [Knowledge Engine](https://cloud.google.com/vertex-ai/generative-ai/docs/rag-engine/rag-overview)에 저장하고 벡터 유사도를 통해 검색합니다. 이미 RAG 인프라가 있거나 Memory Bank에서 생성된 LLM 추출 메모리 대신 원시 대화 기록 검색을 원할 때 사용하세요. Agent Platform SDK가 필요합니다.
+`VertexAiRagMemoryService`는 대화를 [Knowledge Engine](https://cloud.google.com/vertex-ai/generative-ai/docs/rag-engine/rag-overview)에 저장하고 벡터 유사도를 통해 검색합니다. 이미 RAG 인프라가 있거나 Memory Bank에서 생성된 LLM 추출 메모리 대신 원시 대화 기록 검색을 원할 때 사용하세요. Gemini platform SDK가 필요합니다.
 
 === "Python"
 

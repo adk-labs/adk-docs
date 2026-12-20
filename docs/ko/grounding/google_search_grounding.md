@@ -277,7 +277,7 @@ ADK를 사용하여 Google 검색 에이전트를 성공적으로 만들고 실�
 
 **`searchEntryPoint`에서 렌더링된 HTML:** 메타데이터는 Google 로고와 "다음 FIFA 클럽 월드컵은 언제인가", "인터 마이애미 FIFA 클럽 월드컵 역사" 같은 관련 검색어 칩이 포함된 검색 제안 바를 렌더링하는 데 필요한 HTML 및 CSS를 제공합니다. 이 HTML을 애플리케이션의 프런트엔드에 직접 통합하면 검색 제안이 의도한 대로 표시됩니다.
 
-자세한 내용은 Vertex AI 문서의 [Google 검색 제안 사용](https://cloud.google.com/vertex-ai/generative-ai/docs/grounding/grounding-search-suggestions)을 참고하세요.
+자세한 내용은 Google Cloud 문서의 [Google 검색 제안 사용](https://cloud.google.com/vertex-ai/generative-ai/docs/grounding/grounding-search-suggestions)을 참고하세요.
 
 ## 요약
 

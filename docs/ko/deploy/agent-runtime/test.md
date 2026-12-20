@@ -4,7 +4,7 @@
     <span class="lst-supported">ADK에서 지원</span><span class="lst-python">Python</span><span class="lst-go">Go v1.2.0</span>
 </div>
 
-이 문서에서는 [Agent Runtime](https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/overview) 런타임 환경에 배포된 ADK 에이전트를 테스트하는 방법을 설명합니다. 이 지침을 따르기 전에 먼저 [지원되는 배포 방법](/deploy/agent-runtime/) 중 하나를 사용하여 에이전트를 Agent Runtime 환경에 배포해야 합니다. 이 가이드에서는 Google Cloud 콘솔을 통해 배포된 에이전트를 확인 및 테스트하고, REST API 호출이나 Python용 Agent Platform SDK를 사용하여 에이전트와 상호작용하는 방법을 안내합니다.
+이 문서에서는 [Agent Runtime](https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/overview) 런타임 환경에 배포된 ADK 에이전트를 테스트하는 방법을 설명합니다. 이 지침을 따르기 전에 먼저 [지원되는 배포 방법](/deploy/agent-runtime/) 중 하나를 사용하여 에이전트를 Agent Runtime 환경에 배포해야 합니다. 이 가이드에서는 Google Cloud 콘솔을 통해 배포된 에이전트를 확인 및 테스트하고, REST API 호출이나 Python용 Gemini platform SDK를 사용하여 에이전트와 상호작용하는 방법을 안내합니다.
 
 ## Cloud 콘솔에서 배포된 에이전트 보기
 
@@ -19,8 +19,8 @@ Cloud 콘솔에서 배포된 에이전트를 확인하려면 다음 단계를 �
 
 배포를 테스트하려면 프로젝트 주소 및 리소스 식별 정보(`PROJECT_ID`, `LOCATION_ID`, `RESOURCE_ID`)가 필요합니다. Cloud 콘솔이나 `gcloud` 명령줄 도구를 사용하여 이 정보를 확인할 수 있습니다.
 
-??? note "Agent Platform 익스프레스 모드 API 키"
-    Agent Platform 익스프레스 모드를 사용하는 경우 이 단계를 건너뛰고 API 키를 바로 사용할 수 있습니다.
+??? note "Google Cloud 익스프레스 모드 API 키"
+    Google Cloud 익스프레스 모드를 사용하는 경우 이 단계를 건너뛰고 API 키를 바로 사용할 수 있습니다.
 
 Google Cloud 콘솔에서 프로젝트 정보를 찾으려면 다음 단계를 따르세요.
 
@@ -70,7 +70,7 @@ REST 호출을 보내 배포된 에이전트로부터 응답을 받으려면 다
             "https://$(LOCATION_ID)-aiplatform.googleapis.com/v1/projects/$(PROJECT_ID)/locations/$(LOCATION_ID)/reasoningEngines"
         ```
 
-    === "Agent Platform express mode"
+    === "Google Cloud express mode"
 
         ```shell
         curl -X GET \
@@ -104,7 +104,7 @@ REST를 통해 배포된 에이전트와의 상호작용을 테스트하려면 �
             -d '{"class_method": "async_create_session", "input": {"user_id": "u_123"},}'
         ```
 
-    === "Agent Platform express mode"
+    === "Google Cloud express mode"
 
         ```shell
         curl \
@@ -147,7 +147,7 @@ REST를 통해 배포된 에이전트와의 상호작용을 테스트하려면 �
         }'
         ```
 
-    === "Agent Platform express mode"
+    === "Google Cloud express mode"
 
         ```shell
         curl \

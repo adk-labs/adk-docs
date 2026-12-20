@@ -291,7 +291,7 @@ ADK Python v2.13.0 と Go は以下の 28 個のイベントタイプをサポ�
     提供されているため、統合（integrations）アーティファクトを追加します。
 
     ```kotlin title="build.gradle.kts"
-    implementation("com.google.adk:google-adk-kotlin-integrations:2.1.0")
+    implementation("com.google.adk:google-adk-kotlin-integrations:2.2.0")
     ```
 
     ```kotlin title="BigQueryAnalyticsExample.kt"
@@ -2351,7 +2351,7 @@ Hub](https://console.cloud.google.com/bigquery/agents_hub) で作成し、次の
 BigQuery Agent Analytics プラグインを含むエージェントを [Agent
 Runtime](https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/overview)
 にデプロイできます。このセクションでは、ADK CLI を使ったデプロイ手順と、
-代替として Agent Platform SDK を使うプログラム的な方法を説明します。
+代替として Gemini platform SDK を使うプログラム的な方法を説明します。
 
 !!! important "バージョン要件"
 
@@ -2367,7 +2367,7 @@ Runtime](https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/over
 セットアップ](/ja/deploy/agent-runtime/deploy/#setup-cloud-project) を完了して
 ください。
 
-1. **Agent Platform API** と **Cloud Resource Manager API** が有効な Google Cloud プロジェクト
+1. **Gemini platform API**（`aiplatform.googleapis.com`）と **Cloud Resource Manager API** が有効な Google Cloud プロジェクト
 2. 対象プロジェクトの **BigQuery データセット**（または適切な権限を持つ cross-project データセット）
 3. デプロイアーティファクト用の **Cloud Storage staging バケット**
 4. デプロイ用サービスアカウントに [IAM 権限](#iam-permissions) に記載されたロールがあること
@@ -2490,7 +2490,7 @@ AgentEngine created. Resource name: projects/123456789/locations/us-central1/rea
 
 ### ステップ 3: デプロイしたエージェントをテスト
 
-デプロイ後、Agent Platform SDK を使ってエージェントへクエリできます。
+デプロイ後、Gemini platform SDK を使ってエージェントへクエリできます。
 
 ```python title="test_deployed_agent.py"
 import uuid
@@ -2529,9 +2529,9 @@ LIMIT 20;
 `INVOCATION_STARTING`, `LLM_REQUEST`, `LLM_RESPONSE`, `TOOL_STARTING`,
 `TOOL_COMPLETED`, `INVOCATION_COMPLETED` などのイベントが表示されるはずです。
 
-### 代替: Agent Platform SDK でデプロイ
+### 代替: Gemini platform SDK でデプロイ
 
-Agent Platform SDK を直接使ってプログラム的にデプロイすることもできます。これは
+Gemini platform SDK を直接使ってプログラム的にデプロイすることもできます。これは
 CI/CD パイプラインやカスタムデプロイワークフローに便利です。
 
 ```python title="deploy.py"

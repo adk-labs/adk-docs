@@ -50,6 +50,8 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
 
 _( `your-project-id`를 실제 GCP 프로젝트 ID로 바꿉니다.)_
 
+ADK 에이전트에서 Google Cloud에 연결하는 자세한 방법은 [Google Cloud에 연결](/ko/get-started/google-cloud/)을 참고하세요.
+
 또는 AI Studio의 API 키를 사용할 수도 있습니다.
 
 ```bash

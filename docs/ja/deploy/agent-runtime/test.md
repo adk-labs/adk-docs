@@ -10,7 +10,7 @@
 エージェント ランタイム環境へのエージェントのデプロイメント
 [available methods](/deploy/agent-runtime/)の。このガイドでは、次のことを示します
 Google Cloud 経由でデプロイされたエージェントを表示、操作、テストする方法
-コンソール、および REST API 呼び出しまたはエージェント プラットフォーム SDK を使用してエージェントと対話する
+コンソール、および REST API 呼び出しまたは Gemini platform SDK を使用してエージェントと対話する
 パイソン用。
 
 ## Cloud Console でデプロイされたエージェントを表示する
@@ -32,8 +32,8 @@ Google Cloud Console で選択したターゲット プロジェクト。詳細�
 `LOCATION_ID`、`RESOURCE_ID`) を使用して、展開をテストできるようになります。クラウドを利用できる
 この情報を見つけるには、コンソールまたは `gcloud` コマンド ライン ツールを使用します。
 
-??? note "エージェント プラットフォームのエクスプレス モード API キー"
-    Agent Platform 高速モードを使用している場合は、この手順をスキップして API キーを使用できます。
+??? note "Google Cloud のエクスプレス モード API キー"
+    Google Cloud エクスプレス モードを使用している場合は、この手順をスキップして API キーを使用できます。
 
 Google Cloud Console でプロジェクト情報を検索するには:
 
@@ -91,7 +91,7 @@ REST 呼び出しを送信し、デプロイされたエージェントから応
             "https://$(LOCATION_ID)-aiplatform.googleapis.com/v1/projects/$(PROJECT_ID)/locations/$(LOCATION_ID)/reasoningEngines"
         ```
 
-    === "Agent Platform express mode"
+    === "Google Cloud express mode"
 
         ```shell
         curl -X GET \
@@ -132,7 +132,7 @@ REST 経由でデプロイされたエージェントとの対話をテストす
             -d '{"class_method": "async_create_session", "input": {"user_id": "u_123"},}'
         ```
 
-    === "Agent Platform express mode"
+    === "Google Cloud express mode"
 
         ```shell
         curl \
@@ -178,7 +178,7 @@ REST 経由でデプロイされたエージェントとの対話をテストす
         }'
         ```
 
-    === "Agent Platform express mode"
+    === "Google Cloud express mode"
 
         ```shell
         curl \

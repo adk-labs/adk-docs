@@ -12,7 +12,7 @@ catalog_tags: ["google"]
 
 Computer Use 도구 세트(`ComputerUseToolset`)를 사용하면 에이전트가 브라우저와 같은 컴퓨터의 사용자 인터페이스를 직접 조작하여 작업을 완료할 수 있습니다. Python 샘플에서 이 도구는 전용 Gemini 모델과 [Playwright](https://playwright.dev/) 테스트 도구를 사용하여 Chromium 브라우저를 제어하며, 스크린샷 캡처, 클릭, 텍스트 입력, 페이지 이동을 통해 웹 페이지와 상호작용할 수 있습니다.
 
-Computer Use 모델에 대한 자세한 내용은 Gemini API [Computer Use](https://ai.google.dev/gemini-api/docs/computer-use) 또는 Google Cloud Vertex AI API [Computer Use](https://cloud.google.com/vertex-ai/generative-ai/docs/computer-use) 문서를 참고하세요.
+Computer Use 모델에 대한 자세한 내용은 Gemini API [Computer Use](https://ai.google.dev/gemini-api/docs/computer-use) 또는 Gemini platform API [Computer Use](https://cloud.google.com/vertex-ai/generative-ai/docs/computer-use) 문서를 참고하세요.
 
 !!! example "Preview 릴리스"
     Computer Use 모델 및 도구는 Preview 릴리스입니다. 자세한 내용은 [출시 단계 설명](https://cloud.google.com/products#product-launch-stages)을 참고하세요.

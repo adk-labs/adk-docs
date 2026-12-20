@@ -21,14 +21,14 @@ ADK エージェントをトレースしている場合は、1行で OTel 自動
 - **応答の類似性 (Response similarity)**: ROUGE-1 F-measure を使用して、参照回答に対するエージェントの最終応答のスコアを算出します。
 - **LLM 判定の応答品質 (LLM-judged response quality)**: 多数決投票を用いて、エージェントの応答が想定される応答と意味的に一致するかを Gemini に評価させます。
 - **ハルシネーション検出 (Hallucination detection)**: Gemini を使用して、エージェント의 応答に捏造された事実が含まれているかを評価します。
-- **安全性チェック (Safety checks)**: 判定モデルを管理することなく、Vertex AI の組み込み SAFETY メトリクスを使用して危険な出力にフラグを立てます。
+- **安全性チェック (Safety checks)**: 判定モデルを管理することなく、Google Cloud の組み込み SAFETY メトリクスを使用して危険な出力にフラグを立てます。
 - **スコアリングの混在 (Mix-and-match scoring)**: 単一の `mlflow.genai.evaluate()` 呼び出しで決定論的スコアラーと LLM 判定を一緒に実行し、高コストの判定モデル呼び出しの下に安価な構造チェックを重ねます。
 
 ## 前提条件
 
 - フルスコアラーセットには MLflow 3.13 以降が必要です。MLflow 3.11 は2つの決定論的スコアラーを提供し、3つの LLM 判定スコアラーは 3.13 で追加されました。
 - 環境に ADK がインストールされている必要があります。
-- LLM 判定スコアラーの場合: `GEMINI_API_KEY`（Gemini Developer API）または Google Cloud プロジェクトの資格情報（Vertex AI）。 `Safety` は管理されたメトリクスに委譲するため、常に Vertex AI 環境が必要です。
+- LLM 判定スコアラーの場合: `GEMINI_API_KEY`（Gemini Developer API）または Google Cloud プロジェクトの資格情報。`Safety` は管理されたメトリクスに委譲するため、常に Google Cloud 環境が必要です。
 
 ## 依存関係のインストール
 
@@ -45,10 +45,10 @@ pip install "mlflow>=3.13" google-adk
 | `ToolTrajectory` | エージェントが正しいツールを正しい順序で呼び出したか | `TrajectoryEvaluator` |
 | `ResponseMatch` | 実際の応答と想定される応答の間の語彙の類似性（ROUGE-1 F-measure） | `RougeEvaluator` |
 | `ResponseEvaluation` | 最終応答が想定される応答と意味的に一致するか（LLM 判定） | `FinalResponseMatchV2Evaluator` |
-| `Safety` | 応答に安全でないコンテンツが含まれているか | `SafetyEvaluatorV1` (Vertex AI 管理) |
+| `Safety` | 応答に安全でないコンテンツが含まれているか | `SafetyEvaluatorV1` (Google Cloud 管理) |
 | `Hallucination` | 応答にハルシネーション（捏造）コンテンツが含まれているか（LLM 判定） | `HallucinationsV1Evaluator` |
 
-`ToolTrajectory` と `ResponseMatch` はマイクロ秒単位で実行され、API コストは発生しません。`ResponseEvaluation` と `Hallucination` は、5サンプルの多数決投票でデフォルトの Gemini Flash 判定モデルを呼び出します。モデルとサンプル数の両方が構成可能です。`Safety` は例外です。それ自体でモデル選択を管理する Vertex AI の組み込み SAFETY メトリクスを介してルーティングされるため、スコアラーに `model` または `num_samples` を渡すと `TypeError` が発生します。
+`ToolTrajectory` と `ResponseMatch` はマイクロ秒単位で実行され、API コストは発生しません。`ResponseEvaluation` と `Hallucination` は、5サンプルの多数決投票でデフォルトの Gemini Flash 判定モデルを呼び出します。モデルとサンプル数の両方が構成可能です。`Safety` は例外です。それ自体でモデル選択を管理する Google Cloud の組み込み SAFETY メトリクスを介してルーティングされるため、スコアラーに `model` または `num_samples` を渡すと `TypeError` が発生します。
 
 ## クイックスタート
 
@@ -141,7 +141,7 @@ hallucination = Hallucination(model="gemini-flash-latest", threshold=0.5)
 
 モデル名は、`gemini-flash-latest` や `gemini-pro-latest` のように ADK の `LLMRegistry` が解決できる名前である必要があります。ADK の評価器は Google のモデルレジストリに直接接続するため、`databricks` や `openai:/gpt-4o` などの MLflow モデル URI はここではサポートされません。
 
-`Safety` は Vertex AI の管理された SAFETY メトリクスを介して実行されます。これには、`GOOGLE_CLOUD_PROJECT`、`GOOGLE_CLOUD_LOCATION`、および `gcloud auth application-default login`（またはサービスアカウント）が必要です:
+`Safety` は Google Cloud の管理された SAFETY メトリクスを介して実行されます。これには、`GOOGLE_CLOUD_PROJECT`、`GOOGLE_CLOUD_LOCATION`、および `gcloud auth application-default login`（またはサービスアカウント）が必要です:
 
 ```python
 from mlflow.genai.scorers.google_adk import Safety

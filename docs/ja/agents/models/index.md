@@ -10,15 +10,15 @@ Agent Development Kit (ADK) は柔軟な設計により、様々な大規模言�
 
 ADK はモデル統合のために複数の仕組みを提供します。
 
-1. **直接文字列/レジストリ:** Google AI Studio または Agent Platform 経由で
-   アクセスする Gemini モデル、Agent Platform エンドポイントでホストされる
+1. **直接文字列/レジストリ:** Google AI Studio または Google Cloud 経由で
+   アクセスする Gemini モデル、Google Cloud エンドポイントでホストされる
    モデルなど、Google Cloud と密接に統合されたモデルに使用します。モデル名または
    エンドポイントリソース文字列を渡すと、ADK の内部レジストリが適切なバックエンド
    クライアントに解決します。
 
       *  [Gemini モデル](/ja/agents/models/google-gemini/)
       *  [Claude モデル](/ja/agents/models/anthropic/)
-      *  [Agent Platform ホスティングモデル](/ja/agents/models/agent-platform/)
+      *  [Google Cloud ホスティングモデル](/ja/agents/models/agent-platform/)
 
 2. **モデルコネクター:** Google エコシステム外のモデルや、特定のクライアント設定を要するモデルに対しては、
    `ApigeeLlm` や `LiteLlm` のようなラッパークラスをインスタンス化し、`LlmAgent` の

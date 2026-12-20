@@ -277,7 +277,7 @@ ADKを使用してGoogle検索エージェントの作成と対話に成功し�
 
 **searchEntryPointからレンダリングされたHTML:** メタデータは、Googleロゴや「次のFIFAクラブワールドカップはいつか」、「インテルマイアミFIFAクラブワールドカップの歴史」などの関連クエリのチップを含む検索候補バーをレンダリングするために必要なHTMLとCSSを提供します。このHTMLをアプリケーションのフロントエンドに直接統合すると、候補は意図どおりに表示されます。
 
-詳細については、Vertex AIドキュメントの[Google検索候補の使用](https://cloud.google.com/vertex-ai/generative-ai/docs/grounding/grounding-search-suggestions)を参照してください。
+詳細については、Google Cloudドキュメントの[Google検索候補の使用](https://cloud.google.com/vertex-ai/generative-ai/docs/grounding/grounding-search-suggestions)を参照してください。
 
 ## まとめ
 

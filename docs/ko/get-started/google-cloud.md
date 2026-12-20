@@ -1,12 +1,12 @@
-# Google Cloud 및 Agent Platform 연결
+# Google Cloud 연결
 
-이 가이드는 ADK 에이전트를 Google Cloud Platform(GCP) 서비스, Google Cloud Agent Platform에서 실행되는 모델, 그리고 Agent Platform 서비스와 연결하고 인증하는 방법을 설명합니다.
+이 가이드는 ADK 에이전트를 Google Cloud Platform(GCP) 서비스 및 Google Cloud에서 실행되는 모델과 연결하고 인증하는 방법을 설명합니다.
 
-## Google Cloud Agent Platform 설정
+## Google Cloud 설정
 
-Google Cloud 또는 Agent Platform 서비스에 에이전트를 연결하기 전에 다음 사전 준비 사항을 완료해야 합니다.
+Google Cloud 서비스에 에이전트를 연결하기 전에 다음 사전 준비 사항을 완료해야 합니다.
 
-*  **Agent Platform API** (`aiplatform.googleapis.com`)가 활성화된 Google Cloud 프로젝트.
+*  **Gemini platform API** (`aiplatform.googleapis.com`)가 활성화된 Google Cloud 프로젝트.
 *  [gcloud CLI](https://cloud.google.com/sdk/docs/install) 도구 설치.
 
 ## Google Cloud 인증 옵션
@@ -32,7 +32,7 @@ ADK 에이전트를 Google Cloud에 연결할 때 몇 가지 인증 옵션이 �
     ```bash
     gcloud auth application-default login
     ```
-2. Agent Platform을 활성화하고 프로젝트 상세 정보를 지정하기 위해 환경 변수를 설정합니다.
+2. Google Cloud를 활성화하고 프로젝트 상세 정보를 지정하기 위해 환경 변수를 설정합니다.
 
     === ".env 파일"
 
@@ -53,7 +53,7 @@ ADK 에이전트를 Google Cloud에 연결할 때 몇 가지 인증 옵션이 �
 
 !!! note "`GOOGLE_GENAI_USE_ENTERPRISE`는 이전에 `GOOGLE_GENAI_USE_VERTEXAI`였습니다"
 
-    이 두 변수 이름은 동일한 기능을 수행합니다. 만약 `GOOGLE_GENAI_USE_ENTERPRISE`를 설정했으나 에이전트가 Agent Platform에 연결되지 않는다면 이전 버전의 ADK를 사용 중인 것입니다. 대신 `GOOGLE_GENAI_USE_VERTEXAI`를 사용하거나 더 최신 버전의 ADK로 업데이트하세요.
+    이 두 변수 이름은 동일한 기능을 수행합니다. 만약 `GOOGLE_GENAI_USE_ENTERPRISE`를 설정했으나 에이전트가 Google Cloud에 연결되지 않는다면 이전 버전의 ADK를 사용 중인 것입니다. 대신 `GOOGLE_GENAI_USE_VERTEXAI`를 사용하거나 더 최신 버전의 ADK로 업데이트하세요.
 
 ### 프로덕션용 서비스 계정 {#service-account}
 
@@ -73,7 +73,7 @@ ADK 에이전트를 Google Cloud에 연결할 때 몇 가지 인증 옵션이 �
 
     키 파일 대신 [Workload Identity](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-identity)를 사용하여 서비스 계정을 인증할 수도 있습니다.
 
-### 테스트용 Agent Platform 익스프레스 모드 {#express-mode}
+### 테스트용 Google Cloud 익스프레스 모드 {#express-mode}
 
 Express Mode는 전체 `gcloud` 인증 설정 없이 빠른 프로토타이핑을 수행할 수 있도록 API 키 기반의 간소화된 설정을 제공합니다.
 
@@ -97,11 +97,11 @@ Express Mode는 전체 `gcloud` 인증 설정 없이 빠른 프로토타이핑�
 
 ## Google Cloud 호스팅 모델
 
-Google Cloud Agent Platform은 Gemini 모델, 서드파티 AI 모델, 오픈 가중치 모델 및 조직에 맞게 커스텀 튜닝된 모델을 포함하여 ADK 에이전트에 연결할 수 있는 광범위한 AI 모델을 호스팅합니다. ADK 에이전트를 Google Cloud 및 Agent Platform에 연결하면 애플리케이션 요구 사항에 맞는 AI 모델을 사용할 수 있습니다. 다음 리소스를 참고하여 프로젝트에 적합한 모델을 찾아보세요.
+Google Cloud는 Gemini 모델, 서드파티 AI 모델, 오픈 가중치 모델 및 조직에 맞게 커스텀 튜닝된 모델을 포함하여 ADK 에이전트에 연결할 수 있는 광범위한 AI 모델을 호스팅합니다. ADK 에이전트를 Google Cloud에 연결하면 애플리케이션 요구 사항에 맞는 AI 모델을 사용할 수 있습니다. 다음 리소스를 참고하여 프로젝트에 적합한 모델을 찾아보세요.
 
 *   ADK 에이전트에서 [Gemini 모델](/ko/agents/models/google-gemini/)을 사용하는 방법에 대해 자세히 알아보세요.
-*   ADK 에이전트와 함께 사용하기 위해 [Agent Platform 호스팅 모델](/ko/agents/models/agent-platform/)에서 서드파티 및 커스텀 모델 옵션을 확인해 보세요.
-*   Google Cloud에서 사용 가능한 모델 및 모델 ID는 [Agent Platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/google-models) 설명서에서 찾을 수 있습니다.
+*   ADK 에이전트와 함께 사용하기 위해 [Google Cloud 호스팅 모델](/ko/agents/models/agent-platform/)에서 서드파티 및 커스텀 모델 옵션을 확인해 보세요.
+*   Google Cloud에서 사용 가능한 모델 및 모델 ID는 [Google Cloud](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/google-models) 설명서에서 찾을 수 있습니다.
 
 ## 추가 Google Cloud 서비스 연결
 

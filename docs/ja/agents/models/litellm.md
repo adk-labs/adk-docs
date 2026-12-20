@@ -50,7 +50,7 @@ LiteLLM ライブラリを使うことで、リモートまたはローカルで
         export OPENAI_API_KEY="YOUR_OPENAI_API_KEY"
         ```
 
-    * *Anthropic（非 Vertex AI）の例:*
+    * *Anthropic（非 Google Cloud）の例:*
 
         ```shell
         export ANTHROPIC_API_KEY="YOUR_ANTHROPIC_API_KEY"

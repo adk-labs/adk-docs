@@ -43,13 +43,13 @@ export ANTHROPIC_API_KEY="YOUR_ANTHROPIC_API_KEY"
 
 === "TypeScript"
 
-    TypeScript에서 Claude는 Google Cloud Agent Platform을 통해서만 사용할 수 있습니다. ADK 통합 패키지와 Anthropic SDK를 설치합니다:
+    TypeScript에서 Claude는 Google Cloud를 통해서만 사용할 수 있습니다. ADK 통합 패키지와 Anthropic SDK를 설치합니다:
 
     ```shell
     npm install @google/adk @google/adk-integrations @anthropic-ai/sdk @anthropic-ai/vertex-sdk
     ```
 
-    [Agent Platform 설정](#connect-through-agent-platform)을 완료한 다음, `Claude` 인스턴스를 생성하여 에이전트에 전달합니다:
+    [Google Cloud 설정](#connect-through-agent-platform)을 완료한 다음, `Claude` 인스턴스를 생성하여 에이전트에 전달합니다:
 
     ```typescript
     import {LlmAgent} from '@google/adk';
@@ -129,7 +129,7 @@ export ANTHROPIC_API_KEY="YOUR_ANTHROPIC_API_KEY"
     Gradle 빌드에 ADK Anthropic 통합 모듈을 추가합니다. 이 모듈은 JVM 전용입니다.
 
     ```kotlin
-    implementation("com.google.adk:google-adk-kotlin-integrations-anthropic:2.1.0")
+    implementation("com.google.adk:google-adk-kotlin-integrations-anthropic:2.2.0")
     ```
 
     `Claude` 인스턴스를 생성하여 에이전트에 전달합니다. `apiKey`를 생략하면 모델은 `ANTHROPIC_API_KEY` 환경 변수에서 키를 읽어옵니다.
@@ -156,7 +156,7 @@ export ANTHROPIC_API_KEY="YOUR_ANTHROPIC_API_KEY"
 
 다음 표는 각 언어에서 백엔드를 선택하는 방법을 보여줍니다:
 
-| 언어 | Anthropic API | Agent Platform |
+| 언어 | Anthropic API | Google Cloud |
 | :--------- | :-------------------------------------------------- | :------------------------------------------------------------------- |
 | Python | `AnthropicLlm` 인스턴스 | `Claude` 인스턴스 또는 `claude-*` 모델 문자열 |
 | TypeScript | 지원되지 않음 | `Claude` 인스턴스 또는 `Claude` 등록 후 `claude-*` 문자열 |
@@ -164,9 +164,9 @@ export ANTHROPIC_API_KEY="YOUR_ANTHROPIC_API_KEY"
 | Java | API 키를 사용하는 `AnthropicClient`가 포함된 `Claude` | `VertexBackend`를 사용하는 `AnthropicClient`가 포함된 `Claude` |
 | Kotlin | `Claude(name, apiKey)` | `Claude(name, vertexCredentials)` |
 
-!!! warning "Python 모델 문자열은 Google Cloud Agent Platform을 사용합니다"
+!!! warning "Python 모델 문자열은 Google Cloud를 사용합니다"
 
-    Python에서 `model="claude-sonnet-4-6"`과 같은 단순 `claude-*` 모델 문자열은 Agent Platform 백엔드로 라우팅되며 Google Cloud 프로젝트 설정이 필요합니다. Python에서 Anthropic API를 사용하려면 문자열 대신 `AnthropicLlm` 인스턴스를 전달하세요.
+    Python에서 `model="claude-sonnet-4-6"`과 같은 단순 `claude-*` 모델 문자열은 Google Cloud 백엔드로 라우팅되며 Google Cloud 프로젝트 설정이 필요합니다. Python에서 Anthropic API를 사용하려면 문자열 대신 `AnthropicLlm` 인스턴스를 전달하세요.
 
 ## Google Cloud를 통해 연결 {#connect-through-agent-platform}
 
@@ -186,7 +186,7 @@ Google Cloud를 통해 Claude를 사용하려면 Google Cloud 환경을 설정�
     export GOOGLE_CLOUD_LOCATION="global"
     ```
 
-ADK를 Google Cloud에 연결하는 방법에 대한 자세한 내용은 [Google Cloud 및 Agent Platform에 연결](/ko/get-started/google-cloud/)을 참고하세요.
+ADK를 Google Cloud에 연결하는 방법에 대한 자세한 내용은 [Google Cloud에 연결](/ko/get-started/google-cloud/)을 참고하세요.
 
 다음 예시는 Google Cloud를 통해 Claude를 호출하는 에이전트를 생성합니다:
 
@@ -456,7 +456,7 @@ Claude 모델 클래스는 다음 옵션을 허용합니다:
 
     | 옵션 | 타입 | 기본값 | 설명 |
     | :--- | :--- | :--- | :--- |
-    | `model` | `string` | `'claude-sonnet-4-6@default'` | Agent Platform의 Claude 모델 ID입니다. |
+    | `model` | `string` | `'claude-sonnet-4-6@default'` | Google Cloud의 Claude 모델 ID입니다. |
     | `maxTokens` | `number` | `8192` | 요청에 `maxOutputTokens`가 설정되지 않은 경우의 최대 출력 토큰 수입니다. |
 
 === "Go"
@@ -490,7 +490,7 @@ Claude 모델 클래스는 다음 옵션을 허용합니다:
     | :--- | :--- | :--- | :--- |
     | `name` | `String` | 필수 | Claude 모델 ID입니다. |
     | `apiKey` | `String?` | `ANTHROPIC_API_KEY` | Anthropic API 키입니다. Anthropic API 백엔드를 선택합니다. |
-    | `vertexCredentials` | `VertexCredentials` | 없음 | 프로젝트, 위치 및 자격 증명입니다. Agent Platform 백엔드를 선택합니다. |
+    | `vertexCredentials` | `VertexCredentials` | 없음 | 프로젝트, 위치 및 자격 증명입니다. Google Cloud 백엔드를 선택합니다. |
     | `client` | `AnthropicClient` | 없음 | `apiKey` 또는 `vertexCredentials` 대신 사용되는 사전 구성된 Anthropic 클라이언트입니다. |
     | `maxTokens` | `Int` | `8192` | 요청에 설정된 값이 없는 경우의 최대 출력 토큰 수입니다. |
     | `effort` | `OutputConfig.Effort?` | `null` | 추론 노력(effort) 수준입니다. |
@@ -502,6 +502,6 @@ Claude 모델 클래스는 다음 옵션을 허용합니다:
 
 ## 다음 단계
 
--   [Agent Platform 호스팅 모델](/ko/agents/models/agent-platform/): Agent Platform에 배포된 다른 모델을 사용합니다.
+-   [Google Cloud 호스팅 모델](/ko/agents/models/agent-platform/): Google Cloud에 배포된 다른 모델을 사용합니다.
 -   [LiteLLM](/ko/agents/models/litellm/): 다른 제공업체의 모델에 연결합니다.
 -   [컨텍스트 캐싱](/ko/context/caching/): 캐시 설정에 대해 자세히 알아봅니다.

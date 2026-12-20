@@ -19,7 +19,7 @@ Google Maps グラウンディング（Grounding）ツールは、Gemini モデ�
 
 !!! warning "サービス利用要件"
 
-    Google Maps でグラウンディングされた結果を表示する場合は、関連する Google Maps の出典と帰属表示（attribution）をアプリケーション内に必ず表示する必要があります。表示、帰属表示、および利用要件の詳細については、[Gemini API](https://ai.google.dev/gemini-api/docs/maps-grounding#service-usage-requirements) または [Agent Platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/grounding-with-google-maps) の Google Maps グラウンディングドキュメントを参照してください。
+    Google Maps でグラウンディングされた結果を表示する場合は、関連する Google Maps の出典と帰属表示（attribution）をアプリケーション内に必ず表示する必要があります。表示、帰属表示、および利用要件の詳細については、[Gemini API](https://ai.google.dev/gemini-api/docs/maps-grounding#service-usage-requirements) または [Google Cloud](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/grounding-with-google-maps) の Google Maps グラウンディングドキュメントを参照してください。
 
 ## ユースケース
 
@@ -29,8 +29,8 @@ Google Maps グラウンディング（Grounding）ツールは、Gemini モデ�
 
 ## 前提条件
 
-- サポートされている Gemini モデル。サポート対象モデルの一覧は、[Gemini API](https://ai.google.dev/gemini-api/docs/maps-grounding#supported-models) または [Agent Platform](https://cloud.google.com/vertex-ai/generative-ai/docs/grounding/grounding-with-google-maps#supported-models) のドキュメントを参照してください。
-- `GOOGLE_GENAI_USE_ENTERPRISE=TRUE`、`GOOGLE_CLOUD_PROJECT`、`GOOGLE_CLOUD_LOCATION` を設定した [Google Cloud Agent Platform](/ja/get-started/google-cloud/) の認証情報。
+- サポートされている Gemini モデル。サポート対象モデルの一覧は、[Gemini API](https://ai.google.dev/gemini-api/docs/maps-grounding#supported-models) または [Google Cloud](https://docs.cloud.google.com/gemini/platform/models/tools/grounding/grounding-with-google-maps#supported-models) のドキュメントを参照してください。
+- `GOOGLE_GENAI_USE_ENTERPRISE=TRUE`、`GOOGLE_CLOUD_PROJECT`、`GOOGLE_CLOUD_LOCATION` を設定した [Google Cloud](/ja/get-started/google-cloud/) の認証情報。
 - 対象言語の ADK のインストール。インストール手順は [ADK クイックスタート](/ja/get-started/) を参照してください。
 
 ## エージェントでの使用方法
@@ -317,7 +317,7 @@ Google Maps グラウンディング（Grounding）ツールは、Gemini モデ�
 }
 ```
 
-各 Maps グラウンディングチャンクの `title` と `uri` の値を使用し、[Gemini API](https://ai.google.dev/gemini-api/docs/maps-grounding#service-usage-requirements) または [Agent Platform](https://cloud.google.com/vertex-ai/generative-ai/docs/grounding/grounding-with-google-maps#service-usage-requirements) の表示および帰属表示の要件に従って Google Maps の出典リンクを表示してください。
+各 Maps グラウンディングチャンクの `title` と `uri` の値を使用し、[Gemini API](https://ai.google.dev/gemini-api/docs/maps-grounding#service-usage-requirements) または [Google Cloud](https://docs.cloud.google.com/gemini/platform/models/tools/grounding/grounding-with-google-maps#service-usage-requirements) の表示および帰属表示の要件に従って Google Maps の出典リンクを表示してください。
 
 ## 利用可能なツール
 
@@ -335,7 +335,7 @@ Google Maps グラウンディング（Grounding）ツールは、Gemini モデ�
 ## 追加リソース
 
 - [Google Maps グラウンディング（Gemini API）](https://ai.google.dev/gemini-api/docs/maps-grounding)
-- [Google Maps グラウンディング（Agent Platform）](https://cloud.google.com/vertex-ai/generative-ai/docs/grounding/grounding-with-google-maps)
+- [Google Maps グラウンディング（Google Cloud）](https://docs.cloud.google.com/gemini/platform/models/tools/grounding/grounding-with-google-maps)
 - [Google マップおよび Google Earth に関する法的通知](https://www.google.com/help/legalnotices_maps/)
 - [ADK 向け Google 検索ツール](/ja/integrations/google-search/)
 - [ADK ツールの制限事項](/ja/tools/limitations/)

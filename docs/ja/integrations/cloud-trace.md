@@ -243,4 +243,4 @@ Agent Development Kit（ADK）は、エージェントの動作をフィルタ�
 
 - [Google Cloud Trace ドキュメント](https://cloud.google.com/trace)
 - [OpenTelemetry ドキュメント](https://opentelemetry.io/docs/)
-- [Google Cloud とエージェントプラットフォームへの接続](/ja/get-started/google-cloud/)
+- [Google Cloud への接続](/ja/get-started/google-cloud/)

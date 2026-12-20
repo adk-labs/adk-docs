@@ -4,7 +4,7 @@ AI 코딩 어시스턴트를 사용해 Agent Development Kit(ADK)로 에이전�
 구축할 수 있습니다. 프로젝트에 개발 스킬을 설치하거나 MCP 서버를 통해
 ADK 문서를 연결해 코딩 에이전트에 ADK 전문성을 제공하세요.
 
-- [**Agent Platform의 Agents CLI**](#agents-cli): ADK 개발을 위한 명령줄 도구 및 코딩 스킬.
+- [**Google Cloud의 Agents CLI**](#agents-cli): ADK 개발을 위한 명령줄 도구 및 코딩 스킬.
 - [**ADK Docs MCP Server**](#adk-docs-mcp-server): MCP 서버를 통해 코딩
   도구를 ADK 문서에 연결합니다.
 - [**ADK Docs Index**](#adk-docs-index): `llms.txt` 표준을 따르는

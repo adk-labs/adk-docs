@@ -346,8 +346,8 @@
 
     3. `PASTE_YOUR_ACTUAL_API_KEY_HERE`を実際の`API KEY`に置き換えます。
 
-=== "Gemini - Google Cloud Vertex AI"
-    1. [Google Cloudプロジェクト](https://cloud.google.com/vertex-ai/generative-ai/docs/start/quickstarts/quickstart-multimodal#setup-gcp)をセットアップし、[Vertex AI APIを有効](https://console.cloud.google.com/flows/enableapi?apiid=aiplatform.googleapis.com)にします。
+=== "Gemini - Google Cloud"
+    1. [Google Cloudプロジェクト](https://cloud.google.com/vertex-ai/generative-ai/docs/start/quickstarts/quickstart-multimodal#setup-gcp)をセットアップし、[Gemini platform APIを有効](https://console.cloud.google.com/flows/enableapi?apiid=aiplatform.googleapis.com)にします。
     2. [gcloud CLI](https://cloud.google.com/vertex-ai/generative-ai/docs/start/quickstarts/quickstart-multimodal#setup-local)をセットアップします。
     3. ターミナルから`gcloud auth application-default login`を実行してGoogle Cloudに認証します。
     4. Pythonを使用している場合は、(`multi_tool_agent/`) 内にある**`.env`**ファイルを開きます。次のコードをコピーして貼り付け、プロジェクトIDとロケーションを更新します。
@@ -382,9 +382,9 @@
         export GOOGLE_CLOUD_LOCATION=LOCATION
         ```
 
-=== "Gemini - Google Cloud Vertex AI Expressモードの使用"
+=== "Gemini - Google Cloud Expressモードの使用"
     1. 無料のGoogle Cloudプロジェクトにサインアップし、対象となるアカウントでGeminiを無料で利用できます！
-        * [Vertex AI ExpressモードのGoogle Cloudプロジェクト](https://cloud.google.com/vertex-ai/generative-ai/docs/start/express-mode/overview)をセットアップします。
+        * [Google Cloud ExpressモードのGoogle Cloudプロジェクト](https://cloud.google.com/vertex-ai/generative-ai/docs/start/express-mode/overview)をセットアップします。
         * ExpressモードプロジェクトからAPIキーを取得します。このキーはADKでGeminiモデルを無料で利用したり、Agent Engineサービスにアクセスしたりするために使用できます。
     2. Pythonを使用している場合は、(`multi_tool_agent/`) 内にある**`.env`**ファイルを開きます。次のコードをコピーして貼り付け、プロジェクトIDとロケーションを更新します。
 
@@ -432,8 +432,8 @@
 
     === "開発UI (adk web)"
 
-        !!! success "Vertex AIユーザーの認証設定"
-            前の手順で**「Gemini - Google Cloud Vertex AI」**を選択した場合、開発UIを起動する前にGoogle Cloudで認証する必要があります。
+        !!! success "Google Cloudユーザーの認証設定"
+            前の手順で**「Google Cloud」**を選択した場合、開発UIを起動する前にGoogle Cloudで認証する必要があります。
 
             このコマンドを実行し、プロンプトに従ってください。
             ```bash
@@ -481,7 +481,7 @@
             ADKで音声/ビデオストリーミングを使用するには、Live APIをサポートするGeminiモデルを使用する必要があります。Gemini Live APIをサポートする**モデルID**は、次のドキュメントに記載されています。
 
             - [Google AI Studio: Gemini Live API](https://ai.google.dev/gemini-api/docs/models#live-api)
-            - [Vertex AI: Gemini Live API](https://cloud.google.com/vertex-ai/generative-ai/docs/live-api)
+            - [Google Cloud: Gemini Live API](https://cloud.google.com/vertex-ai/generative-ai/docs/live-api)
 
             その後、以前に作成した`agent.py`ファイルの`root_agent`で`model`文字列を置き換えることができます ([セクションにジャンプ](#agentpy))。コードは次のようになります。
 

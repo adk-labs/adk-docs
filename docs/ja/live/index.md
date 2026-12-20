@@ -95,7 +95,7 @@ Live API はストリーミングプロトコルを提供します。ADK はそ�
 | 再接続 | 手動 | [自動セッション再開](sessions.md#session-resumption) |
 | イベント | カスタム構造 | [統合イベントモデル](events.md) |
 | 非同期調整 | 手動 | [`LiveRequestQueue` + `run_live()`](sessions.md) |
-| セッションの永続化 | 手動 | [SQL、Agent Platform、インメモリ](../sessions/index.md) |
+| セッションの永続化 | 手動 | [SQL、Google Cloud、インメモリ](../sessions/index.md) |
 | マルチエージェント | 未提供 | [ワークフロー、サブエージェント、移譲](workflows.md) |
 
 ## デモとリソース

@@ -15,7 +15,7 @@ catalog_tags: ["search","google"]
 
 !!! warning "`google_search` 도구 사용 시 추가 요구 사항"
     Google Search로 그라운딩을 사용하고 응답에서 검색 제안(Search suggestions)을 받는 경우, 프로덕션 및 애플리케이션에서 해당 검색 제안을 반드시 표시해야 합니다.
-    Google Search 그라운딩에 대한 자세한 내용은 [Google AI Studio](https://ai.google.dev/gemini-api/docs/grounding/search-suggestions) 또는 [Vertex AI](https://cloud.google.com/vertex-ai/generative-ai/docs/grounding/grounding-search-suggestions) 문서를 참고하세요. UI 코드(HTML)는 Gemini 응답의 `renderedContent`로 반환되며, 정책에 따라 앱에서 해당 HTML을 표시해야 합니다.
+    Google Search 그라운딩에 대한 자세한 내용은 [Google AI Studio](https://ai.google.dev/gemini-api/docs/grounding/search-suggestions) 또는 [Google Cloud](https://docs.cloud.google.com/gemini/platform/models/tools/grounding/grounding-with-google-search) 문서를 참고하세요. UI 코드(HTML)는 Gemini 응답의 `renderedContent`로 반환되며, 정책에 따라 앱에서 해당 HTML을 표시해야 합니다.
 
 !!! warning "경고: 에이전트당 단일 도구 제한"
 

@@ -182,7 +182,7 @@ HTTP リクエストはキューの待機時間全体にわたって接続を開
 *   **プロキシと Ingress のタイムアウトを引き上げてください。** ロードバランサや Ingress コントローラは、デフォルトで長時間実行されるバックエンド接続を閉じます。[Cloud Run のリクエストタイムアウト](https://cloud.google.com/run/docs/configuring/request-timeout)など、ご使用のプラットフォームの上限を確認し、想定されるキュー待機時間をカバーできるように引き上げてください。
 *   **クライアントの切断は結果の取得をキャンセルしますが、実行自体はキャンセルしません。** 接続が閉じられると、サーバーはポーリングタスクをキャンセルします。キュー内のリクエストは引き続き実行されて課金対象の使用量を消費し、出力は失われます。
 
-長時間待機する可能性がある遅延ワークロードの場合は、代わりに Google Cloud Agent Platform の [Agent Runtime](/ja/deploy/agent-runtime/) にデプロイしてください。Agent Runtime はマネージドコンテナ内で呼び出し（invocation）を実行し、そのために HTTP 接続を開いたままにしません。
+長時間待機する可能性がある遅延ワークロードの場合は、代わりに Google Cloud の [Agent Runtime](/ja/deploy/agent-runtime/) にデプロイしてください。Agent Runtime はマネージドコンテナ内で呼び出し（invocation）を実行し、そのために HTTP 接続を開いたままにしません。
 
 ## 制限事項
 

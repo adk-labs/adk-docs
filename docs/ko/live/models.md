@@ -13,7 +13,7 @@
 
 네이티브 오디오 모델은 중간의 텍스트-음성 변환(TTS) 단계 없이 오디오 입력을 받아 오디오 출력을 엔드투엔드로 직접 생성합니다. 이를 통해 단일 양방향 연결 위에서 자연스러운 운율(prosody)을 제공합니다.
 
-| 모델 | AI Studio | Agent Platform |
+| 모델 | AI Studio | Google Cloud |
 |---|---|---|
 | Gemini 2.5 Flash Live | `gemini-2.5-flash-native-audio-preview-12-2025` (Preview) | `gemini-live-2.5-flash-native-audio` (GA) |
 | Gemini 3.1 Flash Live | `gemini-3.1-flash-live-preview` (Preview) | 사용 불가 |
@@ -24,7 +24,7 @@ Gemini 2.5 Flash Live는 백엔드마다 ID가 다를 뿐 하나의 모델이며
 
 Gemini 3.1 Flash Live는 AI Studio에서만 사용할 수 있으며 비차단(non-blocking) 도구를 지원하지 않습니다. 자세한 내용은 [모델별 기능 지원](#per-model-feature-support) 및 [Gemini 3.1 Flash Live 모델 페이지](https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-live-preview)를 참고하세요.
 
-Gemini 3.8 Live는 두 백엔드 모두에서 실행됩니다. Gemini 3.8 Live Extended Thinking은 백그라운드 추론(background reasoning)을 추가하며 AI Studio에서만 사용할 수 있고, [모델별 기능 지원](#per-model-feature-support)에 나열된 에이전트 변경 사항이 필요합니다. 두 모델을 비교하려면 [AI Studio](https://ai.google.dev/gemini-api/docs/models/gemini-3.8-live) 또는 [Agent Platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-live)의 Gemini 3.8 Live 모델 페이지와 [Gemini 3.8 Live Extended Thinking 모델 페이지](https://ai.google.dev/gemini-api/docs/models/gemini-3.8-live-extended-thinking)를 참고하세요.
+Gemini 3.8 Live는 두 백엔드 모두에서 실행됩니다. Gemini 3.8 Live Extended Thinking은 백그라운드 추론(background reasoning)을 추가하며 AI Studio에서만 사용할 수 있고, [모델별 기능 지원](#per-model-feature-support)에 나열된 에이전트 변경 사항이 필요합니다. 두 모델을 비교하려면 [AI Studio](https://ai.google.dev/gemini-api/docs/models/gemini-3.8-live) 또는 [Google Cloud](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-live)의 Gemini 3.8 Live 모델 페이지와 [Gemini 3.8 Live Extended Thinking 모델 페이지](https://ai.google.dev/gemini-api/docs/models/gemini-3.8-live-extended-thinking)를 참고하세요.
 
 이들 모델은 **오디오 전용**으로 출력하며 대화 언어를 자동으로 감지합니다. `TEXT` 응답 모달리티를 지원하지 않으므로, 음성과 함께 텍스트를 얻으려면 [오디오 전사](configuration.md#audio-transcription)를 사용해야 합니다. 음성 선택, 전사, 턴 감지는 [구성](configuration.md)에서 다룹니다.
 
@@ -41,7 +41,7 @@ Gemini 3.8 Live는 두 백엔드 모두에서 실행됩니다. Gemini 3.8 Live E
 
 2.5에서 더 최신 모델로 전환할 때는 단일 서버 이벤트에 여러 파트가 포함될 수 있으므로 `parts[0]`을 읽는 대신 `event.content.parts`를 순회하세요. 또한 턴 커버리지에 감지된 모든 오디오 활동과 비디오 프레임이 포함될 수 있어 비디오를 지속적으로 스트리밍할 경우 토큰 비용이 달라집니다. 업스트림 [마이그레이션 안내](https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-live-preview#migrating-from-gemini-25-flash-live)를 참조하세요.
 
-[AI Studio](https://ai.google.dev/gemini-api/docs/models) 및 [Agent Platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/google-models) 문서의 각 모델 페이지에서는 지원되는 사고 수준(thinking level)과 같은 모델 수준 동작을 설명합니다. ADK에서는 에이전트의 `generate_content_config.thinking_config`를 통해 사고(thinking)를 설정합니다.
+[AI Studio](https://ai.google.dev/gemini-api/docs/models) 및 [Google Cloud](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/google-models) 문서의 각 모델 페이지에서는 지원되는 사고 수준(thinking level)과 같은 모델 수준 동작을 설명합니다. ADK에서는 에이전트의 `generate_content_config.thinking_config`를 통해 사고(thinking)를 설정합니다.
 
 Gemini 3.8 Live Extended Thinking을 사용하려면 ADK Python 2.10 이상이 필요하며 에이전트에 두 가지 변경을 적용해야 합니다:
 
@@ -63,38 +63,38 @@ Gemini 3.8 Live Extended Thinking을 사용하려면 ADK Python 2.10 이상이 �
 
 Gemini 모델은 두 백엔드 중 하나를 통해 접근합니다. ADK는 동일한 코드로 두 백엔드와 통신하며, 환경 변수로 전환할 수 있으므로 한 곳에서 개발하고 다른 곳에 배포할 수 있습니다.
 
-| | AI Studio | Agent Platform |
+| | AI Studio | Google Cloud |
 |---|---|---|
-| **정식 명칭** | Google AI Studio | Gemini Enterprise Agent Platform |
+| **정식 명칭** | Google AI Studio | Google Cloud |
 | **적합한 용도** | 프로토타이핑, 개발 | 프로덕션, 엔터프라이즈 |
 | **인증** | API 키 (`GOOGLE_API_KEY`) | Cloud 자격 증명 (`GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION`) |
 | **설정** | API 키만 필요 | Cloud 프로젝트 설정 필요 |
 | **한도** | [세션 지속 시간 및 동시성](#platform-limits-and-quotas) | [세션 지속 시간 및 동시성](#platform-limits-and-quotas) |
 
-코드 변경 없이 `GOOGLE_GENAI_USE_ENTERPRISE` 환경 변수(`FALSE`는 AI Studio, `TRUE`는 Agent Platform)로 전환합니다. 설정 방법은 [빠른 시작](get-started/index.md)을 참고하세요.
+코드 변경 없이 `GOOGLE_GENAI_USE_ENTERPRISE` 환경 변수(`FALSE`는 AI Studio, `TRUE`는 Google Cloud)로 전환합니다. 설정 방법은 [빠른 시작](get-started/index.md)을 참고하세요.
 
-!!! note "Agent Platform: Live API 모델에는 `global` 위치가 지원되지 않음"
+!!! note "Google Cloud: Live API 모델에는 `global` 위치가 지원되지 않음"
 
-    Live API 모델은 `GOOGLE_CLOUD_LOCATION=global`에서는 사용할 수 없습니다. `us-central1`, `us-east1` 또는 `asia-northeast1`과 같은 리전 엔드포인트를 사용하고, 배포하기 전에 [Agent Platform 위치](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/locations)의 엔드포인트 위치 표를 확인하세요.
+    Live API 모델은 `GOOGLE_CLOUD_LOCATION=global`에서는 사용할 수 없습니다. `us-central1`, `us-east1` 또는 `asia-northeast1`과 같은 리전 엔드포인트를 사용하고, 배포하기 전에 [Google Cloud 위치](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/locations)의 엔드포인트 위치 표를 확인하세요.
 
 ## 플랫폼 한도 및 할당량 { #platform-limits-and-quotas }
 
 두 백엔드 모두 연결 및 세션 실행 시간과 동시 실행 가능한 세션 수를 제한합니다. 이러한 수치는 변경될 수 있으므로 업스트림 공식 문서를 신뢰할 수 있는 정보원으로 취급하고 프로덕션 한도를 사전에 확인하세요.
 
-| 한도 | AI Studio | Agent Platform |
+| 한도 | AI Studio | Google Cloud |
 |---|---|---|
 | 세션 지속 시간 (오디오 전용) | 15분 | 15분 |
 | 세션 지속 시간 (오디오 + 비디오) | 2분 | 2분 |
 | 연결 유효 시간 | 약 10분 | 약 10분 |
 | 동시 세션 수 | [속도 제한](https://ai.google.dev/gemini-api/docs/rate-limits) 참고 | 종량제 기준 프로젝트당 최대 1,000개, Provisioned Throughput 사용 시 무제한 |
 
-Agent Platform은 위의 오디오 전용 한도와 별개로 대화 세션을 기본적으로 10분으로 추가 제한합니다.
+Google Cloud는 위의 오디오 전용 한도와 별개로 대화 세션을 기본적으로 10분으로 추가 제한합니다.
 
-[컨텍스트 윈도우 압축](sessions.md#context-window-compression)을 활성화하면 세션을 지속 시간 한도 이상으로 연장할 수 있습니다. Agent Platform에서는 [Cloud Console 할당량 페이지](https://console.cloud.google.com/iam-admin/quotas)의 **"Bidi generate content concurrent requests"** 항목에서 동시 세션 수 증가를 요청할 수 있습니다. 최신 수치는 [AI Studio](https://ai.google.dev/gemini-api/docs/live-api/capabilities), [Gemini API 속도 제한](https://ai.google.dev/gemini-api/docs/rate-limits), [Agent Platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/start-manage-session) 문서를 확인하세요.
+[컨텍스트 윈도우 압축](sessions.md#context-window-compression)을 활성화하면 세션을 지속 시간 한도 이상으로 연장할 수 있습니다. Google Cloud에서는 [Cloud Console 할당량 페이지](https://console.cloud.google.com/iam-admin/quotas)의 **"Bidi generate content concurrent requests"** 항목에서 동시 세션 수 증가를 요청할 수 있습니다. 최신 수치는 [AI Studio](https://ai.google.dev/gemini-api/docs/live-api/capabilities), [Gemini API 속도 제한](https://ai.google.dev/gemini-api/docs/rate-limits), [Google Cloud](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/start-manage-session) 문서를 확인하세요.
 
 ## 모델 이름 처리 방법
 
-모델 이름을 하드코딩하기보다 환경 변수에서 읽어오세요. 동일한 모델이라도 AI Studio와 Agent Platform에서 ID가 다르므로, `.env` 변수를 사용하면 하나의 코드베이스로 두 백엔드를 모두 지원할 수 있으며 모델 사용 중단(deprecation)에 유연하게 대처할 수 있습니다.
+모델 이름을 하드코딩하기보다 환경 변수에서 읽어오세요. 동일한 모델이라도 AI Studio와 Google Cloud에서 ID가 다르므로, `.env` 변수를 사용하면 하나의 코드베이스로 두 백엔드를 모두 지원할 수 있으며 모델 사용 중단(deprecation)에 유연하게 대처할 수 있습니다.
 
 **권장 패턴:**
 
@@ -113,7 +113,7 @@ agent = Agent(
 
 **환경 변수를 사용해야 하는 이유:**
 
-- **백엔드별 ID**: 동일한 모델이라도 AI Studio와 Agent Platform에서 이름이 다르므로 둘 사이를 전환하려면 모델 ID를 변경해야 합니다. 환경 변수를 사용하면 이를 코드에서 분리할 수 있습니다.
+- **백엔드별 ID**: 동일한 모델이라도 AI Studio와 Google Cloud에서 이름이 다르므로 둘 사이를 전환하려면 모델 ID를 변경해야 합니다. 환경 변수를 사용하면 이를 코드에서 분리할 수 있습니다.
 - **모델 가용성 변경**: 모델은 정기적으로 출시되고 지원이 중단됩니다. 1년 전에 작성된 라이브 에이전트가 더 이상 존재하지 않는 모델에 고정되어서는 안 됩니다.
 - **환경별 구성**: 개발, 스테이징, 프로덕션 환경에 서로 다른 모델을 사용합니다.
 
@@ -164,7 +164,7 @@ DEMO_AGENT_MODEL=gemini-2.5-flash-native-audio-preview-12-2025
 
 **적합한 모델 선택:**
 
-1. **백엔드 선택**: 프로토타이핑은 AI Studio, 프로덕션은 Agent Platform을 선택합니다. 이에 따라 위의 표에서 ID 열이 결정되며, Agent Platform에서는 선택지가 Gemini 2.5 Flash Live와 Gemini 3.8 Live로 좁혀집니다.
+1. **백엔드 선택**: 프로토타이핑은 AI Studio, 프로덕션은 Google Cloud를 선택합니다. 이에 따라 위의 표에서 ID 열이 결정되며, Google Cloud에서는 선택지가 Gemini 2.5 Flash Live와 Gemini 3.8 Live로 좁혀집니다.
 2. **현재 가용성 확인**: 위의 모델 표와 공식 문서를 참조하세요.
 3. **환경 변수 구성**: `.env` 파일에 모델 이름을 설정하고 에이전트를 생성할 때 해당 값을 읽어옵니다.
 
@@ -173,6 +173,6 @@ DEMO_AGENT_MODEL=gemini-2.5-flash-native-audio-preview-12-2025
 모델 호환성과 가용성에 대한 최신 정보는 다음을 참조하세요:
 
 - **AI Studio**: [Gemini 모델 문서](https://ai.google.dev/gemini-api/docs/models) 및 [Live API 기능 가이드](https://ai.google.dev/gemini-api/docs/live-api/capabilities)
-- **Agent Platform**: [Live API 개요](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api) 및 [Agent Platform 모델 문서](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/google-models)
+- **Google Cloud**: [Live API 개요](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api) 및 [Google Cloud 모델 문서](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/google-models)
 
 프로덕션에 배포하기 전에 항상 공식 문서에서 모델 가용성과 기능 지원 여부를 확인하세요.

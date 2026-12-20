@@ -16,7 +16,7 @@ catalog_tags: ["google", "data"]
 ## 사용 사례
 
 - **코드베이스 및 문서 검색**: 로컬 저장소에서 관련 함수, 설계 노트 및 문서를 가져와 기술적인 질문에 답변합니다.
-- **로컬 지식 기반 그라운딩(Grounding)**: 호스팅된 문서 저장소에 먼저 문서를 로드할 필요 없이 자체 파일 시스템에서 직접 내부 마크다운 파일, 기술 사양 및 가이드를 색인화합니다. 문서 콘텐츠는 색인을 위해 구성된 임베딩 모델로 전송되므로, 민감한 자료를 색인화하기 전에 Google AI Studio 또는 Agent Platform의 데이터 처리 약관을 검토하세요.
+- **로컬 지식 기반 그라운딩(Grounding)**: 호스팅된 문서 저장소에 먼저 문서를 로드할 필요 없이 자체 파일 시스템에서 직접 내부 마크다운 파일, 기술 사양 및 가이드를 색인화합니다. 문서 콘텐츠는 색인을 위해 구성된 임베딩 모델로 전송되므로, 민감한 자료를 색인화하기 전에 Google AI Studio 또는 Google Cloud의 데이터 처리 약관을 검토하세요.
 - **컨텍스트 강화 지원**: 보고서, 로그 또는 텍스트 파일에서 관련 도메인별 데이터를 가져와 검증된 원본 자료를 바탕으로 에이전트 응답을 그라운딩합니다.
 
 ## 사전 준비 사항
@@ -27,7 +27,7 @@ catalog_tags: ["google", "data"]
 pip install "google-adk[extensions]"
 ```
 
-그런 다음 Google AI Studio 또는 Agent Platform에 대한 자격 증명을 구성합니다.
+그런 다음 Google AI Studio 또는 Google Cloud에 대한 자격 증명을 구성합니다.
 
 === "Google AI Studio"
 
@@ -37,9 +37,9 @@ pip install "google-adk[extensions]"
     export GOOGLE_API_KEY="your-api-key"
     ```
 
-=== "Agent Platform"
+=== "Google Cloud"
 
-    Google Cloud 자격 증명으로 Agent Platform 액세스를 구성합니다.
+    Google Cloud 자격 증명으로 Google Cloud 액세스를 구성합니다.
 
     ```bash
     export GOOGLE_GENAI_USE_ENTERPRISE=TRUE

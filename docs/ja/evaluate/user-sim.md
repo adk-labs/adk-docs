@@ -246,10 +246,10 @@ adk eval \
 
 ## ユーザーシミュレーションで評価ケースを生成する
 
-評価ケースを手動で作成すると時間がかかり、想定される失敗モードを十分に網羅できないことがあります。ADK には、Vertex AI Eval SDK を使ってエージェント定義に基づく多様で現実的な会話シナリオを自動生成するコマンドがあります。
+評価ケースを手動で作成すると時間がかかり、想定される失敗モードを十分に網羅できないことがあります。ADK には、Gemini platform Eval SDK を使ってエージェント定義に基づく多様で現実的な会話シナリオを自動生成するコマンドがあります。
 
-!!! warning "前提条件: Vertex AI 認証情報"
-    評価ケースの生成では [Vertex Gen AI Evaluation Service API](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/models/evaluation-overview) を使用します。Vertex AI API が有効な Google Cloud プロジェクトと、環境に設定された有効な Application Default Credentials (ADC) が必要です。
+!!! warning "前提条件: Google Cloud 認証情報"
+    評価ケースの生成では Google Cloud の [Gen AI evaluation service](https://docs.cloud.google.com/gemini/platform/models/evaluation) を使用します。Gemini platform API が有効な Google Cloud プロジェクトと、環境に設定された有効な Application Default Credentials (ADC) が必要です。
 
 ### コマンド構文
 

@@ -5,7 +5,7 @@ AI コーディングアシスタントを使って Agent Development Kit（ADK�
 MCP サーバー経由で ADK ドキュメントを接続することで、コーディング
 エージェントに ADK の専門知識を与えられます。
 
-- [**Agent Platform の Agents CLI**](#agents-cli): ADK 開発用のコマンドラインツールとコーディングスキル。
+- [**Google Cloud の Agents CLI**](#agents-cli): ADK 開発用のコマンドラインツールとコーディングスキル。
 - [**ADK Docs MCP Server**](#adk-docs-mcp-server): MCP サーバー経由で
   コーディングツールを ADK ドキュメントへ接続します。
 - [**ADK Docs Index**](#adk-docs-index): `llms.txt` 標準に従う機械可読な

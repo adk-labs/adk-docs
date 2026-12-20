@@ -95,7 +95,7 @@ Live API는 스트리밍 프로토콜을 제공합니다. ADK는 그 외에 필�
 | 재연결 | 수동 | [자동 세션 재개](sessions.md#session-resumption) |
 | 이벤트 | 커스텀 구조 | [통합 이벤트 모델](events.md) |
 | 비동기 조율 | 수동 | [`LiveRequestQueue` + `run_live()`](sessions.md) |
-| 세션 지속성 | 수동 | [SQL, Agent Platform, 인메모리](../sessions/index.md) |
+| 세션 지속성 | 수동 | [SQL, Google Cloud, 인메모리](../sessions/index.md) |
 | 멀티 에이전트 | 미제공 | [워크플로, 서브 에이전트, 에이전트 전환(transfer)](workflows.md) |
 
 ## 데모 및 리소스

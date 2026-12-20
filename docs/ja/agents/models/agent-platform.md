@@ -1,13 +1,13 @@
-# ADK エージェント向けの Agent Platform ホスティングモデル
+# ADK エージェント向けの Google Cloud ホスティングモデル
 
-Google Cloud の MLOps エコシステムとの統合や、エンタープライズグレードのスケーラビリティと信頼性を実現するために、Agent Platform エンドポイントにデプロイされたモデルを使用できます。
+Google Cloud の MLOps エコシステムとの統合や、エンタープライズグレードのスケーラビリティと信頼性を実現するために、Google Cloud エンドポイントにデプロイされたモデルを使用できます。
 これには、Model Garden のモデルや独自にファインチューニングしたモデルが含まれます。
 
-**統合方法:** Agent Platform エンドポイントの完全なリソース文字列（`projects/PROJECT_ID/locations/LOCATION/endpoints/ENDPOINT_ID`）を `LlmAgent` の `model` パラメータに直接渡します。
+**統合方法:** Google Cloud エンドポイントの完全なリソース文字列（`projects/PROJECT_ID/locations/LOCATION/endpoints/ENDPOINT_ID`）を `LlmAgent` の `model` パラメータに直接渡します。
 
-## Agent Platform のセットアップ
+## Google Cloud のセットアップ
 
-環境が Agent Platform 用に構成されていることを確認します。
+環境が Google Cloud 用に構成されていることを確認します。詳細については、[Google Cloud に接続](/ja/get-started/google-cloud/) ガイドを参照してください。
 
 1. **認証:** アプリケーションのデフォルト認証情報（ADC）を使用します:
 
@@ -22,7 +22,7 @@ Google Cloud の MLOps エコシステムとの統合や、エンタープライ
     export GOOGLE_CLOUD_LOCATION="YOUR_VERTEX_AI_LOCATION" # e.g., us-central1
     ```
 
-3. **Agent Platform バックエンドを有効にする:** `google-genai` ライブラリが Agent Platform をターゲットにするよう環境変数を設定します:
+3. **Google Cloud バックエンドを有効にする:** `google-genai` ライブラリが Google Cloud をターゲットにするよう環境変数を設定します:
 
     ```shell
     export GOOGLE_GENAI_USE_ENTERPRISE=TRUE
@@ -89,7 +89,7 @@ Google Cloud の MLOps エコシステムとの統合や、エンタープライ
     <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python v0.2.0</span><span class="lst-java">Java v0.1.0</span>
 </div>
 
-ファインチューニング済みモデル（Gemini ベースか、Agent Platform でサポートされている他のアーキテクチャかを問わず）をデプロイすると、直接使用可能なエンドポイントが作成されます。
+ファインチューニング済みモデル（Gemini ベースか、Google Cloud でサポートされている他のアーキテクチャかを問わず）をデプロイすると、直接使用可能なエンドポイントが作成されます。
 
 **例:**
 
@@ -132,31 +132,31 @@ Google Cloud の MLOps エコシステムとの統合や、エンタープライ
         .build();
     ```
 
-## Agent Platform 上の Anthropic Claude {#anthropic-claude}
+## Google Cloud 上の Anthropic Claude {#anthropic-claude}
 
 <div class="language-support-tag">
     <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python v0.2.0</span><span class="lst-typescript">TypeScript v2.4.0</span><span class="lst-go">Go v2.7.0</span><span class="lst-java">Java v0.1.0</span><span class="lst-kotlin">Kotlin v1.4.0</span>
 </div>
 
-Anthropic などの一部のプロバイダーは、Agent Platform を通じてモデルを直接提供しています。拡張思考（extended thinking）やプロンプト キャッシングを含め、Agent Platform 上で Claude モデルをセットアップして使用する方法については、Claude モデルガイドの [Agent Platform 経由で接続する](/ja/agents/models/anthropic/#connect-through-agent-platform)を参照してください。
+Anthropic などの一部のプロバイダーは、Google Cloud を通じてモデルを直接提供しています。拡張思考（extended thinking）やプロンプト キャッシングを含め、Google Cloud 上で Claude モデルをセットアップして使用する方法については、Claude モデルガイドの [Google Cloud 経由で接続する](/ja/agents/models/anthropic/#connect-through-agent-platform)を参照してください。
 
-## Agent Platform 上のオープンモデル {#open-models}
+## Google Cloud 上のオープンモデル {#open-models}
 
 <div class="language-support-tag">
     <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python v0.1.0</span><span class="lst-java">Java v0.1.0</span>
 </div>
 
-Agent Platform は、Model-as-a-Service (MaaS) を通じて、Meta Llama などの厳選されたオープンソース モデルを提供します。これらのモデルはマネージド API 経由でアクセスできるため、基盤となるインフラストラクチャを管理せずにデプロイおよび拡張できます。利用可能なオプションの完全なリストについては、[Agent Platform open models for MaaS](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/maas/use-open-models#open-models) のドキュメントを参照してください。
+Google Cloud は、Model-as-a-Service (MaaS) を通じて、Meta Llama などの厳選されたオープンソース モデルを提供します。これらのモデルはマネージド API 経由でアクセスできるため、基盤となるインフラストラクチャを管理せずにデプロイおよび拡張できます。利用可能なオプションの完全なリストについては、[Google Cloud open models for MaaS](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/maas/use-open-models#open-models) のドキュメントを参照してください。
 
 === "Python"
 
-    [LiteLLM](https://docs.litellm.ai/) ライブラリを使用して、Agent Platform MaaS 上の Meta Llama などのオープンモデルにアクセスできます。
+    [LiteLLM](https://docs.litellm.ai/) ライブラリを使用して、Google Cloud MaaS 上の Meta Llama などのオープンモデルにアクセスできます。
 
     **統合方法:** `LiteLlm` ラッパークラスを使用し、`LlmAgent` の `model` パラメータとして設定します。ADK で LiteLLM を使用する方法については、[LiteLLM model connector for ADK agents](/agents/models/litellm/#litellm-model-connector-for-adk-agents) のドキュメントを参照してください。
 
     **セットアップ:**
 
-    1. **Agent Platform 環境:** Agent Platform の共通セットアップ（ADC、環境変数、`GOOGLE_GENAI_USE_ENTERPRISE=TRUE`）が完了していることを確認します。
+    1. **Google Cloud 環境:** Google Cloud の共通セットアップ（ADC、環境変数、`GOOGLE_GENAI_USE_ENTERPRISE=TRUE`）が完了していることを確認します。
 
     2. **LiteLLM のインストール:**
             ```shell

@@ -1,12 +1,12 @@
-# Google Cloud および Agent Platform への接続
+# Google Cloud への接続
 
-このガイドでは、ADK エージェントを Google Cloud Platform (GCP) サービス、Google Cloud Agent Platform で動作するモデル、および Agent Platform サービスと接続して認証する方法について説明します。
+このガイドでは、ADK エージェントを Google Cloud Platform (GCP) サービスおよび Google Cloud で動作するモデルと接続して認証する方法について説明します。
 
-## Google Cloud Agent Platform のセットアップ
+## Google Cloud のセットアップ
 
-エージェントを Google Cloud または Agent Platform サービスに接続する前に、以下の前提条件を完了していることを確認してください。
+エージェントを Google Cloud サービスに接続する前に、以下の前提条件を完了していることを確認してください。
 
-*  **Agent Platform API** (`aiplatform.googleapis.com`) が有効になっている Google Cloud プロジェクト。
+*  **Gemini platform API** (`aiplatform.googleapis.com`) が有効になっている Google Cloud プロジェクト。
 *  [gcloud CLI](https://cloud.google.com/sdk/docs/install) ツールのインストール。
 
 ## Google Cloud 認証オプション
@@ -32,7 +32,7 @@ ADK エージェントを Google Cloud に接続する際の認証オプショ�
     ```bash
     gcloud auth application-default login
     ```
-2. Agent Platform を有効にし、プロジェクトの詳細を指定するための環境変数を設定します。
+2. Google Cloud を有効にし、プロジェクトの詳細を指定するための環境変数を設定します。
 
     === ".env ファイル"
 
@@ -53,7 +53,7 @@ ADK エージェントを Google Cloud に接続する際の認証オプショ�
 
 !!! note "`GOOGLE_GENAI_USE_ENTERPRISE` は以前は `GOOGLE_GENAI_USE_ENTERPRISE` でした"
 
-    これらの変数名は同等であり、同じ動作をします。`GOOGLE_GENAI_USE_ENTERPRISE` を設定してもエージェントが Agent Platform に接続しない場合は、古いバージョンの ADK を使用している可能性があります。代わりに `GOOGLE_GENAI_USE_ENTERPRISE` を使用するか、最新バージョンの ADK にアップデートしてください。
+    これらの変数名は同等であり、同じ動作をします。`GOOGLE_GENAI_USE_ENTERPRISE` を設定してもエージェントが Google Cloud に接続しない場合は、古いバージョンの ADK を使用している可能性があります。代わりに `GOOGLE_GENAI_USE_ENTERPRISE` を使用するか、最新バージョンの ADK にアップデートしてください。
 
 ### 本番環境用のサービスアカウント {#service-account}
 
@@ -73,7 +73,7 @@ ADK エージェントを Google Cloud に接続する際の認証オプショ�
 
     キーファイルの代わりに、[Workload Identity](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-identity) を使用してサービスアカウントを認証することもできます。
 
-### テスト用の Agent Platform エクスプレスモード {#express-mode}
+### テスト用の Google Cloud エクスプレスモード {#express-mode}
 
 Express Mode は、完全な gcloud 認証を行うことなく、プロトタイピング用に API キーベースの簡素化されたセットアップを提供します。
 
@@ -97,11 +97,11 @@ Express Mode は、完全な gcloud 認証を行うことなく、プロトタ�
 
 ## Google Cloud ホストモデル
 
-Google Cloud Agent Platform は、Gemini モデル、サードパーティ AI モデル、オープンウェイトモデル、および組織向けにカスタムチューニングされたモデルを含め、ADK エージェントに接続できる幅広い AI モデルをホストしています。ADK エージェントを Google Cloud および Agent Platform に接続すると、アプリケーションの要件に合った AI モデルを利用できるようになります。プロジェクトに適したモデルを探索し、見つけるために以下のリソースを確認してください。
+Google Cloud は、Gemini モデル、サードパーティ AI モデル、オープンウェイトモデル、および組織向けにカスタムチューニングされたモデルを含め、ADK エージェントに接続できる幅広い AI モデルをホストしています。ADK エージェントを Google Cloud に接続すると、アプリケーションの要件に合った AI モデルを利用できるようになります。プロジェクトに適したモデルを探索し、見つけるために以下のリソースを確認してください。
 
 *   ADK エージェントでの [Gemini モデル](/ja/agents/models/google-gemini/) の使用に関する詳細情報を取得します。
-*   ADK エージェントで使用できるサードパーティおよびカスタムモデルのオプションを、[Agent Platform ホストモデル](/ja/agents/models/agent-platform/) で探索します。
-*   Google Cloud で利用可能なモデルおよびモデル ID は、[Agent Platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/google-models) のドキュメントで確認できます。
+*   ADK エージェントで使用できるサードパーティおよびカスタムモデルのオプションを、[Google Cloud ホストモデル](/ja/agents/models/agent-platform/) で探索します。
+*   Google Cloud で利用可能なモデルおよびモデル ID は、[Google Cloud](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/google-models) のドキュメントで確認できます。
 
 ## その他の Google Cloud サービス接続
 

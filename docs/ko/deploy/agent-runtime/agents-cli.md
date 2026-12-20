@@ -4,7 +4,7 @@
     <span class="lst-supported">ADK에서 지원</span><span class="lst-python">Python</span><span class="lst-go">Go v1.2.0</span>
 </div>
 
-이 문서에서는 [Agent Platform의 Agents CLI](https://google.github.io/agents-cli/)와 ADK를 사용하여 배포를 수행하는 절차를 설명합니다. Agents CLI를 통해 Agent Runtime에 배포하면 프로덕션 준비 환경을 빠르게 구축할 수 있습니다. Agents CLI는 전체 개발 라이프사이클을 지원하도록 Google Cloud 리소스, CI/CD 파이프라인, 코드형 인프라(Terraform)를 자동으로 구성합니다. 모범 사례로서, 프로덕션에 배포하기 전에는 생성된 구성이 조직의 보안 및 규정 준수 표준에 부합하는지 항상 검토하세요.
+이 문서에서는 [Google Cloud의 Agents CLI](https://google.github.io/agents-cli/)와 ADK를 사용하여 배포를 수행하는 절차를 설명합니다. Agents CLI를 통해 Agent Runtime에 배포하면 프로덕션 준비 환경을 빠르게 구축할 수 있습니다. Agents CLI는 전체 개발 라이프사이클을 지원하도록 Google Cloud 리소스, CI/CD 파이프라인, 코드형 인프라(Terraform)를 자동으로 구성합니다. 모범 사례로서, 프로덕션에 배포하기 전에는 생성된 구성이 조직의 보안 및 규정 준수 표준에 부합하는지 항상 검토하세요.
 
 이 배포 가이드에서는 Agents CLI를 사용하여 기존 프로젝트에 프로젝트 템플릿을 적용하고, 배포 아티팩트를 추가하며, 에이전트 프로젝트를 배포 가능한 상태로 준비합니다. 다음 단계에 따라 Agents CLI로 ADK 프로젝트 배포에 필요한 Google Cloud 프로젝트 서비스를 프로비저닝할 수 있습니다.
 

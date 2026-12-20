@@ -32,7 +32,7 @@ catalog_tags: ["data", "google"]
 これらのツールを使用する前に、Google Cloud で次の手順を完了してください。
 
 * Google Cloud プロジェクトで Gemini Data Analytics API（`geminidataanalytics.googleapis.com`）を有効にします。
-* ツールセットで使用される認証情報に、データエージェントとその基盤となるデータソースに必要な IAM 権限があることを確認します。エージェントを Google Cloud に接続する方法の詳細については、[Google Cloud と Agent Platform への接続](/get-started/google-cloud/)ガイドをご覧ください。
+* ツールセットで使用される認証情報に、データエージェントとその基盤となるデータソースに必要な IAM 権限があることを確認します。エージェントを Google Cloud に接続する方法の詳細については、[Google Cloud への接続](/get-started/google-cloud/)ガイドをご覧ください。
 * `get_data_agent_info` ツールと `ask_data_agent` ツールには、既存のデータエージェントが必要です。`create_data_agent`（`enable_data_agent_modification=True` の場合）を使用するか、次のいずれかのガイドに従って作成できます。
     * [HTTP と Python を使用してデータエージェントを構築する](https://docs.cloud.google.com/gemini/docs/conversational-analytics-api/build-agent-http)
     * [Python SDK を使用してデータエージェントを構築する](https://docs.cloud.google.com/gemini/docs/conversational-analytics-api/build-agent-sdk)

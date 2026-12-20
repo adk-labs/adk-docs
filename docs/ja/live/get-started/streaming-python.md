@@ -9,7 +9,7 @@
 音声およびビデオストリーミングには、Live API をサポートする Gemini モデルが必要です。サポートする **モデル ID** は、以下のドキュメントで確認できます。
 
 - [Google AI Studio: Gemini Live API](https://ai.google.dev/gemini-api/docs/models#live-api)
-- [Agent Platform: Gemini Live API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api)
+- [Google Cloud: Gemini Live API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api)
 
 ## 1. 環境設定と ADK のインストール { #setup-environment-install-adk }
 
@@ -83,7 +83,7 @@ from . import agent
 
 ## 3\. プラットフォームの設定 { #set-up-the-platform }
 
-エージェントを実行するには、Google AI Studio または Google Cloud Vertex AI のいずれかのプラットフォームを選択してください。
+エージェントを実行するには、Google AI Studio または Google Cloud のいずれかのプラットフォームを選択してください。
 
 === "Gemini - Google AI Studio"
     1. [Google AI Studio](https://aistudio.google.com/apikey) から API キーを取得します。
@@ -96,12 +96,12 @@ from . import agent
 
     3. `PASTE_YOUR_ACTUAL_API_KEY_HERE` の部分を実際の `API KEY` に置き換えてください。
 
-=== "Gemini - Google Cloud Vertex AI"
+=== "Gemini - Google Cloud"
     1. 既存の [Google Cloud](https://cloud.google.com/?e=48754805&hl=en) アカウントとプロジェクトが必要です。
         * [Google Cloud プロジェクト](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start)を設定します。
         * [gcloud CLI](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start) を設定します。
         * ターミナルから `gcloud auth login` を実行して、Google Cloud に認証します。
-        * [Vertex AI API を有効化](https://console.cloud.google.com/flows/enableapi?apiid=aiplatform.googleapis.com)します。
+        * [Gemini platform API を有効化](https://console.cloud.google.com/flows/enableapi?apiid=aiplatform.googleapis.com)します。
     2. (`app/`) 内にある **`.env`** ファイルを開きます。以下のコードをコピー＆ペーストし、プロジェクト ID とロケーション（Region）を更新してください。
 
         ```env title=".env"
@@ -111,7 +111,7 @@ from . import agent
         ```
 
     ADK エージェントから Google Cloud に接続する方法の詳細については、
-    [Google Cloud とエージェントプラットフォームへの接続](../../get-started/google-cloud.md) を参照してください。
+    [Google Cloud への接続](../../get-started/google-cloud.md) を参照してください。
 
 ## 4. `adk web` でエージェントを試す { #try-the-agent-with-adk-web }
 

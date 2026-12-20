@@ -231,15 +231,15 @@ ADKは、ニーズに最も適したストレージバックエンドを選択�
   <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python v0.1.0</span><span class="lst-go">Go v0.1.0</span><span class="lst-java">Java v0.1.0</span><span class="lst-kotlin">Kotlin v0.7.0</span>
 </div>
 
-* **仕組み:** API呼び出しを介してGoogle Cloud Agent Platformインフラストラクチャをセッション管理に使用します。
+* **仕組み:** API呼び出しを介してGoogle Cloudインフラストラクチャをセッション管理に使用します。
 * **永続性:** あり。データは[Agent Runtime](/ja/deploy/agent-runtime/)を介して信頼性が高く、スケーラブルに管理されます。
 * **要件:**
     * Google Cloudプロジェクト。
     * `pip install google-adk[gcp]`でインストールされる`gcp`エクストラ。
     * この[手順](https://cloud.google.com/vertex-ai/docs/pipelines/configure-project#storage)で設定可能なGoogle Cloud Storageバケット。
     * この[チュートリアル](/ja/deploy/agent-runtime/)に従って設定できるAgent Runtimeのリソース名/ID。
-    * Google Cloudプロジェクトをお持ちでなく、`VertexAiSessionService`を試したい場合は、[Agent Platform Express Mode](/ja/integrations/express-mode/)をご覧ください。
-* **最適な用途:** Google Cloudにデプロイされたスケーラブルな本番アプリケーション、特に他のAgent Platform機能と統合する場合。
+    * Google Cloudプロジェクトをお持ちでなく、`VertexAiSessionService`を試したい場合は、[Google Cloud Express Mode](/ja/integrations/express-mode/)をご覧ください。
+* **最適な用途:** Google Cloudにデプロイされたスケーラブルな本番アプリケーション、特に他のGoogle Cloud機能と統合する場合。
 
 === "Python"
 
@@ -329,7 +329,7 @@ ADKは、ニーズに最も適したストレージバックエンドを選択�
     }
     ```
 
-ADK エージェントから Google Cloud への接続に関する詳細については、[Google Cloud および Agent Platform への接続](/ja/get-started/google-cloud/) を参照してください。
+ADK エージェントから Google Cloud への接続に関する詳細については、[Google Cloud への接続](/ja/get-started/google-cloud/) を参照してください。
 
 ### `DatabaseSessionService`
 

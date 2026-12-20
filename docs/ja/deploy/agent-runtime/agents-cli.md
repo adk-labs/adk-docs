@@ -5,7 +5,7 @@
 </div>
 
 この展開手順では、次を使用して展開を実行する方法について説明します。
-[Agents CLI in Agent Platform](https://google.github.io/agents-cli/)
+[Agents CLI in Google Cloud](https://google.github.io/agents-cli/)
 そしてADK。 Agents CLI を介してエージェント ランタイムにデプロイすると、運用環境への高速パスが提供されます。エージェント CLI は、開発ライフサイクル全体をサポートするために、Google Cloud リソース、CI/CD パイプライン、Infrafraction-as-Code（Terraform）を自動的に構成します。ベスト プラクティスとして、運用展開の前に、生成された構成を必ず確認して、組織のセキュリティおよびコンプライアンスの標準に合わせてください。
 
 この導入ガイドでは、エージェント CLI を使用して、プロジェクト テンプレートを

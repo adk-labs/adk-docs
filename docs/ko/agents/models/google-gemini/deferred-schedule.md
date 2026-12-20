@@ -182,7 +182,7 @@ HTTP 요청은 전체 대기열 대기 시간 동안 연결을 열어 두므로,
 *   **프록시 및 인그레스(ingress) 타임아웃을 늘리세요.** 로드 밸런서와 인그레스 컨트롤러는 기본적으로 장기 실행 백엔드 연결을 닫습니다. [Cloud Run 요청 타임아웃](https://cloud.google.com/run/docs/configuring/request-timeout)과 같은 플랫폼의 제한을 확인하고 예상되는 대기열 대기 시간을 감당할 수 있도록 타임아웃을 늘리세요.
 *   **클라이언트 연결 해제는 실행이 아닌 결과 조회를 취소합니다.** 연결이 닫히면 서버는 폴링 작업을 취소합니다. 대기열에 있는 요청은 계속 실행되어 청구 가능한 사용량을 소비하며 출력 결과는 손실됩니다.
 
-오랜 시간 대기할 수 있는 지연 워크로드의 경우, 대신 Google Cloud Agent Platform의 [Agent Runtime](/ko/deploy/agent-runtime/)에 배포하세요. Agent Runtime은 관리형 컨테이너에서 호출(invocation)을 실행하며 이를 위해 HTTP 연결을 열어 두지 않습니다.
+오랜 시간 대기할 수 있는 지연 워크로드의 경우, 대신 Google Cloud의 [Agent Runtime](/ko/deploy/agent-runtime/)에 배포하세요. Agent Runtime은 관리형 컨테이너에서 호출(invocation)을 실행하며 이를 위해 HTTP 연결을 열어 두지 않습니다.
 
 ## 제한 사항
 

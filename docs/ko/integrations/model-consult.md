@@ -25,7 +25,7 @@ Model Consult를 사용하면 에이전트가 두 모델의 장점을 모두 활
 
 - ADK Python v2.11.0 이상.
 - 두 개의 모델에 대한 액세스 권한: 저비용 실행 모델과 더 강력한 어드바이저 모델(예: Google Cloud에서 호스팅되는 Gemini Flash 및 Gemini Pro).
-- ADK용으로 구성된 모델 자격 증명: Vertex AI API가 활성화된 Google Cloud 프로젝트 또는 Gemini API 키.
+- ADK용으로 구성된 모델 자격 증명: Gemini platform API `aiplatform.googleapis.com`이 활성화된 Google Cloud 프로젝트 또는 Gemini API 키.
 
 ## 설치
 

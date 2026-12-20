@@ -32,8 +32,8 @@ Agent Runtime에 에이전트를 배포하려면 Google Cloud 프로젝트가 �
 
     <img src="../../../assets/project-id.png" alt="Google 클라우드 프로젝트 ID">
 
-4. **프로젝트에서 Agent Platform 활성화**
-    * Agent Runtime을 사용하려면 [Agent Platform API를 활성화](https://console.cloud.google.com/apis/library/aiplatform.googleapis.com)해야 합니다. "사용(Enable)" 버튼을 클릭해 API를 활성화하세요. 활성화가 완료되면 "API 사용 설정됨(API Enabled)"이 표시됩니다.
+4. **프로젝트에서 Gemini platform API 활성화**
+    * Agent Runtime을 사용하려면 [Gemini platform API를 활성화](https://console.cloud.google.com/apis/library/aiplatform.googleapis.com)해야 합니다. "사용(Enable)" 버튼을 클릭해 API를 활성화하세요. 활성화가 완료되면 "API 사용 설정됨(API Enabled)"이 표시됩니다.
 
 5. **프로젝트에서 Cloud Resource Manager API 활성화**
     * Agent Runtime을 사용하려면 [Cloud Resource Manager API를 활성화](https://console.developers.google.com/apis/api/cloudresourcemanager.googleapis.com/overview)해야 합니다. "사용(Enable)" 버튼을 클릭해 API를 활성화하세요. 활성화가 완료되면 "API 사용 설정됨(API Enabled)"이 표시됩니다.
@@ -201,7 +201,7 @@ Google Cloud와 코딩 환경 준비가 끝나면 에이전트를 배포할 수 
 
 ## Agent Runtime에서 에이전트 사용하기
 
-ADK 프로젝트 배포를 완료하면 Agent Platform SDK, Python `requests` 라이브러리 또는 REST API 클라이언트를 사용하여 에이전트에 쿼리를 보낼 수 있습니다. 이 섹션에서는 에이전트와 상호작용하는 데 필요한 정보와 에이전트의 REST API 호출 URL을 구성하는 방법을 안내합니다.
+ADK 프로젝트 배포를 완료하면 Gemini platform SDK, Python `requests` 라이브러리 또는 REST API 클라이언트를 사용하여 에이전트에 쿼리를 보낼 수 있습니다. 이 섹션에서는 에이전트와 상호작용하는 데 필요한 정보와 에이전트의 REST API 호출 URL을 구성하는 방법을 안내합니다.
 
 Agent Runtime의 에이전트와 상호작용하려면 다음 값이 필요합니다.
 

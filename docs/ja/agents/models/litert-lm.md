@@ -154,8 +154,8 @@ repositories {
 }
 
 dependencies {
-    implementation("com.google.adk:google-adk-kotlin-core:2.1.0")
-    implementation("com.google.adk:google-adk-kotlin-litertlm:2.1.0")
+    implementation("com.google.adk:google-adk-kotlin-core:2.2.0")
+    implementation("com.google.adk:google-adk-kotlin-litertlm:2.2.0")
     implementation("com.google.ai.edge.litertlm:litertlm-jvm:0.16.1")
     // その他の依存関係...
 }

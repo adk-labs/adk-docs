@@ -28,7 +28,7 @@ ADK(에이전트 개발 키트) 내의 에이전트 레지스트리 클라이언
 - 환경 변수 `GOOGLE_CLOUD_PROJECT`를 프로젝트 ID로 설정하고 `GOOGLE_CLOUD_LOCATION`을 적절한 리전(예: `global`, `us-central1`)으로 설정합니다.
 - [설치](#installation) 섹션의 안내에 따라 사용 언어에 맞는 ADK 설치.
 
-ADK 에이전트에서 Google Cloud 연결과 관련된 자세한 내용은 [Google Cloud 및 Agent Platform 연결](/get-started/google-cloud/) 가이드를 참고하세요.
+ADK 에이전트에서 Google Cloud 연결과 관련된 자세한 내용은 [Google Cloud 연결](/get-started/google-cloud/) 가이드를 참고하세요.
 
 ## 설치
 

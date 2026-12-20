@@ -9,7 +9,7 @@ ADK エージェントは、幅広い機能を提供する [Google Gemma](https:
 
 Gemma 4 は [Gemini API](https://ai.google.dev/gemini-api/docs) 経由で利用できるほか、
 Google Cloud 上のさまざまなセルフホスティングの選択肢でも利用できます:
-[Vertex AI](https://console.cloud.google.com/vertex-ai/publishers/google/model-garden/gemma4)、
+[Model Garden](https://console.cloud.google.com/vertex-ai/publishers/google/model-garden/gemma4)、
 [Google Kubernetes Engine](https://docs.cloud.google.com/kubernetes-engine/docs/tutorials/serve-gemma-gpu-vllm)、
 [Cloud Run](https://docs.cloud.google.com/run/docs/run-gemma-on-cloud-run)。
 
@@ -84,7 +84,7 @@ Gemma 3 は、以下の Gemma 4 の例とは異なるモデルクラスを必要
 ### セットアップ
 
 1. **モデルのデプロイ:** 選んだモデルを
-    [Vertex AI](https://console.cloud.google.com/vertex-ai/publishers/google/model-garden/gemma4)、
+    [Model Garden](https://console.cloud.google.com/vertex-ai/publishers/google/model-garden/gemma4)、
     [Google Kubernetes Engine](https://docs.cloud.google.com/kubernetes-engine/docs/tutorials/serve-gemma-gpu-vllm)、
     または [Cloud Run](https://docs.cloud.google.com/run/docs/run-gemma-on-cloud-run) にデプロイし、
     OpenAI 互換 API エンドポイントを使用します。

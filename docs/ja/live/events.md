@@ -176,7 +176,7 @@ finally:
 | `CANCELLED` | クライアント | `break` — クリーンアップ |
 | `UNKNOWN` | システム | ロギングして `continue` |
 
-1秒未満の一時的なエラーについてはユーザーに通知しないでください。`RESOURCE_EXHAUSTED` の場合は、無限ループに陥らないようリトライ回数に上限を設け、バックオフを行ってください。エラーコードは Gemini API に由来します。[FinishReason](https://ai.google.dev/api/python/google/ai/generativelanguage/Candidate/FinishReason) および [Agent Platform リファレンス](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/inference) を参照してください。
+1秒未満の一時的なエラーについてはユーザーに通知しないでください。`RESOURCE_EXHAUSTED` の場合は、無限ループに陥らないようリトライ回数に上限を設け、バックオフを行ってください。エラーコードは Gemini API に由来します。[FinishReason](https://ai.google.dev/api/python/google/ai/generativelanguage/Candidate/FinishReason) および [Google Cloud リファレンス](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/inference) を参照してください。
 
 ## クライアントへのイベント送信
 

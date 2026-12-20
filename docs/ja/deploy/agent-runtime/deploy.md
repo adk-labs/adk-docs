@@ -56,8 +56,8 @@ Google Cloud への ADK エージェント コード
 
     <img src="../../../assets/project-id.png" alt="Google Cloud プロジェクト ID">
 
-4. **プロジェクトでエージェント プラットフォームを有効にする**
-    ※Agent Runtimeを使用するには、[enable the Agent Platform API](https://console.cloud.google.com/apis/library/aiplatform.googleapis.com)が必要です。 「有効にする」ボタンをクリックして API を有効にします。有効にすると、
+4. **プロジェクトで Gemini platform API を有効にする**
+    ※Agent Runtimeを使用するには、[enable the Gemini platform API](https://console.cloud.google.com/apis/library/aiplatform.googleapis.com)が必要です。 「有効にする」ボタンをクリックして API を有効にします。有効にすると、
     「API が有効」と表示されるはずです。
 
 5. **プロジェクトで Cloud Resource Manager API を有効にする**
@@ -246,7 +246,7 @@ Google Cloud とコーディング環境が準備できたら、デプロイす�
 ## エージェント ランタイムでのエージェントの使用
 
 ADK プロジェクトのデプロイが完了したら、エージェントにクエリを実行できます。
-Agent Platform SDK、Python リクエスト ライブラリ、または REST API クライアントを使用します。これ
+Gemini platform SDK、Python リクエスト ライブラリ、または REST API クライアントを使用します。これ
 このセクションでは、エージェントと対話するために必要な情報について説明します。
 また、エージェントの REST API と対話するための URL を構築する方法も説明します。
 

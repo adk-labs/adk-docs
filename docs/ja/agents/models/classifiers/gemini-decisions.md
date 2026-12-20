@@ -362,7 +362,7 @@ ADK Python では、`google.adk.labs.classifiers` に 3 つの型付き質問ク
 
 `GeminiDecisionsClassifier` には以下の制限事項が適用されます。
 
-*   **Gemini Developer API 専用:** Decisions API は Gemini Developer API でのみ提供されており、Google Cloud Agent Platform では提供されていません。Gemini API キーを指定する必要があります。
+*   **Gemini Developer API 専用:** Decisions API は Gemini Developer API でのみ提供されており、Google Cloud では提供されていません。Gemini API キーを指定する必要があります。
 *   **指示が必須:** すべての質問で `instructions` を指定する必要があります。`google.adk.labs.classifiers` の他の分類器では、指示は任意として扱われます。
 *   **テキストのみの指示と基準:** 分類器は `input` でのみマルチモーダルコンテンツを受け付け、質問の `instructions` や `criteria` では受け付けません。
 *   **サポート対象のメディア URI のみ:** メディアはインラインデータ、Gemini Files API URI、または公開／署名付き HTTPS URL として渡してください。Decisions API は Cloud Storage の `gs://` や YouTube URI をサポートしていません。

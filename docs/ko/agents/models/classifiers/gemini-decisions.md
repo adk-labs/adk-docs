@@ -362,7 +362,7 @@ ADK Python은 `google.adk.labs.classifiers`에 세 가지 타입이 지정된 �
 
 `GeminiDecisionsClassifier`에는 다음 제한 사항이 적용됩니다.
 
-*   **Gemini Developer API 전용:** Decisions API는 Google Cloud Agent Platform이 아니라 Gemini Developer API에서만 제공됩니다. 반드시 Gemini API 키를 제공해야 합니다.
+*   **Gemini Developer API 전용:** Decisions API는 Google Cloud가 아니라 Gemini Developer API에서만 제공됩니다. 반드시 Gemini API 키를 제공해야 합니다.
 *   **지침 필수:** 모든 질문에는 `instructions`를 지정해야 합니다. `google.adk.labs.classifiers`의 다른 분류기는 지침을 선택 사항으로 취급합니다.
 *   **텍스트 전용 지침 및 기준:** 분류기는 `input`에서만 멀티모달 콘텐츠를 허용하며, 질문의 `instructions` 또는 `criteria`에서는 허용하지 않습니다.
 *   **지원되는 미디어 URI만 허용:** 미디어는 인라인 데이터, Gemini Files API URI 또는 공개/서명된 HTTPS URL로 전달하세요. Decisions API는 Cloud Storage `gs://` 또는 YouTube URI를 지원하지 않습니다.

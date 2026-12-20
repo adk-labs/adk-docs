@@ -70,7 +70,7 @@ run_config = RunConfig(
 
 둘 다 설정되지 않은 경우 아래 메트릭은 기록되지 않습니다.
 
-8개의 `invoke_workflow` 행은 한 가지 추가 사항이 필요합니다: Vertex AI Agent Engine에서는 기본값이고 그 외 환경에서는 꺼져 있는 텔레메트리 스키마 v2입니다. 다른 환경에서는 `ADK_TELEMETRY_SCHEMA_VERSION_OPT_IN=2`를 설정해야 하며, 그렇지 않으면 해당 행은 비어 있게 됩니다. `invoke_agent` 행은 영향을 받지 않으며, `Workflow` 엔진으로 구축된 앱은 두 버전 모두에서 노드별 데이터 포인트를 기록합니다.
+8개의 `invoke_workflow` 행은 한 가지 추가 사항이 필요합니다: Agent Runtime에서는 기본값이고 그 외 환경에서는 꺼져 있는 텔레메트리 스키마 v2입니다. 다른 환경에서는 `ADK_TELEMETRY_SCHEMA_VERSION_OPT_IN=2`를 설정해야 하며, 그렇지 않으면 해당 행은 비어 있게 됩니다. `invoke_agent` 행은 영향을 받지 않으며, `Workflow` 엔진으로 구축된 앱은 두 버전 모두에서 노드별 데이터 포인트를 기록합니다.
 
 | 메트릭 이름 | 유형 | 설명 | 주요 속성(차원) |
 | :--- | :--- | :--- | :--- |

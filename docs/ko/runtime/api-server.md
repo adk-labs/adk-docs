@@ -63,7 +63,7 @@
 
     ```kotlin title="build.gradle.kts (add to dependencies)"
     dependencies {
-        implementation("com.google.adk:google-adk-kotlin-webserver:2.1.0")
+        implementation("com.google.adk:google-adk-kotlin-webserver:2.2.0")
         // ...
     }
     application {
@@ -238,7 +238,7 @@ ADK는 [콜백](../callbacks/index.md)을 사용하여 서드파티 관측 가�
 
 이제 에이전트의 로컬 작동을 확인했으므로, 에이전트 배포 단계로 넘어갈 준비가 되었습니다! 에이전트를 배포할 수 있는 몇 가지 방법은 다음과 같습니다.
 
-* [Agent Runtime](../deploy/agent-runtime/index.md)에 배포하기: ADK 에이전트를 Google Cloud의 관리형 Agent Platform 서비스에 배포하는 가장 쉬운 방법입니다.
+* [Agent Runtime](../deploy/agent-runtime/index.md)에 배포하기: ADK 에이전트를 Google Cloud의 관리형 서비스에 배포하는 가장 쉬운 방법입니다.
 * [Cloud Run](../deploy/cloud-run.md)에 배포하기: Google Cloud의 서버리스 아키텍처를 사용하여 에이전트를 확장하고 관리하는 방법을 완전히 제어할 수 있습니다.
 
 

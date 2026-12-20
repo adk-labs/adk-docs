@@ -43,13 +43,13 @@ export ANTHROPIC_API_KEY="YOUR_ANTHROPIC_API_KEY"
 
 === "TypeScript"
 
-    TypeScript では、Claude は Google Cloud Agent Platform 経由でのみ利用できます。ADK 統合パッケージと Anthropic SDK をインストールします:
+    TypeScript では、Claude は Google Cloud 経由でのみ利用できます。ADK 統合パッケージと Anthropic SDK をインストールします:
 
     ```shell
     npm install @google/adk @google/adk-integrations @anthropic-ai/sdk @anthropic-ai/vertex-sdk
     ```
 
-    [Agent Platform のセットアップ](#connect-through-agent-platform)を完了してから、`Claude` インスタンスを作成してエージェントに渡します:
+    [Google Cloud のセットアップ](#connect-through-agent-platform)を完了してから、`Claude` インスタンスを作成してエージェントに渡します:
 
     ```typescript
     import {LlmAgent} from '@google/adk';
@@ -129,7 +129,7 @@ export ANTHROPIC_API_KEY="YOUR_ANTHROPIC_API_KEY"
     Gradle ビルドに ADK Anthropic 統合モジュールを追加します。このモジュールは JVM 専用です。
 
     ```kotlin
-    implementation("com.google.adk:google-adk-kotlin-integrations-anthropic:2.1.0")
+    implementation("com.google.adk:google-adk-kotlin-integrations-anthropic:2.2.0")
     ```
 
     `Claude` インスタンスを作成してエージェントに渡します。`apiKey` を省略すると、モデルは環境変数 `ANTHROPIC_API_KEY` からキーを読み取ります。
@@ -156,7 +156,7 @@ export ANTHROPIC_API_KEY="YOUR_ANTHROPIC_API_KEY"
 
 次の表は、各言語でバックエンドを選択する方法を示しています:
 
-| 言語 | Anthropic API | Agent Platform |
+| 言語 | Anthropic API | Google Cloud |
 | :--------- | :-------------------------------------------------- | :------------------------------------------------------------------- |
 | Python | `AnthropicLlm` インスタンス | `Claude` インスタンス、または `claude-*` モデル文字列 |
 | TypeScript | サポート対象外 | `Claude` インスタンス、または `Claude` 登録後の `claude-*` 文字列 |
@@ -164,9 +164,9 @@ export ANTHROPIC_API_KEY="YOUR_ANTHROPIC_API_KEY"
 | Java | API キーを使用する `AnthropicClient` を指定した `Claude` | `VertexBackend` を使用する `AnthropicClient` を指定した `Claude` |
 | Kotlin | `Claude(name, apiKey)` | `Claude(name, vertexCredentials)` |
 
-!!! warning "Python のモデル文字列は Google Cloud Agent Platform を使用します"
+!!! warning "Python のモデル文字列は Google Cloud を使用します"
 
-    Python では、`model="claude-sonnet-4-6"` のような単体の `claude-*` モデル文字列は Agent Platform バックエンドにルーティングされ、Google Cloud プロジェクトの設定が必要になります。Python から Anthropic API を使用するには、文字列ではなく `AnthropicLlm` インスタンスを渡してください。
+    Python では、`model="claude-sonnet-4-6"` のような単体の `claude-*` モデル文字列は Google Cloud バックエンドにルーティングされ、Google Cloud プロジェクトの設定が必要になります。Python から Anthropic API を使用するには、文字列ではなく `AnthropicLlm` インスタンスを渡してください。
 
 ## Google Cloud 経由で接続する {#connect-through-agent-platform}
 
@@ -186,7 +186,7 @@ Google Cloud 経由で Claude を使用するには、Google Cloud 環境をセ�
     export GOOGLE_CLOUD_LOCATION="global"
     ```
 
-ADK を Google Cloud に接続する詳細については、[Google Cloud と Agent Platform に接続する](/ja/get-started/google-cloud/)を参照してください。
+ADK を Google Cloud に接続する詳細については、[Google Cloud に接続する](/ja/get-started/google-cloud/)を参照してください。
 
 次の例では、Google Cloud 経由で Claude を呼び出すエージェントを作成します:
 
@@ -456,7 +456,7 @@ Claude モデルクラスでは次のオプションを使用できます:
 
     | オプション | 型 | デフォルト | 説明 |
     | :--- | :--- | :--- | :--- |
-    | `model` | `string` | `'claude-sonnet-4-6@default'` | Agent Platform 上の Claude モデル ID。 |
+    | `model` | `string` | `'claude-sonnet-4-6@default'` | Google Cloud 上の Claude モデル ID。 |
     | `maxTokens` | `number` | `8192` | リクエストに `maxOutputTokens` が設定されていない場合の最大出力トークン数。 |
 
 === "Go"
@@ -490,7 +490,7 @@ Claude モデルクラスでは次のオプションを使用できます:
     | :--- | :--- | :--- | :--- |
     | `name` | `String` | 必須 | Claude モデル ID。 |
     | `apiKey` | `String?` | `ANTHROPIC_API_KEY` | Anthropic API キー。Anthropic API バックエンドを選択します。 |
-    | `vertexCredentials` | `VertexCredentials` | なし | プロジェクト、ロケーション、および認証情報。Agent Platform バックエンドを選択します。 |
+    | `vertexCredentials` | `VertexCredentials` | なし | プロジェクト、ロケーション、および認証情報。Google Cloud バックエンドを選択します。 |
     | `client` | `AnthropicClient` | なし | `apiKey` または `vertexCredentials` の代わりに使用される、事前構成された Anthropic クライアント。 |
     | `maxTokens` | `Int` | `8192` | リクエストに指定がない場合の最大出力トークン数。 |
     | `effort` | `OutputConfig.Effort?` | `null` | 推論の労力（effort）レベル。 |
@@ -502,6 +502,6 @@ Claude モデルクラスでは次のオプションを使用できます:
 
 ## 次のステップ
 
--   [Agent Platform でホストされるモデル](/ja/agents/models/agent-platform/): Agent Platform にデプロイされた他のモデルを使用します。
+-   [Google Cloud でホストされるモデル](/ja/agents/models/agent-platform/): Google Cloud にデプロイされた他のモデルを使用します。
 -   [LiteLLM](/ja/agents/models/litellm/): 他のプロバイダーのモデルに接続します。
 -   [コンテキスト キャッシング](/ja/context/caching/): キャッシュ設定の詳細を確認します。

@@ -8,7 +8,7 @@ ADK로 에이전트를 빌드하고 테스트했다면 다음 단계는 프로�
 
 ADK 에이전트는 프로덕션 준비 수준이나 사용자 지정 유연성 요구에 따라 여러 환경에 배포할 수 있습니다.
 
-### Agent Platform의 Agent Runtime
+### Google Cloud의 Agent Runtime
 
 [Agent Runtime](agent-runtime/index.md)은 ADK 같은 프레임워크로 빌드한 AI 에이전트를 배포, 관리, 확장하도록 설계된 Google Cloud의 완전 관리형 자동 확장 서비스입니다.
 

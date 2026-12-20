@@ -8,7 +8,7 @@ ADK 에이전트는 다양한 기능을 제공하는 [Google Gemma](https://ai.g
 과 [구조화된 출력](/agents/llm-agents/#data-handling) 등 여러 Gemma 기능을 지원합니다.
 
 Gemma 4는 [Gemini API](https://ai.google.dev/gemini-api/docs)를 통해 사용할 수 있으며,
-[Vertex AI](https://console.cloud.google.com/vertex-ai/publishers/google/model-garden/gemma4),
+[Model Garden](https://console.cloud.google.com/vertex-ai/publishers/google/model-garden/gemma4),
 [Google Kubernetes Engine](https://docs.cloud.google.com/kubernetes-engine/docs/tutorials/serve-gemma-gpu-vllm),
 [Cloud Run](https://docs.cloud.google.com/run/docs/run-gemma-on-cloud-run) 등 Google Cloud의 여러 셀프 호스팅 옵션을 통해서도 사용할 수 있습니다.
 
@@ -83,7 +83,7 @@ Gemma 3는 아래의 Gemma 4 예시와 다른 모델 클래스가 필요합니�
 ### 설정
 
 1. **모델 배포:** 원하는 모델을
-    [Vertex AI](https://console.cloud.google.com/vertex-ai/publishers/google/model-garden/gemma4),
+    [Model Garden](https://console.cloud.google.com/vertex-ai/publishers/google/model-garden/gemma4),
     [Google Kubernetes Engine](https://docs.cloud.google.com/kubernetes-engine/docs/tutorials/serve-gemma-gpu-vllm),
     또는 [Cloud Run](https://docs.cloud.google.com/run/docs/run-gemma-on-cloud-run)에 배포하고,
     OpenAI 호환 API 엔드포인트를 사용합니다.

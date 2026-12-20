@@ -15,10 +15,10 @@
 
 - [ライブエージェントでサポートされているモデル](../models.md)
 - [Google AI Studio: Gemini Live API](https://ai.google.dev/gemini-api/docs/models#audio-models)
-- [Agent Platform: Gemini Live API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api)
+- [Google Cloud: Gemini Live API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api)
 
 !!! note "モデルのサポートバージョン"
-    Agent Platform で Gemini 3.8 Live を使用するには、`google.golang.org/adk/v2` v2.8.0 以降が必要です。`go get google.golang.org/adk/v2` を実行すると、最新リリースがインストールされます。
+    Google Cloud で Gemini 3.8 Live を使用するには、`google.golang.org/adk/v2` v2.8.0 以降が必要です。`go get google.golang.org/adk/v2` を実行すると、最新リリースがインストールされます。
 
 ## 環境設定と ADK Go のインストール {#setup-environment-install-adk}
 
@@ -118,7 +118,7 @@ func main() {
 }
 ```
 
-`agent.go` ファイルはエージェントを定義し、ADK ランチャーに接続することで、コマンドラインから直接 ADK Web インターフェースを起動できるようにします。`&genai.ClientConfig{}` を空にしておくと、`google.golang.org/genai` が環境変数からバックエンドと認証情報を読み取るため、同じコードが Google AI Studio と Google Cloud Agent Platform の両方で動作します。
+`agent.go` ファイルはエージェントを定義し、ADK ランチャーに接続することで、コマンドラインから直接 ADK Web インターフェースを起動できるようにします。`&genai.ClientConfig{}` を空にしておくと、`google.golang.org/genai` が環境変数からバックエンドと認証情報を読み取るため、同じコードが Google AI Studio と Google Cloud の両方で動作します。
 
 `llmagent.New` コンストラクタと `geminitool.GoogleSearch{}` ツールが LLM とのやり取りおよび [Google 検索によるグラウンディング（Grounding）](https://ai.google.dev/gemini-api/docs/grounding?lang=go)を処理するため、開発者はエージェントの目的と動作の定義に集中できます。
 
@@ -132,7 +132,7 @@ go mod tidy
 
 ## プラットフォームの設定 {#set-up-the-platform}
 
-エージェントを実行するには、Google AI Studio または Google Cloud Agent Platform のいずれかのプラットフォームを選択します。
+エージェントを実行するには、Google AI Studio または Google Cloud のいずれかのプラットフォームを選択します。
 
 === "Gemini - Google AI Studio"
     1. [Google AI Studio](https://aistudio.google.com/apikey) から API キーを取得します。
@@ -145,12 +145,12 @@ go mod tidy
 
     3. `PASTE_YOUR_ACTUAL_API_KEY_HERE` を実際の API キーに置き換えます。
 
-=== "Gemini - Google Cloud Agent Platform"
+=== "Gemini - Google Cloud"
     1. 既存の [Google Cloud](https://cloud.google.com/) アカウントとプロジェクトを使用するか、新しく作成します。
         * [Google Cloud プロジェクト](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start)を設定します。
         * [gcloud CLI](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start) をインストールします。
         * `gcloud auth application-default login` を実行して、アプリケーションのデフォルト認証情報（ADC）で認証します。
-        * [Agent Platform API を有効化](https://console.cloud.google.com/flows/enableapi?apiid=aiplatform.googleapis.com)します。
+        * [Gemini platform API を有効化](https://console.cloud.google.com/flows/enableapi?apiid=aiplatform.googleapis.com)します。
     2. macOS または Linux の場合は、`adk-streaming/app/` に `.env` ファイルを作成し、次の変数を追加してプロジェクト ID とリージョンを更新します。`.env` ファイルはソース管理にコミットしないでください。Windows の場合は、代わりに次のセクションで PowerShell にこれらの変数を設定します。
 
         ```bash title="app/.env"
@@ -159,7 +159,7 @@ go mod tidy
         export GOOGLE_CLOUD_LOCATION="us-central1"
         ```
 
-ADK エージェントから Google Cloud に接続する方法の詳細については、[Google Cloud と Agent Platform への接続](../../get-started/google-cloud.md)を参照してください。
+ADK エージェントから Google Cloud に接続する方法の詳細については、[Google Cloud への接続](../../get-started/google-cloud.md)を参照してください。
 
 ## ADK Web でエージェントを試す {#try-the-agent-with-adk-web}
 

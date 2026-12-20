@@ -15,7 +15,7 @@ catalog_tags: ["search","google"]
 
 !!! warning "`google_search` ツール使用時の追加要件"
     Google Search によるグラウンディングを使用して、応答に Search 提案が含まれる場合、プロダクション環境およびアプリケーションで Search 提案を表示する必要があります。
-    Google Search グラウンディングの詳細は、[Google AI Studio](https://ai.google.dev/gemini-api/docs/grounding/search-suggestions) または [Vertex AI](https://cloud.google.com/vertex-ai/generative-ai/docs/grounding/grounding-search-suggestions) のドキュメントを参照してください。UI コード (HTML) は Gemini 応答の `renderedContent` として返されるため、ポリシーに従ってアプリ内で HTML を表示する必要があります。
+    Google Search グラウンディングの詳細は、[Google AI Studio](https://ai.google.dev/gemini-api/docs/grounding/search-suggestions) または [Google Cloud](https://docs.cloud.google.com/gemini/platform/models/tools/grounding/grounding-with-google-search) のドキュメントを参照してください。UI コード (HTML) は Gemini 応答の `renderedContent` として返されるため、ポリシーに従ってアプリ内で HTML を表示する必要があります。
 
 !!! warning "警告: 1 エージェント 1 ツール制限"
 

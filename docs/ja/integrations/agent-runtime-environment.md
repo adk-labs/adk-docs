@@ -12,7 +12,7 @@ catalog_tags: ["code", "google"]
 </div>
 
 Agent Runtime Environment インテグレーション（`google.adk.integrations.vmaas`）は、
-Agent Development Kit（ADK）エージェントを Google Cloud Agent Platform の
+Agent Development Kit（ADK）エージェントを Google Cloud の
 [Agent Runtime](https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/overview) 上でホストされる
 マネージドサンドボックスに接続します。
 このインテグレーションを使用すると、信頼できないコードやブラウザ自動化をローカルマシンで実行することなく、
@@ -26,7 +26,7 @@ Agent Development Kit（ADK）エージェントを Google Cloud Agent Platform 
 | :--- | :--- | :--- |
 | 永続的な Linux コンテナでシェルコマンドを実行しファイルを管理する | `AgentEngineEnvironment` | [Environment Toolset](/ja/integrations/environment-toolset/)（`EnvironmentToolset`） |
 | クリック、入力、スクリーンショットでホストされた Chromium ブラウザを自動化する | `AgentEngineSandboxComputer` | [Computer Use](/ja/integrations/computer-use/)（`ComputerUseToolset`） |
-| ブラウザサンドボックスに生の Chrome DevTools Protocol（CDP）コマンドを送信する | `SandboxClient` | Agent Platform SDK を使用したカスタムクライアントコード |
+| ブラウザサンドボックスに生の Chrome DevTools Protocol（CDP）コマンドを送信する | `SandboxClient` | Gemini platform SDK を使用したカスタムクライアントコード |
 
 シェルツールやリモートブラウザ自動化ではなく、モデルが生成したコードブロックのインライン実行のみが必要な場合は、
 [Agent Runtime Code Execution ツール](/ja/integrations/code-exec-agent-runtime/)
@@ -53,18 +53,18 @@ Agent Development Kit（ADK）エージェントを Google Cloud Agent Platform 
 
 - `AgentEngineEnvironment` の場合は ADK Python `v2.13.0` 以降がインストールされた Python 3.11 以降、
   使用後に環境を pickle 化する場合は `v2.15.0` 以降。
-- Agent Platform API（`aiplatform.googleapis.com`）が有効になっている Google Cloud プロジェクト。
+- Gemini platform API（`aiplatform.googleapis.com`）が有効になっている Google Cloud プロジェクト。
 - [アプリケーションのデフォルト認証情報（ADC）](https://cloud.google.com/docs/authentication/provide-credentials-adc)
   （`gcloud auth application-default login`）で認証が構成されていること、または `roles/aiplatform.user` など、
   Agent Runtime リソースとサンドボックスを作成・管理する権限を持つサービスアカウント。
-  詳細は[Google Cloud と Agent Platform への接続](/ja/get-started/google-cloud/)を参照してください。
+  詳細は[Google Cloud への接続](/ja/get-started/google-cloud/)を参照してください。
 - `AgentEngineSandboxComputer` の場合: サンドボックスアクセストークンを生成するための
   `roles/iam.serviceAccountTokenCreator` ロール（プロジェクト全体ではなくそのサービスアカウントにスコープ設定）を持つサービスアカウント、
   および [Computer Use](/ja/integrations/computer-use/) をサポートする Gemini モデル。
 
 ## インストール
 
-Agent Platform SDK（`google-cloud-agentplatform[agent_engines]`）をインストールする `gcp` extra を指定して ADK をインストールします。
+Gemini platform SDK（`google-cloud-agentplatform[agent_engines]`）をインストールする `gcp` extra を指定して ADK をインストールします。
 
 ```bash
 pip install "google-adk[gcp]"
@@ -221,7 +221,7 @@ async def run_and_remember(store: dict[str, str]) -> None:
 `ComputerUseToolset` を使わずにカスタムのブラウザ自動化を行う場合は、`google.adk.integrations.vmaas` から
 `SandboxClient` をインポートし、`SandboxClient(vertexai_client, sandbox, access_token)` を直接インスタンス化して
 ブラウザヘルパー呼び出しや生の Chrome DevTools Protocol（CDP）リクエストを送信してください。
-`sandbox` には文字列のリソース名ではなく、Agent Platform SDK の `SandboxEnvironment` オブジェクトを渡します。
+`sandbox` には文字列のリソース名ではなく、Gemini platform SDK の `SandboxEnvironment` オブジェクトを渡します。
 利用可能なメソッドについては、
 [`google.adk.integrations.vmaas` API リファレンス](/ja/api-reference/python/google-adk.html#module-google.adk.integrations.vmaas)を
 参照してください。
@@ -240,7 +240,7 @@ async def run_and_remember(store: dict[str, str]) -> None:
 | `sandbox_name` | `str \| None` | `None` | 新しく作成する代わりに接続する既存のシェルサンドボックスリソース名（`projects/{project}/locations/{location}/reasoningEngines/{id}/sandboxEnvironments/{id}`）。 |
 | `sandbox_template_name` | `str \| None` | `None` | サンドボックスの作成元となるシェルサンドボックステンプレートリソース名（`projects/{project}/locations/{location}/reasoningEngines/{id}/sandboxEnvironmentTemplates/{id}`）。テンプレートの親 Agent Runtime が `agent_engine_name` より優先されます。 |
 | `sandbox_ttl_seconds` | `int \| None` | `None` | 作成されたサンドボックスの有効期限（秒単位、一時停止時間を含む）。`None` の場合はサービスのデフォルト値が使用されます。 |
-| `vertexai_client` | `agentplatform.Client \| None` | `None` | 複数の環境で再利用する事前構成済みの Agent Platform クライアント。`None` の場合、ADK は `project_id` と `location` から遅延作成します。 |
+| `vertexai_client` | `agentplatform.Client \| None` | `None` | 複数の環境で再利用する事前構成済みの Gemini platform クライアント。`None` の場合、ADK は `project_id` と `location` から遅延作成します。 |
 
 カスタムの `vertexai_client` を渡すと、エージェントのデプロイ時などに `AgentEngineEnvironment` を pickle 化できなくなります。
 シリアライズ可能な環境が必要な場合は、代わりに `project_id` と `location` を渡してください。
@@ -259,7 +259,7 @@ async def run_and_remember(store: dict[str, str]) -> None:
 | `sandbox_snapshot_name` | `str \| None` | `None` | 保存されたブラウザサンドボックスの状態を復元するためのサンドボックススナップショットリソース名（`projects/{project}/locations/{location}/reasoningEngines/{id}/sandboxEnvironmentSnapshots/{id}`）。親 Agent Runtime を自動的に抽出します。 |
 | `sandbox_ttl_seconds` | `int` | `3600` | インスタンスに保持される設定済み TTL 値（秒単位）。ADK Python `v2.16.0` 時点では、`AgentEngineSandboxComputer` はサンドボックス作成時にこのパラメータを転送しないため、サービスのデフォルト TTL が適用されます。 |
 | `search_engine_url` | `str` | `"https://www.google.com"` | エージェントが `search` ツールを呼び出したときに開く URL。 |
-| `vertexai_client` | `agentplatform.Client \| None` | `None` | 事前構成済みの Agent Platform クライアント。`None` の場合、ADK は `project_id` と `location` から遅延作成します。 |
+| `vertexai_client` | `agentplatform.Client \| None` | `None` | 事前構成済みの Gemini platform クライアント。`None` の場合、ADK は `project_id` と `location` から遅延作成します。 |
 
 ## 制限事項 {#limitations}
 

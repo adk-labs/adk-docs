@@ -243,10 +243,10 @@ adk eval \
 
 ## 사용자 시뮬레이션으로 평가 사례 생성하기
 
-평가 사례를 수동으로 작성하면 시간이 많이 들고, 가능한 모든 실패 모드를 포괄하지 못할 수 있습니다. ADK는 Vertex AI Eval SDK를 사용해 에이전트 정의를 기반으로 다양한 현실적인 대화 시나리오를 자동 생성하는 명령을 제공합니다.
+평가 사례를 수동으로 작성하면 시간이 많이 들고, 가능한 모든 실패 모드를 포괄하지 못할 수 있습니다. ADK는 Gemini platform 평가 SDK를 사용해 에이전트 정의를 기반으로 다양한 현실적인 대화 시나리오를 자동 생성하는 명령을 제공합니다.
 
-!!! warning "사전 요구 사항: Vertex AI 자격 증명"
-    평가 사례 생성은 [Vertex Gen AI Evaluation Service API](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/models/evaluation-overview)를 사용합니다. Vertex AI API가 활성화된 Google Cloud 프로젝트와, 환경에 구성된 유효한 애플리케이션 기본 자격 증명(ADC)이 필요합니다.
+!!! warning "사전 요구 사항: Google Cloud 자격 증명"
+    평가 사례 생성은 Google Cloud [Gen AI evaluation service](https://docs.cloud.google.com/gemini/platform/models/evaluation)를 사용합니다. Gemini platform API가 활성화된 Google Cloud 프로젝트와, 환경에 구성된 유효한 애플리케이션 기본 자격 증명(ADC)이 필요합니다.
 
 ### 명령 구문
 

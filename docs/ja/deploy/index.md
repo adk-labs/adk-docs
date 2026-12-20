@@ -8,7 +8,7 @@ ADK でエージェントをビルドしてテストしたら、次のステッ�
 
 ADK エージェントは、本番環境への準備状況やカスタムの柔軟性に関する要件に応じて、さまざまな環境へデプロイできます。
 
-### Agent Platform の Agent Runtime
+### Google Cloud の Agent Runtime
 
 [Agent Runtime](agent-runtime/index.md) は、ADK などのフレームワークで構築した AI エージェントをデプロイ、管理、スケーリングするために設計された、Google Cloud のフルマネージドな自動スケーリング サービスです。
 

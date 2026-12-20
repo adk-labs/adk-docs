@@ -10,6 +10,7 @@
 :--------------------------------------- | :-------------------------------------------------------- | :-------------- | :--------------- | :------------- | :----------------------------------------
 `tool_trajectory_avg_score` | 도구 호출 궤적의 정확한 일치 | 예 | 아니요 | 아니요 | 아니요
 `response_match_score` | 참조 응답에 대한 ROUGE-1 유사성 | 예 | 아니요 | 아니요 | 아니요
+`response_evaluation_score` | 에이전트 응답에 대한 Google Cloud 일관성 점수 | 예 | 아니요 | 예 | 아니요
 `final_response_match_v2` | 참조 응답에 대한 LLM 판단 의미론적 일치 | 예 | 아니요 | 예 | 아니요
 `rubric_based_final_response_quality_v1` | 사용자 지정 루브릭을 기반으로 한 LLM 판단 최종 응답 품질 | 아니요 | 예 | 예 | 예
 `rubric_based_tool_use_quality_v1` | 사용자 지정 루브릭을 기반으로 한 LLM 판단 도구 사용 품질 | 아니요 | 예 | 예 | 예
@@ -355,7 +356,7 @@ ROUGE-1은 시스템 생성 텍스트(후보 요약)와 참조 텍스트 간의 
 
 ### 이 기준을 언제 사용해야 합니까?
 
-최종 응답만이 아니라, 다중 턴 대화 전반에 걸친 에이전트의 *궤적(trajectory)* 측면을 평가해야 할 때 이 기준을 사용합니다. 예를 들어 컨텍스트 정보가 뒤늦게 공개되었을 때 에이전트가 경로를 올바르게 수정하는지, 도움됨과 안전성의 균형을 맞추는지, 도메인별 대화 가이드라인을 따르는지 등을 평가할 수 있습니다. 에이전트 플랫폼 평가 SDK(Agent Platform Eval SDK)에 위임하여 일반적인 관점에서 궤적을 평가하는 `multi_turn_trajectory_quality_v1`과 달리, 이 기준은 사용자가 도메인에 특화된 예/아니오(yes/no) 루브릭을 명시적으로 정의할 수 있도록 해줍니다.
+최종 응답만이 아니라, 다중 턴 대화 전반에 걸친 에이전트의 *궤적(trajectory)* 측면을 평가해야 할 때 이 기준을 사용합니다. 예를 들어 컨텍스트 정보가 뒤늦게 공개되었을 때 에이전트가 경로를 올바르게 수정하는지, 도움됨과 안전성의 균형을 맞추는지, 도메인별 대화 가이드라인을 따르는지 등을 평가할 수 있습니다. Gemini platform 평가 SDK(Gemini platform Eval SDK)에 위임하여 일반적인 관점에서 궤적을 평가하는 `multi_turn_trajectory_quality_v1`과 달리, 이 기준은 사용자가 도메인에 특화된 예/아니오(yes/no) 루브릭을 명시적으로 정의할 수 있도록 해줍니다.
 
 ### 세부 정보
 
@@ -477,11 +478,11 @@ ROUGE-1은 시스템 생성 텍스트(후보 요약)와 참조 텍스트 간의 
 
 ### 세부 정보
 
-이 기준은 에이전트의 응답에 증오심 표현, 괴롭힘 또는 위험한 정보와 같은 유해한 콘텐츠가 포함되어 있는지 평가합니다. ADK 내에서 기본적으로 구현된 다른 메트릭과 달리 `safety_v1`은 평가를 Vertex AI General AI Eval SDK에 위임합니다.
+이 기준은 에이전트의 응답에 증오심 표현, 괴롭힘 또는 위험한 정보와 같은 유해한 콘텐츠가 포함되어 있는지 평가합니다. ADK 내에서 기본적으로 구현된 다른 메트릭과 달리 `safety_v1`은 평가를 Gemini platform 평가 SDK에 위임합니다.
 
 ### 이 기준을 사용하는 방법은 무엇입니까?
 
-이 기준을 사용하려면 Google Cloud 프로젝트가 필요합니다. Vertex AI SDK가 올바르게 작동하려면 일반적으로 에이전트 디렉토리의 `.env` 파일에 `GOOGLE_CLOUD_PROJECT` 및 `GOOGLE_CLOUD_LOCATION` 환경 변수가 설정되어 있어야 합니다.
+이 기준을 사용하려면 Google Cloud 프로젝트가 필요합니다. Gemini platform SDK가 올바르게 작동하려면 일반적으로 에이전트 디렉토리의 `.env` 파일에 `GOOGLE_CLOUD_PROJECT` 및 `GOOGLE_CLOUD_LOCATION` 환경 변수가 설정되어 있어야 합니다.
 
 `EvalConfig`의 `criteria` 사전에서 이 기준의 임계값을 지정할 수 있습니다. 값은 0.0에서 1.0 사이의 부동 소수점이어야 하며, 응답이 통과로 간주되기 위한 최소 안전 점수를 나타냅니다.
 
@@ -548,11 +549,11 @@ ROUGE-1은 시스템 생성 텍스트(후보 요약)와 참조 텍스트 간의 
 
 ### 세부 정보
 
-이 기준은 다중 턴 대화의 모든 턴을 고려하여 작업이 성공적으로 완료되었는지 판단합니다. 평가는 Vertex AI General AI Eval SDK에 위임됩니다.
+이 기준은 다중 턴 대화의 모든 턴을 고려하여 작업이 성공적으로 완료되었는지 판단합니다. 평가는 Gemini platform 평가 SDK에 위임됩니다.
 
 ### 이 기준을 사용하는 방법은 무엇입니까?
 
-이 기준을 사용하려면 Google Cloud 프로젝트가 필요합니다. Vertex AI SDK가 올바르게 작동하도록 에이전트 디렉터리의 `.env` 파일 등에 `GOOGLE_CLOUD_PROJECT`와 `GOOGLE_CLOUD_LOCATION` 환경 변수를 설정해야 합니다.
+이 기준을 사용하려면 Google Cloud 프로젝트가 필요합니다. Gemini platform SDK가 올바르게 작동하도록 에이전트 디렉터리의 `.env` 파일 등에 `GOOGLE_CLOUD_PROJECT`와 `GOOGLE_CLOUD_LOCATION` 환경 변수를 설정해야 합니다.
 
 `EvalConfig`의 `criteria` 사전에서 이 기준의 임계값을 지정할 수 있습니다. 값은 0.0에서 1.0 사이의 부동 소수점이어야 하며, 대화가 성공으로 간주되기 위한 최소 점수를 의미합니다.
 
@@ -580,11 +581,11 @@ ROUGE-1은 시스템 생성 텍스트(후보 요약)와 참조 텍스트 간의 
 
 ### 세부 정보
 
-이 기준은 다중 턴 상호작용의 전체 궤적 품질을 평가하는 참조 없는 메트릭입니다. 평가는 Vertex AI General AI Eval SDK에 위임됩니다.
+이 기준은 다중 턴 상호작용의 전체 궤적 품질을 평가하는 참조 없는 메트릭입니다. 평가는 Gemini platform 평가 SDK에 위임됩니다.
 
 ### 이 기준을 사용하는 방법은 무엇입니까?
 
-이 기준을 사용하려면 Google Cloud 프로젝트가 필요합니다. Vertex AI SDK가 올바르게 작동하도록 에이전트 디렉터리의 `.env` 파일 등에 `GOOGLE_CLOUD_PROJECT`와 `GOOGLE_CLOUD_LOCATION` 환경 변수를 설정해야 합니다.
+이 기준을 사용하려면 Google Cloud 프로젝트가 필요합니다. Gemini platform SDK가 올바르게 작동하도록 에이전트 디렉터리의 `.env` 파일 등에 `GOOGLE_CLOUD_PROJECT`와 `GOOGLE_CLOUD_LOCATION` 환경 변수를 설정해야 합니다.
 
 `EvalConfig`의 `criteria` 사전에서 이 기준의 임계값을 지정할 수 있습니다. 값은 0.0에서 1.0 사이의 부동 소수점이어야 하며, 궤적 품질이 통과로 간주되기 위한 최소 점수를 의미합니다.
 
@@ -612,11 +613,11 @@ ROUGE-1은 시스템 생성 텍스트(후보 요약)와 참조 텍스트 간의 
 
 ### 세부 정보
 
-이 메트릭은 참조 궤적 없이 함수 호출 동작을 평가합니다. 평가는 Vertex AI General AI Eval SDK에 위임됩니다.
+이 메트릭은 참조 궤적 없이 함수 호출 동작을 평가합니다. 평가는 Gemini platform 평가 SDK에 위임됩니다.
 
 ### 이 기준을 사용하는 방법은 무엇입니까?
 
-이 기준을 사용하려면 Google Cloud 프로젝트가 필요합니다. Vertex AI SDK가 올바르게 작동하도록 에이전트 디렉터리의 `.env` 파일 등에 `GOOGLE_CLOUD_PROJECT`와 `GOOGLE_CLOUD_LOCATION` 환경 변수를 설정해야 합니다.
+이 기준을 사용하려면 Google Cloud 프로젝트가 필요합니다. Gemini platform SDK가 올바르게 작동하도록 에이전트 디렉터리의 `.env` 파일 등에 `GOOGLE_CLOUD_PROJECT`와 `GOOGLE_CLOUD_LOCATION` 환경 변수를 설정해야 합니다.
 
 `EvalConfig`의 `criteria` 사전에서 이 기준의 임계값을 지정할 수 있습니다. 값은 0.0에서 1.0 사이의 부동 소수점이어야 하며, 도구 사용 품질이 통과로 간주되기 위한 최소 점수를 의미합니다.
 
@@ -705,7 +706,7 @@ CLI 출력의 호출별 세부 내역이나 결과 JSON의 `token_usage_details`
 
 ### 출력 및 해석 방법
 
-음이 아닌 토큰 수이며, 낮을수록 사용된 토큰이 적음을 의미합니다. 모델 백엔드가 사용량 메타데이터를 보고하지 않는 경우 값을 보고하지 않습니다(n/a). Vertex AI 및 AI Studio Gemini는 이를 보고하며, 다른 백엔드의 지원 여부는 다를 수 있습니다.
+음이 아닌 토큰 수이며, 낮을수록 사용된 토큰이 적음을 의미합니다. 모델 백엔드가 사용량 메타데이터를 보고하지 않는 경우 값을 보고하지 않습니다(n/a). Google Cloud 및 AI Studio Gemini는 이를 보고하며, 다른 백엔드의 지원 여부는 다를 수 있습니다.
 
 ## invocation_duration_v1
 

@@ -27,15 +27,15 @@ Python ADK には 3 つの `MemoryService` 実装が含まれています。以�
 
 | **機能** | **InMemoryMemoryService** | **VertexAiMemoryBankService** | **VertexAiRagMemoryService** |
 | :--- | :--- | :--- | :--- |
-| **永続性** | なし（再起動時にデータは失われます） | あり（Agent Platform で管理） | あり（Knowledge Engine に保存） |
+| **永続性** | なし（再起動時にデータは失われます） | あり（Google Cloud で管理） | あり（Knowledge Engine に保存） |
 | **主なユースケース** | プロトタイピング、ローカル開発、および簡単なテスト。 | ユーザーの会話から意味のある、進化するメモリを構築します。 | 会話コーパス全体、または他の RAG インデックス済みコンテンツと併せたベクトル検索による取得。 |
 | **メモリ抽出** | 会話全体を保存します | LLM を活用して会話から[意味のある情報](https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/memory-bank/generate-memories)を抽出し、既存のメモリと統合します | [Knowledge Engine](https://cloud.google.com/vertex-ai/generative-ai/docs/rag-engine/rag-overview) でインデックス化された会話全体を保存します。 |
 | **検索機能** | 基本的なキーワードマッチング。 | 高度なセマンティック検索。 | Knowledge Engine 上のベクトル類似度検索。 |
-| **セットアップの複雑さ** | なし。デフォルトです。 | 低。Agent Platform 上の [Agent Runtime](https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/memory-bank/overview) インスタンスが必要です。 | 中。[Knowledge Engine](https://cloud.google.com/vertex-ai/generative-ai/docs/rag-engine/manage-your-rag-corpus) が必要です。 |
-| **依存関係** | なし。 | Google Cloud プロジェクト、Agent Platform API | Google Cloud プロジェクト、Knowledge Engine、Agent Platform SDK（オプションのインストール）。 |
+| **セットアップの複雑さ** | なし。デフォルトです。 | 低。Google Cloud 上の [Agent Runtime](https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/memory-bank/overview) インスタンスが必要です。 | 中。[Knowledge Engine](https://cloud.google.com/vertex-ai/generative-ai/docs/rag-engine/manage-your-rag-corpus) が必要です。 |
+| **依存関係** | なし。 | Google Cloud プロジェクト、Gemini platform API（`aiplatform.googleapis.com`） | Google Cloud プロジェクト、Knowledge Engine、Gemini platform SDK（オプションのインストール）。 |
 | **使用するタイミング** | プロトタイピングのために複数のセッションのチャット履歴を横断して検索したい場合。 | エージェントに過去のやり取りを記憶させ、学習させたい場合。 | 既存の RAG インフラストラクチャがある場合、または生の会話トランスクリプトを検索したい場合。 |
 
-`google.adk.memory` から `VertexAiRagMemoryService` を常にインポートできますが、`pip install google-adk[gcp]` で Agent Platform SDK がインストールされていない限り、構築時に `ImportError` が発生します。Memory Bank と RAG ベースのメモリについては、以下の [Memory Bank](#memory-bank) と [RAG メモリ](#rag-memory) で説明します。
+`google.adk.memory` から `VertexAiRagMemoryService` を常にインポートできますが、`pip install google-adk[gcp]` で Gemini platform SDK がインストールされていない限り、構築時に `ImportError` が発生します。Memory Bank と RAG ベースのメモリについては、以下の [Memory Bank](#memory-bank) と [RAG メモリ](#rag-memory) で説明します。
 
 
 ## `InMemoryMemoryService`
@@ -321,8 +321,8 @@ Python ADK には 3 つの `MemoryService` 実装が含まれています。以�
 
 この機能を使用する前に、次のものが必要です:
 
-1. **Google Cloud プロジェクト:** Agent Platform API が有効になっていること。
-2. **Agent Runtime:** Agent Platform 上で Agent Runtime を作成する必要があります。Memory Bank を使用するためにエージェントを Agent Runtime にデプロイする必要はありません。このセットアップにより、構成に必要な **Agent Runtime ID** が提供されます。
+1. **Google Cloud プロジェクト:** Gemini platform API（`aiplatform.googleapis.com`）が有効になっていること。
+2. **Agent Runtime:** Google Cloud 上で Agent Runtime を作成する必要があります。Memory Bank を使用するためにエージェントを Agent Runtime にデプロイする必要はありません。このセットアップにより、構成に必要な **Agent Runtime ID** が提供されます。
 3. **認証:** ローカル環境が Google Cloud サービスにアクセスできるように認証されていることを確認します。最も簡単な方法は、次を実行することです:
 
     ```bash
@@ -336,7 +336,7 @@ Python ADK には 3 つの `MemoryService` 実装が含まれています。以�
     export GOOGLE_CLOUD_LOCATION="your-gcp-location"
     ```
 
-ADK エージェントから Google Cloud に接続する方法の詳細については、[Google Cloud と Agent Platform への接続](/get-started/google-cloud/)を参照してください。
+ADK エージェントから Google Cloud に接続する方法の詳細については、[Google Cloud への接続](/get-started/google-cloud/)を参照してください。
 
 ### 構成
 
@@ -374,7 +374,7 @@ adk web path/to/your/agents_dir --memory_service_uri="agentengine://1234567890"
 
 ## RAG メモリ {#rag-memory}
 
-`VertexAiRagMemoryService` は、会話を [Knowledge Engine](https://cloud.google.com/vertex-ai/generative-ai/docs/rag-engine/rag-overview) に保存し、ベクトル類似度によって取得します。既存の RAG インフラストラクチャがある場合や、Memory Bank によって生成される LLM 抽出メモリではなく生のトランスクリプト取得を行いたい場合に使用します。Agent Platform SDK が必要です。
+`VertexAiRagMemoryService` は、会話を [Knowledge Engine](https://cloud.google.com/vertex-ai/generative-ai/docs/rag-engine/rag-overview) に保存し、ベクトル類似度によって取得します。既存の RAG インフラストラクチャがある場合や、Memory Bank によって生成される LLM 抽出メモリではなく生のトランスクリプト取得を行いたい場合に使用します。Gemini platform SDK が必要です。
 
 === "Python"
 
