@@ -51,9 +51,9 @@ ADK エージェントを Google Cloud に接続する際の認証オプショ�
         export GOOGLE_CLOUD_LOCATION="cloud-location"   # 例: us-central1
         ```
 
-!!! note "`GOOGLE_GENAI_USE_ENTERPRISE` は以前は `GOOGLE_GENAI_USE_ENTERPRISE` でした"
+!!! note "`GOOGLE_GENAI_USE_ENTERPRISE` は以前は `GOOGLE_GENAI_USE_VERTEXAI` でした"
 
-    これらの変数名は同等であり、同じ動作をします。`GOOGLE_GENAI_USE_ENTERPRISE` を設定してもエージェントが Google Cloud に接続しない場合は、古いバージョンの ADK を使用している可能性があります。代わりに `GOOGLE_GENAI_USE_ENTERPRISE` を使用するか、最新バージョンの ADK にアップデートしてください。
+    これらの変数名は同等であり、同じ動作をします。`GOOGLE_GENAI_USE_ENTERPRISE` を設定してもエージェントが Google Cloud に接続しない場合は、古いバージョンの ADK を使用している可能性があります。代わりに `GOOGLE_GENAI_USE_VERTEXAI` を使用するか、最新バージョンの ADK にアップデートしてください。
 
 ### 本番環境用のサービスアカウント {#service-account}
 
@@ -64,7 +64,7 @@ ADK エージェントを Google Cloud に接続する際の認証オプショ�
     * **Google Cloud にデプロイする場合 (Agent Runtime, Cloud Run, GKE):**
         環境によって認証情報が自動的に提供されます。キーファイルの設定は不要です。
     * **外部で実行する場合:**
-        [サービスアカウントキーファイル](https://cloud.google.com/iam/docs/keys-create-delete#console) (`.json`) を生成し、`GOOGLE_APPLICATION_CREDENTIALS` 환경변수를 설정합니다.
+        [サービスアカウントキーファイル](https://cloud.google.com/iam/docs/keys-create-delete#console) (`.json`) を生成し、`GOOGLE_APPLICATION_CREDENTIALS` 環境変数を設定します。
         ```bash
         export GOOGLE_APPLICATION_CREDENTIALS="/path/to/your/service-account-key.json"
         ```

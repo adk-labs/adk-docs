@@ -719,7 +719,7 @@ LIMIT 20;
 
     ADK 문서의 대부분의 코드 예제는 [최신 사용 가능한](https://ai.google.dev/gemini-api/docs/models#latest) Gemini Flash 버전을 선택하기 위해 `gemini-flash-latest`를 사용합니다. 그러나 `us-central1`과 같은 리전 엔드포인트에서 Gemini에 액세스하는 경우 이 선택 문자열이 작동하지 않을 수 있습니다. 이 경우 [Gemini 모델](https://ai.google.dev/gemini-api/docs/models) 페이지 또는 Google Cloud [Gemini 모델](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/models) 목록에서 특정 모델 버전 문자열을 사용하세요.
 
-### IAM 권한
+### IAM 권한 {#iam-permissions}
 
 에이전트가 제대로 작동하려면 에이전트가 실행되는 주 구성원(예: 서비스 계정, 사용자 계정)에 다음 Google Cloud 역할이 필요합니다.
 
@@ -766,17 +766,17 @@ LIMIT 20;
     | `table_id` | `str` | `"agent_events"` | 커스텀 BigQuery 테이블 이름 지정 |
     | `clustering_fields` | `List[str]` | `["event_type", "agent", "user_id"]` | 생성 시 테이블 클러스터링 필드 사용자 정의 |
     | `gcs_bucket_name` | `Optional[str]` | `None` | 대용량 텍스트 및 멀티모달 콘텐츠를 GCS로 오프로드 |
-    | `connection_id` | `Optional[str]` | `None` | GCS 콘텐츠를 쿼리하기 위한 BigQuery ObjectRef / 객체 테이블 사용 |
+    | `connection_id` | `Optional[str]` | `None` | GCS 콘텐츠를 쿼리하기 위한 BigQuery ObjectRef / 객체 테이블 사용(예: `us.my-connection`) |
     | `max_content_length` | `int` | `500 * 1024` | 오프로드/자르기 전 인라인 페이로드 크기 제어. 제한을 두지 않으려면 `-1`을 사용하세요. 다른 값은 최소 `1` 이상이어야 합니다. |
     | `batch_size` | `int` | `1` | 쓰기 처리량 대 지연 시간 조정(기본값 1은 낮은 지연 시간용, 높은 처리량의 경우 증가) |
     | `batch_flush_interval` | `float` | `1.0` | 부분 일괄 처리를 주기적으로 플러시(초) |
     | `shutdown_timeout` | `float` | `10.0` | 종료 시 최종 플러시 대기 시간(초) |
-    | `event_allowlist` | `Optional[List[str]]` | `None` | 선택한 이벤트 유형만 로깅 |
-    | `event_denylist` | `Optional[List[str]]` | `None` | 민감하거나 불필요한 이벤트 유형 건너뛰기 |
-    | `content_formatter` | `Optional[Callable]` | `None` | 이벤트별 커스텀 마스킹/포맷팅 적용(시크릿 수정 등) |
+    | `event_allowlist` | `Optional[List[str]]` | `None` | 선택한 [이벤트 유형](#event-types)만 로깅 |
+    | `event_denylist` | `Optional[List[str]]` | `None` | 민감하거나 불필요한 [이벤트 유형](#event-types) 건너뛰기 |
+    | `content_formatter` | `Optional[Callable]` | `None` | 이벤트별 커스텀 마스킹/포맷팅 적용(`(content, event_type)` 수신) |
     | `log_multi_modal_content` | `bool` | `True` | GCS 참조를 포함한 `content_parts` 세부정보 캡처 |
     | `queue_max_size` | `int` | `10000` | 인메모리 이벤트 대기열을 제한합니다. ADK Python v2.13.0에서는 모든 이벤트 유형이 이 용량을 공유하며, 대기열이 가득 차면 종료 `INVOCATION_COMPLETED` 및 `INVOCATION_ERROR` 행도 드롭될 수 있고 `queue_full` 아래에 집계됩니다. |
-    | `retry_config` | `Optional[RetryConfig]` | `None` | 재시도 동작 조정 |
+    | `retry_config` | `RetryConfig` | `RetryConfig()` | 재시도 동작 조정(`max_retries=3`, `initial_delay=1.0`, `multiplier=2.0`, `max_delay=10.0`) |
     | `log_session_metadata` | `bool` | `True` | `attributes`에 세션 정보 추가(`session_id`, `app_name`, `user_id`, `state`). `temp:` 접두사가 붙은 키는 [수정(redacted)](#built-in-redaction)됨. |
     | `custom_tags` | `Dict[str, Any]` | `{}` | 모든 이벤트의 `attributes`에 정적 태그(예: `{"env": "prod"}`) 추가 |
     | `auto_schema_upgrade` | `bool` | `True` | 기존 테이블에 새 열 자동 추가(추가 전용) |
@@ -1326,7 +1326,7 @@ LIMIT 20;
     // 달러 금액을 수정하는 커스텀 포맷터
     BiFunction<Object, String, Object> redactDollarAmounts = (content, eventType) -> {
       String textContent = content.toString();
-      return textContent.replaceAll("\$\d+(?:,\d{3})*(?:\.\d+)?", "xxx");
+      return textContent.replaceAll("\\$\\d+(?:,\\d{3})*(?:\\.\\d+)?", "xxx");
     };
 
     BigQueryLoggerConfig config = BigQueryLoggerConfig.builder()
@@ -1391,35 +1391,37 @@ LIMIT 20;
 | **event_type** | `STRING` | `NULLABLE` | 표준 이벤트 카테고리입니다. 표준 값에는 [이벤트 유형 및 페이로드](#event-types)에 설명된 LLM, 도구, 에이전트, 호출, 상태, HITL, A2A, 응답, 워크플로, 노드 출력 및 노드 오류 이벤트가 포함됩니다. 상위 수준 필터링에 사용됩니다. | `LLM_REQUEST` |
 | **agent** | `STRING` | `NULLABLE` | 이 이벤트를 담당하는 에이전트의 이름입니다. 에이전트 초기화 중 또는 `root_agent_name` 컨텍스트를 통해 정의됩니다. | `my_bq_agent` |
 | **session_id** | `STRING` | `NULLABLE` | 전체 대화 스레드에 대한 영구 식별자입니다. 여러 턴과 하위 에이전트 호출 간에 일정하게 유지됩니다. | `04275a01-1649-4a30-b6a7-5b443c69a7bc` |
-| **invocation_id** | `STRING` | `NULLABLE` | 세션 내의 각 개별 에이전트 실행 또는 턴에 대한 고유 식별자입니다. | `81014e7a-90da-4cb0-adbf-cb6d53955685` |
-| **user_id** | `STRING` | `NULLABLE` | 현재 세션과 연결된 사용자의 식별자입니다. 사용자별 분석에 유용합니다. | `user_12345` |
-| **trace_id** | `STRING` | `NULLABLE` | 트레이스 식별자입니다. 주변 span(예: Agent Engine의 호출 span 또는 ADK Runner span)에서 상속된 경우 32자 16진수 OpenTelemetry 트레이스 ID이므로 BigQuery 행이 기존 Cloud Trace 트레이스와 깔끔하게 조인됩니다. 주변 span이 없으면 Python은 무작위 32자 16진수 폴백을 생성합니다. 주변 span이 없을 때 Go는 `invocation_id`가 비어 있으면 무작위 32자 16진수 `trace_id`를 생성하고, 그렇지 않으면 플러그인당 무작위 시드와 호출 ID에 대해 SHA-256을 사용하여 해당 플러그인 인스턴스 내에서 안정적인 32자 16진수 ID를 생성합니다. Java는 ADK 호출 ID로 폴백합니다. 단일 분산 요청 라이프사이클 내의 모든 작업을 연결합니다. | `4bf92f3577b34da6a3ce929d0e0e4736` |
-| **span_id** | `STRING` | `NULLABLE` | 이 특정 원자적 작업을 식별하는 16자 16진수 Span ID입니다. **OTel span으로 내보내지지 않고 플러그인의 내부 스택에서 추적됩니다.** 플러그인은 구성된 OpenTelemetry provider에 대해 `tracer.start_span`을 호출하지 않습니다. Python 및 Java에서는 주변 OTel span이 활성화되어 있을 때 루트 호출 span이 해당 ID를 재사용하며, Go에서는 플러그인이 항상 자체 16자 16진수 루트 `span_id`를 생성하고 주변 OTel span ID를 `parent_span_id`에 기록합니다. 하위 span은 내부적으로 생성됩니다([추적 및 관측 가능성](#tracing-and-observability) 참조). | `00f067aa0ba902b7` |
-| **parent_span_id** | `STRING` | `NULLABLE` | 직전 호출자의 Span ID로, 부모-자식 실행 트리(DAG)를 재구성하는 데 사용됩니다. | `5fb397be34d23b0f` |
-| **content** | `JSON` | `NULLABLE` | JSON으로 저장된 이벤트별 데이터(페이로드)입니다. 구조는 이벤트 유형에 따라 다릅니다. | `{"model": "gemini-flash-latest", ...}` |
-| **content_parts** | `ARRAY<STRUCT>` | `REPEATED` | 구조화된 파트의 배열입니다. 텍스트 청크, GCS에 저장된 파일에 대한 URI/ObjectRef(스토리지 오프로딩용), MIME 유형 및 파트 메타데이터를 캡처합니다. | `[{mime_type: "image/png", uri: "gs://..."}]` |
-| **attributes** | `JSON` | `NULLABLE` | 추가 메타데이터(예: `root_agent_name`, `model_version`, `usage_metadata`, `session_metadata`, `custom_tags`)를 위한 임의의 키-값 쌍입니다. | `{"model_version": "gemini-flash-latest", ...}` |
-| **latency_ms** | `JSON` | `NULLABLE` | 지연 시간 측정값(예: 총 소요 시간인 `total_ms`)입니다. | `{"total_ms": 1250}` |
-| **status** | `STRING` | `NULLABLE` | 이벤트의 결과로, 일반적으로 'OK' 또는 'ERROR'입니다. | `OK` |
+| **invocation_id** | `STRING` | `NULLABLE` | 단일 실행 턴 또는 요청 주기에 대한 고유 식별자입니다. 많은 컨텍스트에서 `trace_id`에 해당합니다. | `e-b55b2000-68c6-4e8b-b3b3-ffb454a92e40` |
+| **user_id** | `STRING` | `NULLABLE` | 세션을 시작한 사용자(사람 또는 시스템)의 식별자입니다. `User` 객체 또는 메타데이터에서 추출됩니다. | `test_user` |
+| **trace_id** | `STRING` | `NULLABLE` | 트레이스 식별자입니다. 주변 span(예: Agent Engine의 호출 span 또는 ADK Runner span)에서 상속된 경우 32자 16진수 OpenTelemetry 트레이스 ID이므로 BigQuery 행이 기존 Cloud Trace 트레이스와 깔끔하게 조인됩니다. 주변 span이 없으면 Python은 무작위 32자 16진수 폴백을 생성합니다. 주변 span이 없을 때 Go는 `invocation_id`가 비어 있으면 무작위 32자 16진수 `trace_id`를 생성하고, 그렇지 않으면 플러그인당 무작위 시드와 호출 ID에 대해 SHA-256을 사용하여 해당 플러그인 인스턴스 내에서 안정적인 32자 16진수 ID를 생성합니다. Java는 ADK 호출 ID로 폴백합니다. 단일 분산 요청 라이프사이클 내의 모든 작업을 연결합니다. | `a2c7f13d3a3f0bbb8793692f76a6012a` |
+| **span_id** | `STRING` | `NULLABLE` | 이 특정 원자적 작업을 식별하는 16자 16진수 Span ID입니다. **OTel span으로 내보내지지 않고 플러그인의 내부 스택에서 추적됩니다.** 플러그인은 구성된 OpenTelemetry provider에 대해 `tracer.start_span`을 호출하지 않습니다. Python 및 Java에서는 주변 OTel span이 활성화되어 있을 때 루트 호출 span이 해당 ID를 재사용하며, Go에서는 플러그인이 항상 자체 16자 16진수 루트 `span_id`를 생성하고 주변 OTel span ID를 `parent_span_id`에 기록합니다. 하위 span은 내부적으로 생성됩니다([추적 및 관측 가능성](#tracing-and-observability) 참조). | `3916f5762bcd4d42` |
+| **parent_span_id** | `STRING` | `NULLABLE` | 직전 호출자의 Span ID로, 부모-자식 실행 트리(DAG)를 재구성하는 데 사용됩니다. | `4c4a42bfdeb84934` |
+| **content** | `JSON` | `NULLABLE` | 기본 이벤트 페이로드입니다. 구조는 `event_type`에 따라 다형적입니다. | `{"system_prompt": "You are...", "prompt": [{"role": "user", "content": "hello"}], "response": "Hi", "usage": {"total": 15}}` |
+| **attributes** | `JSON` | `NULLABLE` | 메타데이터 및 보강 정보(사용량 통계, 모델 정보, 도구 출처, 커스텀 태그)입니다. | `{"model": "gemini-flash-latest", "usage_metadata": {"total_token_count": 15}, "session_metadata": {"session_id": "...", "app_name": "...", "user_id": "...", "state": {}}, "custom_tags": {"env": "prod"}}` |
+| **latency_ms** | `JSON` | `NULLABLE` | 성능 메트릭입니다. 표준 키는 `total_ms`(실제 경과 시간) 및 `time_to_first_token_ms`(스트리밍 지연 시간)입니다. | `{"total_ms": 1250, "time_to_first_token_ms": 450}` |
+| **status** | `STRING` | `NULLABLE` | 상위 수준 결과입니다. 값: `OK`(성공) 또는 `ERROR`(실패). | `OK` |
 | **error_message** | `STRING` | `NULLABLE` | 예외 및 모델 종료 세부정보에 대한 정제된 진단 메시지입니다. Python 및 Go에서는 최종 `LLM_RESPONSE` 또는 커스텀 `content_formatter` / `ContentFormatter`가 실패한 행(예: `content_formatter raised ImportError` 또는 `content_formatter panicked`)과 같이 `status`가 `OK`로 유지되는 행에 채워질 수 있습니다. | `Error 404: Dataset not found` |
 | **is_truncated** | `BOOLEAN` | `NULLABLE` | 구성된 `max_content_length`(Go의 경우 `MaxContentLen`), 정제기 깊이 또는 노드 예산, 진단 텍스트 정제를 포함하여 콘텐츠나 메타데이터가 안전 경계에 의해 잘리거나 대체된 경우 `true`입니다. ADK Python v2.12.0 이상에서는 모델 응답의 포맷팅된 파트에서 일반적인 자격 증명 패턴이 수정(redact)된 경우 및 응답 또는 컴팩션 콘텐츠의 기본 포맷팅 실패 시 기록되는 플레이스홀더인 `[FORMATTING FAILED]`에 의해서도 설정됩니다(커스텀 `content_formatter` 실패를 나타내는 `[FORMATTER_FAILED]`와 혼동하지 마세요). 일반적인 구조화된 민감한 키 수정은 단독으로 이 값을 설정하지 않습니다. | `false` |
+| **content_parts** | `RECORD` | `REPEATED` | 멀티모달 세그먼트(텍스트, 이미지, 블롭) 배열입니다. 콘텐츠를 단순 JSON으로 직렬화할 수 없을 때(예: 대용량 바이너리 또는 GCS 참조) 사용됩니다. | `[{"mime_type": "text/plain", "text": "hello"}]` |
 
 Python 및 Go에서 `event_id` 열은 스키마 버전 2의 일부입니다. Python의 `auto_schema_upgrade=True`(또는 Go의 `DisableSchemaUpgrade: false`, 둘 다 기본값)를 사용하면 플러그인이 기존 테이블에 이 열을 자동으로 추가합니다. 테이블 스키마를 직접 관리하는 경우 ADK Python v2.7.0+ 또는 ADK Go를 사용하기 전에 해당 열을 추가하세요.
 
 Java 스키마에는 `event_id`가 포함되지 않습니다. 아래의 수동 DDL로 생성된 테이블은 해당 열이 nullable이므로 Java와 계속 호환됩니다.
+
+**Kotlin**에서 플러그인은 동일한 열을 가진 테이블을 생성하지만 `timestamp`, `event_type`, `agent`, `session_id`, `invocation_id`, `user_id`, `content`만 채웁니다. 나머지 열은 항상 null입니다.
 
 ??? example "프로덕션 BigQuery DDL (수동 생성용)"
 
     플러그인이 자동으로 테이블을 생성하도록 허용하는 대신, 프로덕션 환경에 맞게 커스텀 파티셔닝, 클러스터링 및 열 수준 보안을 적용하여 테이블을 미리 프로비저닝할 수 있습니다.
 
     ```sql
-    CREATE TABLE IF NOT EXISTS `your-gcp-project-id.your-big-query-dataset-id.agent_events`
+    CREATE TABLE `your-gcp-project-id.adk_agent_logs.agent_events`
     (
-      timestamp TIMESTAMP OPTIONS(description="UTC timestamp of event creation. Acts as the primary ordering key and the daily partitioning key."),
-      event_id STRING OPTIONS(description="32-char hex ID assigned before enqueue; preserved across Storage Write API retries for consumer deduplication."),
-      event_type STRING OPTIONS(description="The canonical category of the event."),
-      agent STRING OPTIONS(description="The name of the agent responsible for this event."),
-      session_id STRING OPTIONS(description="A persistent identifier for the entire conversation thread."),
+      timestamp TIMESTAMP NOT NULL OPTIONS(description="The UTC time at which the event was logged."),
+      event_id STRING OPTIONS(description="Unique ID assigned before enqueue and preserved across Storage Write API retries."),
+      event_type STRING OPTIONS(description="Indicates the type of event being logged (e.g., 'LLM_REQUEST', 'TOOL_COMPLETED')."),
+      agent STRING OPTIONS(description="The name of the ADK agent or author associated with the event."),
+      session_id STRING OPTIONS(description="A unique identifier to group events within a single conversation or user session."),
       invocation_id STRING OPTIONS(description="A unique identifier for each individual agent execution or turn within a session."),
       user_id STRING OPTIONS(description="The identifier of the user associated with the current session."),
       trace_id STRING OPTIONS(description="32-char hex trace ID. Inherited from the ambient OpenTelemetry span when one is active; otherwise generated per invocation by the plugin."),
@@ -1837,12 +1839,14 @@ A2A 원격 에이전트 호출이 완료될 때 기록됩니다.
 ```json
 {
   "event_type": "A2A_INTERACTION",
-  "content": {
-    "response_content": "The remote agent's response...",
-    "a2a_task_id": "task-abc123",
-    "a2a_context_id": "ctx-def456",
-    "a2a_request": { ... },
-    "a2a_response": { ... }
+  "content": { "message": "The remote agent's response..." },
+  "attributes": {
+    "a2a_metadata": {
+      "a2a:task_id": "task-abc123",
+      "a2a:context_id": "ctx-def456",
+      "a2a:request": { ... },
+      "a2a:response": { "message": "The remote agent's response..." }
+    }
   }
 }
 ```
@@ -2433,9 +2437,7 @@ app = App(
 ```
 
 ```text title="my_bq_agent/requirements.txt"
-google-adk[bigquery]
-google-cloud-bigquery-storage
-pyarrow
+google-adk[bigquery-analytics]>=2.7.0
 opentelemetry-api
 opentelemetry-sdk
 ```
@@ -2537,10 +2539,8 @@ remote_app = client.agent_engines.create(
         "display_name": "My BQ Analytics Agent",
         "staging_bucket": STAGING_BUCKET,
         "requirements": [
-            "google-adk[bigquery]",
+            "google-adk[bigquery-analytics]>=2.7.0",
             "google-cloud-aiplatform[agent_engines]",
-            "google-cloud-bigquery-storage",
-            "pyarrow",
             "opentelemetry-api",
             "opentelemetry-sdk",
         ],
@@ -2553,9 +2553,10 @@ print(f"Deployed agent: {remote_app.api_resource.name}")
 
 배포 후 BigQuery 테이블에 이벤트가 표시되지 않으면 다음을 확인하세요.
 
-1. **ADK 버전 확인:** requirements에 `google-adk>=1.24.0`이 있는지 확인합니다.
-   이전 버전은 서버리스 런타임이 프로세스를 중단하기 전에 보류 이벤트를 flush하지
-   않습니다.
+1. **ADK 버전 및 엑스트라 확인:** requirements에
+   `google-adk[bigquery-analytics]>=2.7.0`이 있는지 확인하세요. 이 엑스트라는
+   플러그인에 필요한 Storage Write API, Cloud Storage 및 `pyarrow` 종속 항목을
+   설치합니다.
 
 2. **디버그 로깅 활성화:** 별도 경고 없이 숨겨진 오류를 확인하려면 `agent.py` 상단에 다음을
    추가합니다.
@@ -2603,9 +2604,9 @@ Python 플러그인은 키 이름을 소문자로 정규화하고 하이픈을 �
 
 Python은 **`temp:`** 상태 값을 `[REDACTED]`로 바꿉니다. Go는 로깅 전에 `state_delta`에서 최상위 소문자 **`temp:`** 항목을 제거하며 아무것도 남지 않으면 `STATE_DELTA` 행을 내보내지 않습니다. 구조화된 콘텐츠 및 속성의 기타 **`temp:`** 값은 `[REDACTED]`로 바뀝니다. `secret:` 접두사는 특별한 의미가 없습니다. 호출 로컬 민감한 상태에는 `temp:`를 사용하거나, 애플리케이션별 상태 값이 로깅에 도달하기 전에 정제하세요. 커스텀 콘텐츠 포맷터는 상태 속성을 수정하지 않습니다.
 
-!!! warning "수정 안내: 세션 상태에서는 `temp:`만 수정됩니다"
+!!! warning "이전 안내 정정"
 
-    이전 문서에서는 `secret:` 접두사가 붙은 키도 수정된다고 잘못 명시되었습니다. 플러그인은 `temp:` 접두사만 일치시킵니다. 세션 상태에 `secret:`(예: `secret:token`) 아래에 시크릿을 저장하는 경우 커스텀 `content_formatter`로 마스킹하지 않는 한 일반 텍스트로 로깅됩니다. 해당 안내를 신뢰했던 경우 기존 `agent_events` 테이블에서 `temp:`가 아닌 키 아래에 기록된 값이 있는지 감사하세요.
+    이 페이지의 이전 버전에서는 `secret:` 상태 접두사가 자동으로 수정된다고 잘못 안내했습니다. ADK는 `app:`, `user:`, `temp:` 상태 범위만 정의하며 플러그인은 `temp:`만 수정합니다. 해당 안내에 의존한 경우 기존 `agent_events` 테이블에서 `temp:`가 아닌 키 아래에 기록된 값이 있는지 감사하세요.
 
 플러그인은 또한 `error_message`, 에이전트 및 실행 트레이스백, 외부 URI에서 자격 증명 패턴을 정제합니다. 여기에는 인증 헤더, bearer 및 basic 자격 증명, 서명된 URL 쿼리 매개변수, 위의 민감한 이름을 사용하는 키/값 조각이 포함됩니다. 안전하게 다시 작성할 수 없는 인코딩된 자격 증명 구문은 fail-closed(차단) 처리됩니다.
 
@@ -3052,7 +3053,11 @@ Python은 **`temp:`** 상태 값을 `[REDACTED]`로 바꿉니다. Go는 로깅 �
 - **내부 span 추적, OTel span 내보내기 없음.** 플러그인은 16자리 16진수 `span_id` 값의 자체 내부 스택에서 부모-자식 계층 구조를 추적합니다. Python 및 Java에서는 주변 OTel span이 활성화되어 있을 때 루트 호출 span이 해당 ID를 재사용하며(러너의 호출 span과 일치시킴), Go에서는 플러그인이 항상 자체 16자리 16진수 루트 `span_id`를 생성하고 주변 OTel span ID를 `parent_span_id`에 기록합니다. 하위 BQAA span은 내부적으로 생성됩니다. 구성된 OpenTelemetry `TracerProvider`에서 `tracer.start_span(...)`을 호출하지 **않으므로**, 계측이 구성된 내보내기 도구(exporter)에 전달되지 않습니다. 이는 Agent Engine 원격 분석(`GOOGLE_CLOUD_AGENT_ENGINE_ENABLE_TELEMETRY=true`)이 활성화되어 있거나 호스트 프로세스에 다른 Cloud Trace 내보내기 도구를 연결할 때 Cloud Trace에 중복 span이 발생하는 것을 방지합니다. 동일한 내부 ID 전용 span 추적이 Go 플러그인 및 Java 플러그인(v1.7.0+)에도 적용됩니다. 이전 Java 빌드는 프레임워크 span 옆에 중복으로 나타날 수 있는 플러그인 소유 OpenTelemetry span을 생성했습니다.
 - **주변 OTel span이 있는 경우 `trace_id` 상속.** 주변 런타임이 Agent Engine의 호출 span, ADK `Runner` 호출 span(Python 및 Java) 또는 에이전트 실행 전에 시작한 임의의 span과 같은 OTel span을 이미 시작한 경우, 플러그인은 해당 `trace_id`를 읽어 모든 BigQuery 행에 스탬프합니다. 따라서 BigQuery 행은 공유된 `trace_id`를 통해 기존 Cloud Trace 트레이스와 깔끔하게 조인됩니다.
 - **주변 span이 없는 경우 폴백.** 활성 주변 OTel span이 없는 경우(예: 호스트 측 트레이서가 구성되지 않은 비 Agent Engine 배포) Python은 호출당 무작위 32자리 16진수 `trace_id`를 생성합니다. 주변 span이 없을 때 Go는 `invocation_id`가 비어 있으면 무작위 32자리 16진수 `trace_id`를 생성하고, 그렇지 않으면 플러그인당 무작위 시드와 호출 ID에 대해 SHA-256을 사용하여 해당 플러그인 인스턴스 내에서 안정적인 32자리 16진수 ID를 생성합니다. Java는 `trace_id`로 ADK 호출 ID로 폴백하므로 외부 트레이서 설정 없이도 BigQuery에서 부모-자식 계층 구조가 항상 보존됩니다.
-- **부모-자식 관계가 명시적으로 보존됨.** 플러그인의 내부 스택은 각 하위 작업(`LLM_REQUEST`, `TOOL_STARTING` 등)이 올바른 호출 또는 에이전트 수준 `span_id`를 `parent_span_id`로 참조하도록 보장합니다.
+- **`TracerProvider`는 필수가 아닙니다.** 호스트 프로세스에서 OpenTelemetry `TracerProvider`를 구성하는 것은 선택 사항입니다. 이는 플러그인의 `trace_id`를 기존 주변 span에서 가져오려는 경우(예: 비 ADK 서비스의 원격 분석과 상관관계를 지정하려는 경우)에만 중요합니다. 플러그인은 자체 부기(bookkeeping)를 위해 더 이상 provider가 필요하지 않습니다.
+
+!!! info "플러그인을 통해 OTel 내보내기 도구(exporter)에 데이터를 공급하던 경우"
+
+    일부 이전 구성에서는 OpenTelemetry span 방출을 위한 보조 채널로 BQAA 플러그인을 사용했지만, 해당 경로는 의도적으로 제거되었습니다. 대신 호스트 애플리케이션에서 OTel 계측을 구성하세요(Agent Engine은 이를 자동으로 연결하며, 로컬 배포에서는 ADK 자체 프레임워크 계측이나 명시적인 `TracerProvider`를 사용하세요). 플러그인의 BigQuery 행은 계속해서 `trace_id`를 통해 트레이스와 조인됩니다.
 
 ### 공개 메서드
 
@@ -3067,6 +3072,16 @@ Python은 **`temp:`** 상태 값을 `[REDACTED]`로 바꿉니다. Go는 로깅 �
     - **`await plugin.create_analytics_views()`**: 이벤트 유형별 모든 분석 뷰를 수동으로 (재)생성합니다. 스키마 업그레이드 후 또는 뷰를 새로고침해야 할 때 유용합니다.
     - **`await plugin.create_eval_views()`** (Python v2.13.0+): `create_eval_views=False`인 경우에도 에이전트 평가 뷰(`{view_prefix}_eval_session` 및 `{view_prefix}_eval_turn`)를 수동으로 (재)생성합니다. 자세한 내용은 [에이전트 평가 뷰](#agent-evaluation-views)를 참고하세요.
     - **`plugin.get_drop_stats()`**: 원인별 전송 손실 및 콘텐츠 정제 인시던트 수의 스냅샷을 반환합니다. 자세한 내용은 [드롭된 이벤트 관측 가능성](#dropped-event-observability)을 참고하세요.
+    - **비동기 컨텍스트 매니저**: 플러그인은 자동 시작 및 종료를 위해 `async with`를 지원합니다.
+
+        ```python
+        async with BigQueryAgentAnalyticsPlugin(
+            project_id=PROJECT_ID, dataset_id=DATASET_ID
+        ) as plugin:
+            # plugin is initialized and ready to use
+            ...
+        # plugin.shutdown() is called automatically on exit
+        ```
 
 === "Go"
 

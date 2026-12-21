@@ -9,7 +9,7 @@ hide:
 
 === "Python"
 
-    ## 가상 환경 생성 및 활성화
+    **가상 환경 생성 및 활성화**
 
     [venv](https://docs.python.org/3/library/venv.html)를 사용하여 가상 Python 환경을 만드는 것이 좋습니다.
 
@@ -30,7 +30,7 @@ hide:
     .venv\Scripts\Activate.ps1
     ```
 
-    ### ADK 설치
+    **ADK 설치**
 
     ```bash
     pip install google-adk
@@ -44,7 +44,7 @@ hide:
 
 === "TypeScript"
 
-    ### ADK 및 ADK DevTools 설치
+    **ADK 및 ADK DevTools 설치**
 
     ```bash
     npm install @google/adk @google/adk-devtools
@@ -160,8 +160,3 @@ hide:
     ```
 
     KSP 프로세서는 함수 도구를 등록하는 데 사용되는 `@Tool` 애너테이션용 코드를 생성합니다. 전체 프로젝트 설정은 [Kotlin 빠른 시작](/ko/get-started/kotlin/)을 참고하세요.
-
-
-## 다음 단계
-
-* [**시작하기**](/ko/get-started/) 가이드를 따라 첫 번째 에이전트를 만들어 보세요.

@@ -21,6 +21,12 @@
     3. `__init__.py`는 에이전트 디렉토리 내에 있으며 `from . import agent`를 포함합니다.
     4. `requirements.txt` 파일이 에이전트 디렉토리에 있습니다.
 
+=== "TypeScript"
+
+    1. 에이전트 코드는 프로젝트 디렉토리 내의 `agent.ts`라는 파일에 있습니다.
+    2. 에이전트 변수는 `rootAgent`로 이름이 지정되고 export됩니다.
+    3. `@google/adk` 및 기타 종속성이 포함된 `package.json` 파일이 에이전트 디렉토리에 있습니다.
+
 === "Go"
 
     1. 애플리케이션의 진입점(메인 패키지 및 main() 함수)은 단일 Go 파일에 있습니다. main.go를 사용하는 것이 강력한 규칙입니다.
@@ -48,27 +54,16 @@ export GOOGLE_CLOUD_LOCATION=us-central1 # 또는 선호하는 위치
 export GOOGLE_GENAI_USE_ENTERPRISE=True
 ```
 
-_( `your-project-id`를 실제 GCP 프로젝트 ID로 바꿉니다.)_
-
 ADK 에이전트에서 Google Cloud에 연결하는 자세한 방법은 [Google Cloud에 연결](/ko/get-started/google-cloud/)을 참고하세요.
-
-또는 AI Studio의 API 키를 사용할 수도 있습니다.
-
-```bash
-export GOOGLE_CLOUD_PROJECT=your-project-id
-export GOOGLE_CLOUD_LOCATION=us-central1 # 또는 선호하는 위치
-export GOOGLE_GENAI_USE_ENTERPRISE=FALSE
-export GOOGLE_API_KEY=your-api-key
-```
-*( `your-project-id`를 실제 GCP 프로젝트 ID로, `your-api-key`를 AI Studio의 실제 API 키로 바꿉니다.)*
 
 ## 사전 요구사항
 
-1. Google Cloud 프로젝트가 있어야 합니다. 다음 정보를 알아야 합니다.
-    1. 프로젝트 이름(예: "my-project")
-    1. 프로젝트 위치(예: "us-central1")
-    1. 서비스 계정(예: "1234567890-compute@developer.gserviceaccount.com")
-    1. GOOGLE_API_KEY
+Google Cloud 프로젝트가 있어야 합니다. 다음 정보를 알아야 합니다.
+
+  1. 프로젝트 이름(예: "my-project")
+  2. 프로젝트 위치(예: "us-central1")
+  3. 서비스 계정(예: "1234567890-compute@developer.gserviceaccount.com")
+  4. GOOGLE_API_KEY
 
 또한 Google Cloud CLI(`gcloud`)가 설치되어 있어야 합니다.
 
@@ -249,7 +244,8 @@ ADK 에이전트 워크플로를 Google Cloud Run에 배포할 때 다음 콘텐
         # main.py가 있는 디렉토리 가져오기
         AGENT_DIR = os.path.dirname(os.path.abspath(__file__))
         # 예시 세션 서비스 URI (예: SQLite)
-        SESSION_SERVICE_URI = "sqlite:///./sessions.db"
+        # 참고: DatabaseSessionService는 비동기 드라이버가 필요하므로 'sqlite' 대신 'sqlite+aiosqlite'를 사용하세요
+        SESSION_SERVICE_URI = "sqlite+aiosqlite:///./sessions.db"
         # CORS에 허용된 출처 예시
         ALLOWED_ORIGINS = ["http://localhost", "http://localhost:8080", "*"]
         # 웹 인터페이스를 제공하려면 web=True로 설정하고, 그렇지 않으면 False로 설정합니다.
@@ -280,9 +276,9 @@ ADK 에이전트 워크플로를 Google Cloud Run에 배포할 때 다음 콘텐
     2. 필요한 Python 패키지를 나열합니다.
 
         ```txt title="requirements.txt"
-google-adk
-# 에이전트에 필요한 다른 종속성을 추가하십시오.
-```
+        google-adk
+        # 에이전트에 필요한 다른 종속성을 추가하십시오.
+        ```
 
     3. 컨테이너 이미지를 정의합니다.
 
@@ -346,6 +342,69 @@ google-adk
     `gcloud`는 Docker 이미지를 빌드하고 Google Artifact Registry에 푸시한 다음 Cloud Run에 배포합니다. 완료 시 배포된 서비스의 URL을 출력합니다.
 
     전체 배포 옵션 목록은 [`gcloud run deploy` 참조 문서](https://cloud.google.com/sdk/gcloud/reference/run/deploy)를 참고하세요.
+
+=== "TypeScript - adk CLI"
+
+    ### adk CLI
+
+    `adk deploy cloud_run` 명령은 에이전트 코드를 Google Cloud Run에 배포합니다.
+
+    Google Cloud로 인증했는지 확인하세요(`gcloud auth login` 및 `gcloud config set project <your-project-id>`).
+
+    #### 환경 변수 설정
+
+    선택 사항이지만 권장됩니다. 환경 변수를 설정하면 배포 명령이 더 깔끔해집니다.
+
+    ```bash
+    # Google Cloud 프로젝트 ID 설정
+    export GOOGLE_CLOUD_PROJECT="your-gcp-project-id"
+
+    # 원하는 Google Cloud 위치 설정
+    export GOOGLE_CLOUD_LOCATION="us-central1" # 예시 위치
+
+    # Cloud Run 서비스 이름 설정 (선택 사항)
+    export SERVICE_NAME="capital-agent-service"
+    ```
+
+    #### 명령어 사용법
+
+    이 배포 명령은 `package.json` 파일이 있는 에이전트 코드 디렉토리에서 실행해야 합니다.
+
+    ##### 최소 명령어
+
+    ```bash
+    npx adk deploy cloud_run \
+    --project=$GOOGLE_CLOUD_PROJECT \
+    --region=$GOOGLE_CLOUD_LOCATION
+    ```
+
+    ##### 선택적 플래그가 있는 전체 명령어
+
+    ```bash
+    npx adk deploy cloud_run \
+    --project=$GOOGLE_CLOUD_PROJECT \
+    --region=$GOOGLE_CLOUD_LOCATION \
+    --service_name=$SERVICE_NAME \
+    --with_ui
+    ```
+
+    ##### 옵션
+
+    * `--project TEXT`: (필수) Google Cloud 프로젝트 ID입니다.
+    * `--region TEXT`: (필수) 배포할 Google Cloud 위치입니다(예: `$GOOGLE_CLOUD_LOCATION`, `us-central1`).
+    * `--service_name TEXT`: (선택 사항) Cloud Run 서비스의 이름입니다(예: `$SERVICE_NAME`). 기본값은 `adk-default-service-name`입니다.
+    * `--port INTEGER`: (선택 사항) ADK API 서버가 컨테이너 내에서 수신 대기할 포트 번호입니다. 기본값은 8000입니다.
+    * `--with_ui`: (선택 사항) 포함된 경우 ADK 개발 UI를 에이전트 API 서버와 함께 배포합니다. 기본적으로 API 서버만 배포됩니다.
+    * `--temp_folder TEXT`: (선택 사항) 배포 프로세스 중에 생성된 중간 파일을 저장할 디렉토리를 지정합니다. 기본값은 시스템의 임시 디렉토리에 있는 타임스탬프가 지정된 폴더입니다. *이 옵션은 일반적으로 문제 해결 시가 아니면 필요하지 않습니다.*
+    * `--help`: 도움말 메시지를 표시하고 종료합니다.
+
+    ##### 인증된 액세스
+    배포 프로세스 중에 다음 메시지가 표시될 수 있습니다: `Allow unauthenticated invocations to [your-service-name] (y/N)?`.
+
+    * 인증 없이 에이전트의 API 엔드포인트에 대한 공개 액세스를 허용하려면 `y`를 입력합니다.
+    * 인증을 요구하려면 `N`을 입력합니다(또는 기본값에 대해 Enter 키를 누름). (예: "에이전트 테스트" 섹션에 표시된 대로 ID 토큰 사용).
+
+    성공적으로 실행되면 명령은 에이전트를 Cloud Run에 배포하고 배포된 서비스의 URL을 제공합니다.
 
 === "Go - adkgo CLI"
 
@@ -467,7 +526,7 @@ google-adk
 
            * 에이전트 정의는 정적 메서드로 제공하거나 선언 시 인라인으로 작성할 수 있습니다.
 
-        `CapitalAgent` 예제의 코드는 [예제](https://github.com/google/blob/main/examples/java/cloud-run/src/main/java/agents/capitalagent/CapitalAgent.java) 저장소에서 참고하세요.
+        `CapitalAgent` 예제의 코드는 [예제](https://github.com/google/adk-docs/blob/main/examples/java/cloud-run/src/main/java/agents/capitalagent/CapitalAgent.java) 저장소에서 참고하세요.
 
     2. pom.xml 파일에 다음 종속성과 플러그인을 추가하세요.
 
@@ -591,11 +650,11 @@ google-adk
     curl -X GET -H "Authorization: Bearer $TOKEN" $APP_URL/list-apps
     ```
 
-    *(필요한 경우 이 출력에 따라 다음 명령에서 `app_name`을 조정합니다. 기본값은 종종 에이전트 디렉토리 이름(예: `capital_agent`)입니다.)*.
+    *필요한 경우 이 출력에 따라 다음 명령에서 `app_name`을 조정합니다. 기본값은 주로 에이전트 디렉토리 이름(예: `capital_agent`)입니다.*
 
     #### 세션 생성 또는 업데이트
 
-    특정 사용자 및 세션에 대한 상태를 초기화하거나 업데이트합니다. `capital_agent`를 실제 앱 이름으로 바꾸고 필요에 따라 사용자/세션 ID를 조정합니다.
+    특정 사용자 및 세션에 대한 상태를 초기화하거나 업데이트합니다. `capital_agent`를 실제 앱 이름으로 바꾸세요. `user_123` 및 `session_abc`는 예시 식별자이며, 원하는 사용자 및 세션 ID로 바꿀 수 있습니다.
 
     ```bash
     curl -X POST -H "Authorization: Bearer $TOKEN" \

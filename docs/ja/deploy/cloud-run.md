@@ -21,6 +21,12 @@
     3. `__init__.py`はエージェントディレクトリ内にあり、`from . import agent`を含んでいます。
     4. `requirements.txt`ファイルはエージェントディレクトリにあります。
 
+=== "TypeScript"
+
+    1. エージェントコードは、プロジェクトディレクトリ内の`agent.ts`というファイルにあります。
+    2. エージェント変数は`rootAgent`という名前でエクスポートされています。
+    3. `@google/adk`およびその他の依存関係を含む`package.json`ファイルがエージェントディレクトリにあります。
+
 === "Go"
 
     1. アプリケーションのエントリポイント (メインパッケージとmain()関数) は単一のGoファイルにあります。main.goを使用することは強力な慣習です。
@@ -48,27 +54,16 @@ export GOOGLE_CLOUD_LOCATION=us-central1 # または任意の場所
 export GOOGLE_GENAI_USE_ENTERPRISE=True
 ```
 
-_(`your-project-id`を実際のGCPプロジェクトIDに置き換えます)_
-
 ADK エージェントから Google Cloud へ接続する方法の詳細については、[Google Cloud への接続](/ja/get-started/google-cloud/)を参照してください。
-
-または、AI StudioのAPIキーを使用することもできます
-
-```bash
-export GOOGLE_CLOUD_PROJECT=your-project-id
-export GOOGLE_CLOUD_LOCATION=us-central1 # または任意の場所
-export GOOGLE_GENAI_USE_ENTERPRISE=FALSE
-export GOOGLE_API_KEY=your-api-key
-```
-*( `your-project-id`を実際のGCPプロジェクトIDに、`your-api-key`をAI Studioの実際のAPIキーに置き換えます)*
 
 ## 前提条件
 
-1. Google Cloudプロジェクトが必要です。次の情報を知っている必要があります。
-    1. プロジェクト名 (例: "my-project")
-    1. プロジェクトの場所 (例: "us-central1")
-    1. サービスアカウント (例: "1234567890-compute@developer.gserviceaccount.com")
-    1. GOOGLE_API_KEY
+Google Cloudプロジェクトが必要です。次の情報を把握しておく必要があります。
+
+  1. プロジェクト名 (例: "my-project")
+  2. プロジェクトの場所 (例: "us-central1")
+  3. サービスアカウント (例: "1234567890-compute@developer.gserviceaccount.com")
+  4. GOOGLE_API_KEY
 
 また、Google Cloud CLI（`gcloud`）がインストールされている必要があります。
 
@@ -250,7 +245,8 @@ ADKエージェントワークフローをGoogle Cloud Runにデプロイする�
         # main.pyが存在するディレクトリを取得
         AGENT_DIR = os.path.dirname(os.path.abspath(__file__))
         # セッションサービスURIの例 (例: SQLite)
-        SESSION_SERVICE_URI = "sqlite:///./sessions.db"
+        # 注: DatabaseSessionService は非同期ドライバーを必要とするため、'sqlite' ではなく 'sqlite+aiosqlite' を使用してください
+        SESSION_SERVICE_URI = "sqlite+aiosqlite:///./sessions.db"
         # CORSの許可されたオリジンの例
         ALLOWED_ORIGINS = ["http://localhost", "http://localhost:8080", "*"]
         # ウェブインターフェースを提供する場合はweb=True、それ以外の場合はFalseに設定
@@ -281,9 +277,9 @@ ADKエージェントワークフローをGoogle Cloud Runにデプロイする�
     2. 必要なPythonパッケージをリストします。
 
         ```txt title="requirements.txt"
-google-adk
-# エージェントに必要なその他の依存関係を追加してください
-```
+        google-adk
+        # エージェントに必要なその他の依存関係を追加してください
+        ```
 
     3. コンテナイメージを定義します。
 
@@ -347,6 +343,69 @@ google-adk
     `gcloud`はDockerイメージをビルドし、Google Artifact Registryにプッシュし、Cloud Runにデプロイします。完了すると、デプロイされたサービスのURLが出力されます。
 
     デプロイオプションの完全なリストについては、[`gcloud run deploy`リファレンスドキュメント](https://cloud.google.com/sdk/gcloud/reference/run/deploy)を参照してください。
+
+=== "TypeScript - adk CLI"
+
+    ### adk CLI
+
+    `adk deploy cloud_run`コマンドは、エージェントコードをGoogle Cloud Runにデプロイします。
+
+    Google Cloudで認証されていることを確認してください (`gcloud auth login` および `gcloud config set project <your-project-id>`)。
+
+    #### 環境変数の設定
+
+    オプションですが推奨: 環境変数を設定すると、デプロイコマンドがより簡潔になります。
+
+    ```bash
+    # Google CloudプロジェクトIDを設定
+    export GOOGLE_CLOUD_PROJECT="your-gcp-project-id"
+
+    # 希望のGoogle Cloudロケーションを設定
+    export GOOGLE_CLOUD_LOCATION="us-central1" # 例のロケーション
+
+    # Cloud Runサービスの名称を設定 (オプション)
+    export SERVICE_NAME="capital-agent-service"
+    ```
+
+    #### コマンドの使用法
+
+    このデプロイコマンドは、`package.json`ファイルがあるエージェントコードのディレクトリから実行してください。
+
+    ##### 最小限のコマンド
+
+    ```bash
+    npx adk deploy cloud_run \
+    --project=$GOOGLE_CLOUD_PROJECT \
+    --region=$GOOGLE_CLOUD_LOCATION
+    ```
+
+    ##### オプションのフラグ付きの完全なコマンド
+
+    ```bash
+    npx adk deploy cloud_run \
+    --project=$GOOGLE_CLOUD_PROJECT \
+    --region=$GOOGLE_CLOUD_LOCATION \
+    --service_name=$SERVICE_NAME \
+    --with_ui
+    ```
+
+    ##### オプション
+
+    * `--project TEXT`: (必須) Google CloudプロジェクトIDです。
+    * `--region TEXT`: (必須) デプロイするGoogle Cloudのロケーション (例: `$GOOGLE_CLOUD_LOCATION`、`us-central1`) です。
+    * `--service_name TEXT`: (オプション) Cloud Runサービスの名前 (例: `$SERVICE_NAME`) です。デフォルトは`adk-default-service-name`です。
+    * `--port INTEGER`: (オプション) ADK APIサーバーがコンテナ内でリッスンするポート番号です。デフォルトは8000です。
+    * `--with_ui`: (オプション) 含めると、ADK開発UIがエージェントAPIサーバーとともにデプロイされます。デフォルトでは、APIサーバーのみがデプロイされます。
+    * `--temp_folder TEXT`: (オプション) デプロイプロセス中に生成される中間ファイルを保存するディレクトリを指定します。デフォルトは、システムの一時ディレクトリ内のタイムスタンプ付きフォルダーです。*このオプションは、問題のトラブルシューティングが必要な場合を除き、通常は必要ありません。*
+    * `--help`: ヘルプメッセージを表示して終了します。
+
+    ##### 認証アクセス
+    デプロイプロセス中に、「`Allow unauthenticated invocations to [your-service-name] (y/N)?`」というプロンプトが表示される場合があります。
+
+    * 認証なしでエージェントのAPIエンドポイントへの公開アクセスを許可するには`y`を入力します。
+    * 認証を要求するには`N`を入力します (またはデフォルトの場合はEnterを押します)。(例: 「エージェントのテスト」セクションで示すように、IDトークンを使用します)。
+
+    正常に実行されると、コマンドはエージェントをCloud Runにデプロイし、デプロイされたサービスのURLを提供します。
 
 === "Go - adkgo CLI"
 
@@ -468,7 +527,7 @@ google-adk
 
            * エージェントの定義は、静的メソッドで公開することも、宣言時にインラインで記述することもできます。
 
-        `CapitalAgent`のコード例は、[examples](https://github.com/google/blob/main/examples/java/cloud-run/src/main/java/agents/capitalagent/CapitalAgent.java)リポジトリを参照してください。
+        `CapitalAgent`のコード例は、[examples](https://github.com/google/adk-docs/blob/main/examples/java/cloud-run/src/main/java/agents/capitalagent/CapitalAgent.java)リポジトリを参照してください。
 
     2. pom.xmlファイルに次の依存関係とプラグインを追加してください。
 

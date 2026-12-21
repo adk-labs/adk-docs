@@ -6,26 +6,7 @@
 
 ## Google Cloud 설정
 
-Google Cloud에 맞게 환경이 구성되어 있는지 확인하세요. 자세한 내용은 [Google Cloud에 연결](/ko/get-started/google-cloud/) 가이드를 참고하세요.
-
-1. **인증:** ADC(애플리케이션 기본 사용자 인증 정보)를 사용합니다.
-
-    ```shell
-    gcloud auth application-default login
-    ```
-
-2. **환경 변수:** 프로젝트와 리전을 설정합니다.
-
-    ```shell
-    export GOOGLE_CLOUD_PROJECT="YOUR_PROJECT_ID"
-    export GOOGLE_CLOUD_LOCATION="YOUR_VERTEX_AI_LOCATION" # e.g., us-central1
-    ```
-
-3. **Google Cloud 백엔드 활성화:** `google-genai` 라이브러리가 Google Cloud를 대상으로 동작하도록 다음 환경 변수를 설정합니다.
-
-    ```shell
-    export GOOGLE_GENAI_USE_ENTERPRISE=TRUE
-    ```
+Google Cloud 호스팅 모델 및 서비스에 ADK 에이전트를 연결하는 자세한 방법은 [Google Cloud에 연결](/ko/get-started/google-cloud/) 가이드를 참고하세요.
 
 ## Model Garden 배포
 
@@ -145,21 +126,21 @@ Anthropic과 같은 일부 제공업체는 Google Cloud를 통해 모델을 직�
     <span class="lst-supported">ADK에서 지원</span><span class="lst-python">Python v0.1.0</span><span class="lst-java">Java v0.1.0</span>
 </div>
 
-Google Cloud는 MaaS(Model-as-a-Service)를 통해 Meta Llama와 같은 엄선된 오픈 소스 모델을 제공합니다. 이러한 모델은 관리형 API를 통해 액세스할 수 있으므로 기본 인프라를 관리하지 않고도 배포하고 확장할 수 있습니다. 사용 가능한 옵션의 전체 목록은 [Google Cloud open models for MaaS](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/maas/use-open-models#open-models) 설명서를 참고하세요.
+Google Cloud는 MaaS(Model-as-a-Service)를 통해 Meta Llama와 같은 엄선된 오픈 소스 모델을 제공합니다. 이러한 모델은 관리형 API를 통해 액세스할 수 있으므로 기본 인프라를 관리하지 않고도 배포하고 확장할 수 있습니다. 사용 가능한 옵션의 전체 목록은 [Google Cloud open models for MaaS](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/maas/use-open-models#open-models) 문서를 참고하세요.
 
 === "Python"
 
     [LiteLLM](https://docs.litellm.ai/) 라이브러리를 사용하여 Google Cloud MaaS에서 Meta의 Llama와 같은 오픈 모델에 액세스할 수 있습니다.
 
-    **통합 방법:** `LiteLlm` 래퍼 클래스를 인스턴스화하여 `LlmAgent`의 `model` 매개변수로 설정합니다. ADK에서 LiteLLM을 사용하는 방법은 [LiteLLM model connector for ADK agents](/agents/models/litellm/#litellm-model-connector-for-adk-agents) 문서를 참고하세요.
+    **통합 방법:** `LiteLlm` 래퍼 클래스를 사용하고 `LlmAgent`의 `model` 매개변수로 설정합니다. ADK에서 LiteLLM을 사용하는 방법은 [ADK 에이전트를 위한 LiteLLM 모델 커넥터](/ko/agents/models/litellm/#litellm-model-connector-for-adk-agents) 문서를 참고하세요.
 
     **설정:**
 
     1. **Google Cloud 환경:** 통합 Google Cloud 설정(ADC, 환경 변수, `GOOGLE_GENAI_USE_ENTERPRISE=TRUE`)이 완료되었는지 확인합니다.
 
-    2. **LiteLLM 설치:**
+    2. **LiteLLM 설치:** ADK에는 `litellm>=1.84`가 필요합니다.
             ```shell
-            pip install litellm
+            pip install "litellm>=1.84"
             ```
 
     **예시:**

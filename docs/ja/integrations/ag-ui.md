@@ -2,30 +2,58 @@
 catalog_title: AG-UI
 catalog_description: ストリーミング、状態同期、エージェント型アクション対応の対話型チャット UI を構築します
 catalog_icon: /integrations/assets/ag-ui.png
-catalog_tags: []
 ---
-# AG-UI と CopilotKit でチャット体験を構築する
+
+# ADK 向け AG-UI ユーザーインターフェース
 
 <div class="language-support-tag">
   <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python</span><span class="lst-typescript">TypeScript</span><span class="lst-go">Go</span><span class="lst-java">Java</span>
 </div>
 
-リッチで応答性の高いインターフェースを通じてユーザーがエージェントと対話できるようにしたいと思っても、ストリーミングイベントやクライアントの状態管理に対応した UI をゼロから構築するには多大な労力がかかります。[AG-UI](https://docs.ag-ui.com/) はまさにその課題を解決するために設計された、エージェントに直接接続できるリッチなユーザーインターフェースプロトコルです。
+リッチで応答性の高い UI を備えた本格的なアプリケーションに ADK エージェントを組み込めます。
+[AG-UI](https://docs.ag-ui.com/) は、エージェントとユーザー間のストリーミングイベント、
+クライアント状態、双方向通信を処理するオープンプロトコルです。
 
-[AG-UI](https://github.com/ag-ui-protocol/ag-ui) は、モバイルから Web、さらにはコマンドラインまで、幅広い技術スタックでリッチクライアントを構築するための一貫したインターフェースを提供します。AG-UI をサポートするクライアントには次のようなものがあります。
+[AG-UI](https://github.com/ag-ui-protocol/ag-ui) は、モバイルから Web、さらにはコマンドラインまで、
+幅広い技術スタックでリッチクライアントを構築するための一貫したインターフェースを提供します。
+AG-UI をサポートするクライアントには次のようなものがあります。
 
 - [CopilotKit](https://copilotkit.ai) は、エージェントを Web アプリケーションと緊密に統合するためのツールとコンポーネントを提供します。
 - [Kotlin](https://github.com/ag-ui-protocol/ag-ui/tree/main/sdks/community/kotlin)、[Java](https://github.com/ag-ui-protocol/ag-ui/tree/main/sdks/community/java)、[Go](https://github.com/ag-ui-protocol/ag-ui/tree/main/sdks/community/go/example/client) 向けのクライアント、および TypeScript による [CLI 実装](https://github.com/ag-ui-protocol/ag-ui/tree/main/apps/client-cli-example/src)
 
-このチュートリアルでは、CopilotKit を使用して ADK エージェントをバックエンドに持つサンプルアプリを作成し、AG-UI がサポートする主な機能を紹介します。
+このチュートリアルでは、CopilotKit を使用して ADK エージェントをバックエンドに持つサンプルアプリを作成し、
+AG-UI がサポートする主な機能を紹介します。
 
 ## クイックスタート
 
 まず、ADK エージェントとシンプルな Web クライアントを備えたサンプルアプリケーションを作成しましょう。
 
-```
-npx create-ag-ui-app@latest --adk
-```
+1. アプリを作成します。
+
+    ```bash
+    npx copilotkit@latest create -f adk
+    ```
+
+2. Google API キーを設定します。
+
+    ```bash
+    export GOOGLE_API_KEY="your-api-key"
+    ```
+
+3. 依存関係をインストールして実行します。
+
+    ```bash
+    npm install && npm run dev
+    ```
+
+このコマンドで 2 つのサーバーが起動します。
+
+- **http://localhost:3000** - Web UI（ブラウザでこの URL を開いてください）
+- **http://localhost:8000** - ADK エージェント API（バックエンド専用）
+
+ブラウザで [http://localhost:3000](http://localhost:3000) を開き、エージェントとチャットしてみてください。
+
+## 機能
 
 ### チャット
 
@@ -36,33 +64,33 @@ npx create-ag-ui-app@latest --adk
   clickOutsideToClose={false}
   defaultOpen={true}
   labels={{
-    title: "ポップアップアシスタント",
-    initial: "👋 こんにちは！エージェントとチャットしています。このエージェントには、開始に役立ついくつかのツールが付属しています..."
+    title: "Popup Assistant",
+    initial: "👋 Hi, there! You're chatting with an agent. This agent comes with a few tools to get you started..."
   }}
 />
 ```
 
 チャット UI の詳細については、[CopilotKit のドキュメント](https://docs.copilotkit.ai/adk/agentic-chat-ui)をご覧ください。
 
-### ツールベースの生成 UI（ツールのレンダリング）
+### 生成 UI
 
-AG-UI を使用すると、ツールの情報を生成 UI（Generative UI）と共有してユーザーに表示できます。
+AG-UI を使用すると、ツール情報を生成 UI（Generative UI）と共有してユーザーに表示できます。
 
 ```tsx title="src/app/page.tsx"
-useCopilotAction({
-  name: "get_weather",
-  description: "指定された場所の天気を取得します。",
-  available: "disabled",
-  parameters: [
-    { name: "location", type: "string", required: true },
-  ],
-  render: ({ args }) => {
-    return <WeatherCard location={args.location} themeColor={themeColor} />
+useRenderToolCall(
+  {
+    name: "get_weather",
+    description: "Get the weather for a given location.",
+    parameters: [{ name: "location", type: "string", required: true }],
+    render: ({ args }) => {
+      return <WeatherCard location={args.location} themeColor={themeColor} />;
+    },
   },
-});
+  [themeColor],
+);
 ```
 
-ツールベースの生成 UI の詳細については、[CopilotKit のドキュメント](https://docs.copilotkit.ai/adk/generative-ui/tool-based)をご覧ください。
+生成 UI の詳細については、[CopilotKit のドキュメント](https://docs.copilotkit.ai/adk/generative-ui)をご覧ください。
 
 ### 共有状態
 
@@ -73,7 +101,7 @@ const { state, setState } = useCoAgent<AgentState>({
   name: "my_agent",
   initialState: {
     proverbs: [
-      "CopilotKitは新しいかもしれませんが、スライスされたパン以来の最高の発明です。",
+      "A journey of a thousand miles begins with a single step.",
     ],
   },
 })
@@ -81,18 +109,12 @@ const { state, setState } = useCoAgent<AgentState>({
 
 共有状態の詳細については、[CopilotKit のドキュメント](https://docs.copilotkit.ai/adk/shared-state)をご覧ください。
 
-### 試してみる
-
-```
-npm install && npm run dev
-```
-
 ## リソース
 
 AG-UI を使用して UI に組み込めるその他の機能については、CopilotKit のドキュメントを参照してください。
 
 - [Display Components](https://docs.copilotkit.ai/google-adk/generative-ui/display)
-- [ヒューマンインザループ（Human in the Loop）](https://docs.copilotkit.ai/adk/human-in-the-loop/agent)
+- [ヒューマンインザループ（Human in the Loop）](https://docs.copilotkit.ai/adk/human-in-the-loop)
 - [フロントエンドアクション](https://docs.copilotkit.ai/adk/frontend-actions)
 
 または、[AG-UI Dojo](https://dojo.ag-ui.com) で実際に試してみてください。

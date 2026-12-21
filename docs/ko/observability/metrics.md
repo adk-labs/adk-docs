@@ -35,7 +35,7 @@ ADK의 메트릭 접근 방식은 가볍고 표준화되어 있으며, 선택한
 라이프사이클, 워크플로 단계, 도구 실행을 자동으로 계측합니다. 다음 핵심 메트릭이
 방출됩니다.
 
-| 메트릭 이름 | 유형 | 설명 | 주요 속성(차원) |
+| 메트릭 이름 | 타입 | 설명 | 주요 속성(차원) |
 | :--- | :--- | :--- | :--- |
 | **`gen_ai.invoke_agent.duration`** | Histogram (seconds) | 에이전트가 프롬프트를 처리하고 응답을 반환하는 데 걸린 총 시간입니다. | `gen_ai.agent.name`, `error.type` |
 | **`gen_ai.invoke_workflow.duration`** | Histogram (seconds) | 워크플로를 실행하는 데 걸린 시간입니다. | `gen_ai.operation.name`, `gen_ai.workflow.name`, `gen_ai.workflow.nested` (중첩 워크플로만 해당), `error.type` |
@@ -72,7 +72,7 @@ run_config = RunConfig(
 
 8개의 `invoke_workflow` 행은 한 가지 추가 사항이 필요합니다: Agent Runtime에서는 기본값이고 그 외 환경에서는 꺼져 있는 텔레메트리 스키마 v2입니다. 다른 환경에서는 `ADK_TELEMETRY_SCHEMA_VERSION_OPT_IN=2`를 설정해야 하며, 그렇지 않으면 해당 행은 비어 있게 됩니다. `invoke_agent` 행은 영향을 받지 않으며, `Workflow` 엔진으로 구축된 앱은 두 버전 모두에서 노드별 데이터 포인트를 기록합니다.
 
-| 메트릭 이름 | 유형 | 설명 | 주요 속성(차원) |
+| 메트릭 이름 | 타입 | 설명 | 주요 속성(차원) |
 | :--- | :--- | :--- | :--- |
 | **`adk.experimental.invoke_agent.input_tokens`** | Histogram (tokens) | 서버 측 도구 결과 및 캐시된 프롬프트 토큰을 포함하여, 단일 에이전트 호출에 걸쳐 합산된 입력(프롬프트) 토큰입니다. | `gen_ai.agent.name` |
 | **`adk.experimental.invoke_agent.output_tokens`** | Histogram (tokens) | 추론 토큰 및 도구 호출 생성에 사용된 토큰을 포함하여, 단일 에이전트 호출에 걸쳐 합산된 출력(완성) 토큰입니다. | `gen_ai.agent.name` |
@@ -164,6 +164,10 @@ maybe_set_otel_providers([gcp_exporters])
 ### Kotlin 프로그래밍 방식 설정
 
 Kotlin에서 ADK는 표준 `GlobalOpenTelemetry`를 사용하여 메트릭을 관리합니다. OpenTelemetry SDK에 `MeterProvider`를 구성하면 메트릭 수집을 활성화할 수 있습니다.
+
+#### OTLP 내보내기 설정
+
+메트릭을 활성화하고 OpenTelemetry Collector로 내보내려면 적절한 메트릭 exporter로 OpenTelemetry SDK를 구성하세요.
 
 ```kotlin
 --8<-- "examples/kotlin/snippets/observability/SetupExample.kt:full_example"

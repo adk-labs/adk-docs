@@ -1,20 +1,20 @@
 # ADK エージェント用の Google Gemini モデル
 
 <div class="language-support-tag">
-  <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python v0.1.0</span><span class="lst-typescript">Typescript v0.2.0</span><span class="lst-go">Go v0.1.0</span><span class="lst-java">Java v0.2.0</span><span class="lst-kotlin">Kotlin v0.1.0</span>
+  <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python v0.1.0</span><span class="lst-typescript">TypeScript v0.2.0</span><span class="lst-go">Go v0.1.0</span><span class="lst-java">Java v0.2.0</span><span class="lst-kotlin">Kotlin v0.1.0</span>
 </div>
 
-ADK は、幅広い機能を備えた Google Gemini シリーズの生成 AI モデルをサポートしています。
-[コード実行](/ja/tools/gemini-api/code-execution/)、
-[Google Search](/ja/tools/gemini-api/google-search/)、
+ADK は、幅広い機能を備えた強力な Google Gemini シリーズの生成 AI モデルをサポートしています。
+[コード実行](/ja/integrations/code-execution/)、
+[Google Search](/ja/integrations/google-search/)、
 [コンテキストキャッシュ](/ja/context/caching/)、
-[コンピュータ使用](/ja/tools/gemini-api/computer-use/)、
+[コンピュータ使用](/ja/integrations/computer-use/)、
 [Interactions API](#interactions-api)、
-および [Gemini Decisions API](#decisions-api) などの豊富な Gemini 機能を利用できます。
+および [Gemini Decisions API](#decisions-api) などの多くの Gemini 機能をサポートします。
 
 ## はじめに
 
-以下のコード例は、エージェントで Gemini モデルを使用する基本実装を示します。
+以下のコード例は、エージェントで Gemini モデルを使用する基本的な実装を示しています。
 
 === "Python"
 
@@ -71,131 +71,114 @@ ADK は、幅広い機能を備えた Google Gemini シリーズの生成 AI モ
             .build();
     ```
 
+=== "Kotlin"
+
+    ```kotlin
+    import com.google.adk.kt.agents.Instruction
+    import com.google.adk.kt.agents.LlmAgent
+    import com.google.adk.kt.models.Gemini
+
+    // --- Example using a stable Gemini Flash model ---
+    val agentGeminiFlash = LlmAgent(
+        // Use the latest stable Flash model identifier
+        name = "gemini_flash_agent",
+        model = Gemini(name = "gemini-flash-latest"),
+        instruction = Instruction("You are a fast and helpful Gemini assistant."),
+        // ... other agent parameters
+    )
+    ```
+
 ??? note "注: Gemini モデルセレクタ `gemini-flash-latest`"
 
     ADK ドキュメントのほとんどのコード例では、利用可能な最新の Gemini Flash
     バージョンを選択するために `gemini-flash-latest` を使用しています。ただし、
     `us-central1` のようなリージョンエンドポイントから Gemini にアクセスする場合、
-    この指定文字列は動作しないことがあります。その場合は、[Gemini モデル](https://ai.google.dev/gemini-api/docs/models)
+    この選択文字列は動作しないことがあります。その場合は、[Gemini モデル](https://ai.google.dev/gemini-api/docs/models)
     ページまたは Google Cloud の [Gemini モデル](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/models)
     一覧から、特定のモデルバージョン文字列を使用してください。
 
 ## Gemini モデル認証
 
-このセクションでは、Google AI Studio（迅速な開発）または Google Cloud
-（エンタープライズ用途）による Gemini モデルの認証を説明します。
-これは ADK 内で Google の主要モデルを利用する最も直接的な方法です。
+Gemini API や Google Cloud などのサービスを通じて AI モデルを使用する場合、API キーを提供するかサービスで認証する必要があります。この情報を提供する最も直接的な方法は、環境変数または `.env` ファイルを使用することです。次の例では、Gemini API または Google Cloud で使用するためにエージェントを構成する最も一般的な方法を示します。
 
-**統合方法:** 下記いずれかで認証を完了すると、`LlmAgent` の `model`
-パラメータにモデル識別子文字列を直接渡せるようになります。
+=== "Gemini API"
 
-
-!!! tip
-
-    ADK が Gemini モデルで内部的に使用する `google-genai` ライブラリは、
-    Google AI Studio または Google Cloud のどちらでも接続できます。
-
-    **音声/動画ストリーミングのサポート**
-
-    ADK で音声/動画ストリーミングを使用するには、Live API をサポートする
-    Gemini モデルを使用してください。Gemini Live API をサポートする **モデル ID**
-    は以下を参照してください。
-
-    - [Google AI Studio: Gemini Live API](https://ai.google.dev/gemini-api/docs/models#live-api)
-    - [Google Cloud: Gemini Live API](https://docs.cloud.google.com/gemini/platform/models/live-api)
-
-### Google AI Studio
-
-最もシンプルな方法で、すぐに始める場合に推奨します。
-
-*   **認証方法:** API Key
-*   **セットアップ:**
-    1.  **API キーを取得:** [Google AI Studio](https://aistudio.google.com/apikey) からキーを取得します。
-    2.  **環境変数を設定:** プロジェクトのルートディレクトリに `.env`（Python）
-        または `.properties`（Java）を作成し、次の行を追加します。ADK はこのファイルを自動的に読み込みます。
-
-        ```shell
-        export GOOGLE_GENAI_API_KEY="YOUR_GOOGLE_API_KEY"
-        export GOOGLE_GENAI_USE_ENTERPRISE=FALSE
-        ```
-
-        （または）
-
-        モデル初期化時に `Client` 経由で変数を渡します（後述）。
-
-* **モデル:** 利用可能モデル一覧は
-  [Google AI for Developers](https://ai.google.dev/gemini-api/docs/models) を参照してください。
-
-### Google Cloud
-
-スケーラブルで本番利用向けには Google Cloud を推奨します。
-Google Cloud 上の Gemini はエンタープライズ向け機能、セキュリティ、コンプライアンス制御を提供します。
-開発環境とユースケースに応じて、以下の方法のいずれかで認証します。
-
-Google Cloud 上でホストされているモデルやサービスに ADK エージェントを接続する方法の詳細については、[Google Cloud に接続](/ja/get-started/google-cloud/) ガイドを参照してください。
-
-**事前要件:** [Vertex AI が有効化された](https://console.cloud.google.com/apis/enableflow;apiid=aiplatform.googleapis.com) Google Cloud プロジェクトが必要です。
-
-### **方法 A: ユーザー認証情報（ローカル開発向け）**
-
-1.  **gcloud CLI のインストール:** 公式 [インストール手順](https://cloud.google.com/sdk/docs/install)に従います。
-2.  **ADC でログイン:** このコマンドでブラウザーが開き、ローカル開発のユーザーアカウント認証が行われます。
-    ```bash
-    gcloud auth application-default login
     ```
-3.  **環境変数を設定:**
-    ```shell
-    export GOOGLE_CLOUD_PROJECT="YOUR_PROJECT_ID"
-    export GOOGLE_CLOUD_LOCATION="YOUR_VERTEX_AI_LOCATION" # e.g., us-central1
+    # .env configuration file
+    GOOGLE_API_KEY="PASTE_YOUR_GEMINI_API_KEY_HERE"
     ```
 
-    ライブラリに Google Cloud の使用を明示します。
+=== "Google Cloud"
 
-    ```shell
-    export GOOGLE_GENAI_USE_ENTERPRISE=TRUE
+    ```
+    # .env configuration file
+    GOOGLE_CLOUD_PROJECT=your-project-id
+    GOOGLE_CLOUD_LOCATION=location-code        # example: us-central1
+    GOOGLE_GENAI_USE_ENTERPRISE=True
     ```
 
-4. **モデル:** 利用可能なモデル ID は
-  [Google Cloud ドキュメント](https://cloud.google.com/vertex-ai/generative-ai/docs/learn/models) で確認してください。
+Google Cloud 上でホストされているモデルやサービスに ADK エージェントを接続する方法の詳細については、[Google Cloud に接続](/ja/get-started/google-cloud/)ガイドを参照してください。
 
-### **方法 B: Vertex AI Express Mode**
-[Vertex AI Express Mode](https://cloud.google.com/vertex-ai/generative-ai/docs/start/express-mode/overview)
-は API キー ベースの簡易セットアップで、迅速なプロトタイピングに適しています。
+## 音声および動画ストリーミングのサポート
 
-1.  **Express Mode にサインアップ**して API キーを取得します。
-2.  **環境変数を設定:**
-    ```shell
-    export GOOGLE_API_KEY="PASTE_YOUR_EXPRESS_MODE_API_KEY_HERE"
-    export GOOGLE_GENAI_USE_ENTERPRISE=TRUE
+ADK で音声/動画ストリーミングを使用するには、Live API をサポートする Gemini モデルを使用する必要があります。Gemini Live API をサポートする **モデル ID** は、以下のドキュメントで確認できます。
+
+- [Google AI Studio: Gemini Live API](https://ai.google.dev/gemini-api/docs/models#live-api)
+- [Google Cloud: Gemini Live API](https://docs.cloud.google.com/gemini/platform/models/live-api)
+
+## Gemini Interactions API {#interactions-api}
+
+<div class="language-support-tag">
+  <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python v1.21.0</span>
+</div>
+
+Gemini の [Interactions API](https://ai.google.dev/gemini-api/docs/interactions)
+は、***generateContent*** 推論 API の代替で、ステートフルな会話機能を提供します。
+各リクエストで会話履歴全体を送信する代わりに `previous_interaction_id`
+を用いてやり取りを連結できるため、長い会話ではより効率的に動作します。
+
+次のコードスニペットのように、Gemini モデル設定で
+`use_interactions_api=True` パラメータを設定することで Interactions API を有効にできます。
+
+=== "Python"
+
+    ```python
+    from google.adk.agents.llm_agent import Agent
+    from google.adk.models.google_llm import Gemini
+    from google.adk.tools.google_search_tool import GoogleSearchTool
+
+    root_agent = Agent(
+        model=Gemini(
+            model="gemini-flash-latest",
+            use_interactions_api=True,  # Enable Interactions API
+        ),
+        name="interactions_test_agent",
+        tools=[
+            GoogleSearchTool(bypass_multi_tools_limit=True),  # Converted to function tool
+            get_current_weather,  # Custom function tool
+        ],
+    )
     ```
 
-### **方法 C: サービスアカウント（本番/自動化向け）**
+完全なコードサンプルは、
+[Interactions API サンプル](https://github.com/google/adk-python/tree/main/contributing/samples/models/interactions_api)を参照してください。
 
-デプロイ済みアプリケーションでは、サービスアカウントが標準的な方法です。
+Interactions API を有効にすると、実行ごとにサービングティアを選択することもできます。オフピーク容量で実行されるようにモデル呼び出しをキューに入れる方法の詳細については、[遅延スケジューリング](deferred-schedule.md)を参照してください。
 
-1.  [サービスアカウントを作成](https://cloud.google.com/iam/docs/service-accounts-create#console) し、
-    `Vertex AI User` ロールを付与します。
-2.  **アプリケーションへ認証情報を設定:**
-    *   **Google Cloud 内:** Cloud Run、GKE、VM、または他の Google Cloud サービスで
-    エージェントを実行している場合、サービスアカウント認証情報は環境で自動提供されるため
-    キーファイルは不要です。
-    *   **それ以外:** [サービスアカウントキーファイル](https://cloud.google.com/iam/docs/keys-create-delete#console)を作成し、
-    環境変数でそのパスを指定します。
-        ```bash
-        export GOOGLE_APPLICATION_CREDENTIALS="/path/to/your/keyfile.json"
-        ```
-    キーファイルの代わりに Workload Identity で認証できますが、このガイドでは扱いません。
+### 既知の制限
 
-!!! warning "認証情報の保護"
+Interactions API は、同じエージェント内でカスタム関数呼び出しツールと
+[Google Search](/ja/integrations/google-search/) のような組み込みツールを混在して使用することを**サポートしません**。
+`bypass_multi_tools_limit` パラメータを使用して組み込みツールをカスタムツールとして動作させることで、この制限を回避できます。
 
-    サービスアカウント認証情報や API キーは強力な権限を持つ認証情報です。
-    決して公開しないでください。本番環境では Google Cloud Secret Manager などを使って
-    安全に保管・参照してください。
+=== "Python"
 
-!!! note "Gemini モデルのバージョン"
+    ```python
+    # Use bypass_multi_tools_limit=True to convert google_search to a function tool
+    GoogleSearchTool(bypass_multi_tools_limit=True)
+    ```
 
-    常に公式 Gemini ドキュメントで最新のモデル名を確認してください。
-    プレビュー版は利用可能性やクォータ制限が異なる場合があります。
+この例では、このオプションにより組み込みの `google_search` を関数呼び出しツール（`GoogleSearchAgentTool` 経由）へ変換し、カスタム関数ツールと併用できるようにします。
 
 ## Gemini Decisions API {#decisions-api}
 
@@ -205,24 +188,27 @@ Gemini Decisions API は、出力トークンを生成せずに、入力に関�
 
 ### エラーコード 429 - RESOURCE_EXHAUSTED
 
-このエラーは、リクエスト数が処理能力として割り当てられた上限を超えると発生します。
+このエラーは通常、リクエスト数がリクエストを処理するために割り当てられた容量を超えた場合に発生します。
 
-以下のいずれかを実施して対処できます。
+これを緩和するには、次のいずれかを実行します。
 
-1.  使用するモデルのクォータ上限を引き上げる申請をします。
+1.  使用しようとしているモデルのクォータ上限の引き上げを申請します。
 
-2.  クライアント側リトライを有効にします。リトライにより、一時的なクォータ不足時に
-    一定時間待機して自動再送することで回避可能です。
+2.  クライアント側のリトライを有効にします。リトライにより、一時的なクォータ問題の場合に一定時間待機した後にクライアントが自動的にリクエストを再送信できるようになります。
 
-    リトライオプションの設定には 2 通りあります。
+    リトライオプションを設定する方法は 2 つあります。
 
-    **オプション 1:** `generate_content_config` 内でエージェントに対してリトライを設定します。
+    **オプション 1:** `generate_content_config` の一部としてエージェントにリトライオプションを設定します。
 
-    モデルを名前文字列として渡し、モデルアダプターの生成を ADK に任せる場合は、このオプションを使用します。
+    モデルを名前文字列として渡し、ADK にモデルアダプターの作成を任せる場合は、このオプションを使用します。
 
     === "Python"
 
         ```python
+        from google.genai import types
+
+        # ...
+
         root_agent = Agent(
             model='gemini-flash-latest',
             # ...
@@ -234,7 +220,8 @@ Gemini Decisions API は、出力トークンを生成せずに、入力に関�
                     # ...
                 ),
                 # ...
-            )
+            ),
+        )
         ```
 
     === "Java"
@@ -262,9 +249,9 @@ Gemini Decisions API は、出力トークンを生成せずに、入力に関�
             .build();
         ```
 
-    **オプション 2:** モデルアダプター自体にリトライオプションを設定します。
+    **オプション 2:** このモデルアダプターにリトライオプションを設定します。
 
-    モデルアダプターのインスタンスを自分で生成する場合は、このオプションを使用します。
+    アダプターのインスタンスを自分で生成する場合は、このオプションを使用します。
 
     === "Python"
 
@@ -303,86 +290,29 @@ Gemini Decisions API は、出力トークンを生成せずに、入力に関�
             .build();
         ```
 
-## Gemini Interactions API {#interactions-api}
+    === "Kotlin"
 
-<div class="language-support-tag">
-  <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python v1.21.0</span>
-</div>
+        Kotlin では、`Client` インスタンスを自分で作成して `Gemini` コンストラクタに渡すことでこれを実現できます。
 
-Gemini の [Interactions API](https://ai.google.dev/gemini-api/docs/interactions)
-は、***generateContent*** 推論 API の代替で、ステートフルな会話を可能にします。
-各リクエストで会話履歴全体を送信する代わりに `previous_interaction_id`
-を用いてやり取りを連結できるため、長い会話に対して効率的です。
+        ```kotlin
+        import com.google.adk.kt.agents.LlmAgent
+        import com.google.adk.kt.models.Gemini
+        import com.google.genai.Client
+        import com.google.genai.types.HttpOptions
+        import com.google.genai.types.HttpRetryOptions
 
-次のコード断片のように、Gemini モデル設定で
-`use_interactions_api=True` を設定すると Interactions API を有効化できます。
+        val client = Client.builder()
+            .apiKey("YOUR_API_KEY")
+            .httpOptions(HttpOptions.builder()
+                .retryOptions(HttpRetryOptions.builder().initialDelay(1.0).attempts(2).build())
+                .build())
+            .build()
 
-=== "Python"
+        val model = Gemini(client = client, name = "gemini-flash-latest")
 
-    ```python
-    from google.adk.agents.llm_agent import Agent
-    from google.adk.models.google_llm import Gemini
-    from google.adk.tools.google_search_tool import GoogleSearchTool
-
-    root_agent = Agent(
-        model=Gemini(
-            model="gemini-flash-latest",
-            use_interactions_api=True,  # Interactions API を有効化
-        ),
-        name="interactions_test_agent",
-        tools=[
-            GoogleSearchTool(bypass_multi_tools_limit=True),  # 関数ツールに変換
-            get_current_weather,  # カスタム関数ツール
-        ],
-    )
-    ```
-
-=== "Java"
-
-    ```java
-    import com.google.adk.agents.LlmAgent;
-    import com.google.adk.models.Gemini;
-    import com.google.adk.tools.GoogleSearchTool;
-
-    // 注: Java ADK の Interactions API サポートは現在開発中です。
-    LlmAgent rootAgent = LlmAgent.builder()
-        .model(Gemini.builder()
-            .modelName("gemini-flash-latest")
-            .build())
-        .name("interactions_test_agent")
-        .tools(
-            GoogleSearchTool.INSTANCE, // 検索ツール
-            getCurrentWeather // カスタム関数ツール
+        val agent = LlmAgent(
+            name = "my_agent",
+            model = model
+            // ...
         )
-        .build();
-    ```
-
-完全なサンプルは
-[Interactions API サンプル](https://github.com/google/adk-python/tree/main/contributing/samples/models/interactions_api)を参照してください。
-
-Interactions API を有効にすると、実行ごとにサービングティアを選択することもできます。オフピーク容量で実行されるようにモデル呼び出しをキューに入れる方法の詳細については、[遅延スケジューリング](deferred-schedule.md)をご覧ください。
-
-### 既知の制限
-
-Interactions API は、同じエージェント内でカスタム関数呼び出しツールと
-[Google Search](/ja/tools/built-in-tools/#google-search) のような組み込みツールを混在して使用することを**サポートしません**。
-`bypass_multi_tools_limit` パラメータで組み込みツールをカスタムツールとして動作させることで
-回避できます。
-
-=== "Python"
-
-    ```python
-    # Use bypass_multi_tools_limit=True to convert google_search to a function tool
-    GoogleSearchTool(bypass_multi_tools_limit=True)
-    ```
-
-=== "Java"
-
-    ```java
-    // 注: bypassMultiToolsLimit は Python 専用です。
-    // Java ではツールインスタンスをそのまま使用します。
-    GoogleSearchTool.INSTANCE;
-    ```
-
-この例では、組み込みの `google_search` を関数呼び出しツール（`GoogleSearchAgentTool` 経由）
-へ変換し、カスタム関数ツールと共存できるようにします。
+        ```

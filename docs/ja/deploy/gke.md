@@ -1,14 +1,16 @@
 # Google Kubernetes Engine (GKE) へのデプロイ
 
 <div class="language-support-tag">
-  <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python</span>
+  <span class="lst-supported">ADKでサポート</span>
+  <span class="lst-python">Python</span>
+  <span class="lst-go">Go</span>
 </div>
 
 [GKE](https://cloud.google.com/gke)は、Google CloudのマネージドKubernetesサービスです。Kubernetesを使用して、コンテナ化されたアプリケーションをデプロイおよび管理できます。
 
 エージェントをデプロイするには、GKE上で実行されているKubernetesクラスタが必要です。Google Cloudコンソールまたは`gcloud`コマンドラインツールを使用してクラスタを作成できます。
 
-この例では、シンプルなエージェントをGKEにデプロイします。エージェントは、LLMとして`Gemini 2.0 Flash`を使用するFastAPIアプリケーションになります。環境変数`GOOGLE_GENAI_USE_ENTERPRISE`を使用して、LLMプロバイダーとしてGoogle CloudまたはAI Studioを使用できます。
+次の例では、シンプルなエージェントをGKEにデプロイする方法を示します。Pythonエージェントは、LLMとして`Gemini Flash`を使用するFastAPIアプリケーションです。Goエージェントは、最小限のコンテナ内でADKランチャーと静的リンクされたバイナリを使用します。環境変数`GOOGLE_GENAI_USE_ENTERPRISE`を使用して、LLMプロバイダーとしてGoogle CloudまたはAI Studioを使用できます。
 
 ## 環境変数
 
@@ -17,7 +19,7 @@
 ```bash
 export GOOGLE_CLOUD_PROJECT=your-project-id # あなたのGCPプロジェクトID
 export GOOGLE_CLOUD_LOCATION=us-central1 # または希望のロケーション
-export GOOGLE_GENAI_USE_ENTERPRISE=true # Vertex AIを使用する場合はtrueに設定
+export GOOGLE_GENAI_USE_ENTERPRISE=true # Agent Platformを使用する場合はtrueに設定
 export GOOGLE_CLOUD_PROJECT_NUMBER=$(gcloud projects describe --format json $GOOGLE_CLOUD_PROJECT | jq -r ".projectNumber")
 ```
 
@@ -78,13 +80,15 @@ ADKエージェントワークフローをGoogle Cloud GKEにデプロイする�
 
 エージェントをGKEにデプロイするには、**Kubernetesマニフェストを使用して手動でデプロイ**するか、**`adk deploy gke`コマンドを使用して自動でデプロイ**するかのいずれかの方法があります。ご自身のワークフローに最適なアプローチを選択してください。
 
-## オプション1： gcloudとkubectlを使用した手動デプロイ
+## オプション1： gcloudとkubectlを使用した手動デプロイ {#option-1-manual-deployment-using-gcloud-and-kubectl}
 
 ### GKEクラスタの作成
 
 `gcloud`コマンドラインツールを使用してGKEクラスタを作成できます。この例では、`us-central1`リージョンに`adk-cluster`という名前のAutopilotクラスタを作成します。
 
-> GKE Standardクラスタを作成する場合は、[Workload Identity](https://cloud.google.com/kubernetes-engine/docs/how-to/workload-identity)が有効になっていることを確認してください。Workload Identityは、AutoPilotクラスタではデフォルトで有効になっています。
+!!! note "GKE Standardクラスタを作成する場合"
+
+    [Workload Identity](https://cloud.google.com/kubernetes-engine/docs/how-to/workload-identity)が有効になっていることを確認してください。Workload Identityは、AutoPilotクラスタではデフォルトで有効になっています。
 
 ```bash
 gcloud container clusters create-auto adk-cluster \
@@ -356,7 +360,7 @@ gcloud container clusters get-credentials adk-cluster \
 
     **セキュリティ:** `webui` サブランチャーによって提供される ADK Web インターフェースは開発用であり、公開本番エンドポイントでの使用は意図されていません。
 
-### コンテナイメージのビルド
+### コンテナイメージのビルド {#build-the-container-image}
 
 コンテナイメージを保存するために、Google Artifact Registryリポジトリを作成する必要があります。これは`gcloud`コマンドラインツールを使用して行うことができます。
 
@@ -414,7 +418,9 @@ gcloud artifacts docker images list \
 
 エージェントがGoogle Cloudを使用する場合、必要な権限を持つKubernetesサービスアカウントを作成する必要があります。この例では、`adk-agent-sa`という名前のサービスアカウントを作成し、`Agent Platform User`ロールにバインドします。
 
-> AI Studioを使用してAPIキーでモデルにアクセスしている場合は、この手順をスキップできます。
+!!! note "AI Studioを使用する場合はスキップ可能"
+
+    AI Studioを使用してAPIキーでモデルにアクセスしている場合は、この手順をスキップできます。
 
 ```bash
 kubectl create serviceaccount adk-agent-sa
@@ -481,7 +487,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: adk-agent
-spec:       
+spec:
   type: LoadBalancer
   ports:
     - port: 80
@@ -522,6 +528,10 @@ kubectl get svc adk-agent -o=jsonpath='{.status.loadBalancer.ingress[0].ip}'
 ```
 
 ## オプション2： `adk deploy gke`を使用した自動デプロイ
+
+!!! note "Pythonのみ"
+
+    `adk deploy gke`コマンドはPythonでのみ使用できます。Goには同等のCLIコマンドはありません。Goエージェントは、[オプション1](#option-1-manual-deployment-using-gcloud-and-kubectl)で説明されている手動の手順でデプロイする必要があります。
 
 ADKは、GKEデプロイを効率化するためのCLIコマンドを提供しています。これにより、手動でのイメージビルド、Kubernetesマニフェストの作成、Artifact Registryへのプッシュが不要になります。
 
@@ -585,8 +595,9 @@ adk deploy gke [OPTIONS] AGENT_PATH
 | --project      | GKEクラスタが配置されているGoogle CloudプロジェクトID。          | はい |
 | --cluster_name | GKEクラスタの名前。                                           | はい |
 | --region       | クラスタのGoogle Cloudリージョン（例：us-central1）。         | はい |
+| --service_type | 作成するKubernetesサービスの種類。`ClusterIP`（デフォルト）または`LoadBalancer`を指定できます。 | いいえ |
 | --with_ui      | エージェントのバックエンドAPIと付随するフロントエンドユーザーインターフェースの両方をデプロイします。 | いいえ |
-| --log_level    | デプロイプロセスのロギングレベルを設定します。オプション：debug, info, warning, error。 | いいえ |
+| --log_level    | デプロイプロセスのロギングレベルを設定します。オプション：debug, info, warning, error, critical。 | いいえ |
 
 ### 動作の仕組み
 `adk deploy gke`コマンドを実行すると、ADKは以下のステップを自動的に実行します。
@@ -601,7 +612,7 @@ adk deploy gke [OPTIONS] AGENT_PATH
 
 `Deployment`は、GKEに対してArtifact Registryからコンテナイメージをプルし、1つ以上のポッドで実行するように指示します。
 
-`Service`は、エージェントのための安定したネットワークエンドポイントを作成します。デフォルトでは、これはLoadBalancerサービスであり、エージェントをインターネットに公開するための公開IPアドレスをプロビジョニングします。
+`Service`は、エージェントのための安定したネットワークエンドポイントを作成します。デフォルトはクラスタ内からのみアクセスできる`ClusterIP`サービスです。公開IPアドレスでエージェントをインターネットに公開するには、`--service_type=LoadBalancer`を指定する必要があります。
 
 ### 使用例
 以下は、`~/agents/multi_tool_agent/`にあるエージェントを`test`という名前のGKEクラスタにデプロイする実践的な例です。
@@ -630,11 +641,25 @@ kubectl get pods
 
 ```bash
 kubectl get service
-NAME                       TYPE           CLUSTER-IP      EXTERNAL-IP     PORT(S)        AGE
-adk-default-service-name   LoadBalancer   34.118.228.70   34.63.153.253   80:32581/TCP   5d20h
 ```
 
-外部IPにアクセスし、UIを介してエージェントと対話できます。
+デフォルトでは、サービスのタイプは`ClusterIP`で、`EXTERNAL-IP`は`<none>`です。
+
+```bash
+NAME                       TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE
+adk-default-service-name   ClusterIP   10.12.1.2       <none>        80/TCP    2m
+```
+
+エージェントをテストするには、ポートフォワーディングを使用できます。
+
+```bash
+kubectl port-forward svc/adk-default-service-name 8080:80
+```
+
+その後、`http://localhost:8080`でエージェントにアクセスできます。
+
+`--service_type=LoadBalancer`でデプロイした場合、外部IPが割り当てられるまで数分かかることがあります。
+`EXTERNAL-IP`が利用可能になったら、そのアドレスにアクセスしてエージェントと対話できます。
 ![alt text](../assets/agent-gke-deployment.png)
 
 ## エージェントのテスト
@@ -670,7 +695,7 @@ adk-default-service-name   LoadBalancer   34.118.228.70   34.63.153.253   80:325
 
     #### アプリケーションURLの設定
 
-    例のURLを、デプロイされたCloud Runサービスの実際のURLに置き換えてください。
+    デプロイされたGKEサービスの外部IPアドレスをアプリケーションURLとして設定します。
 
     ```bash
     export APP_URL=$(kubectl get service adk-agent -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
@@ -760,7 +785,7 @@ adk-default-service-name   LoadBalancer   34.118.228.70   34.63.153.253   80:325
 
 以下は、エージェントをGKEにデプロイする際に遭遇する可能性のある一般的な問題です。
 
-### `Gemini 2.0 Flash`の403 Permission Denied
+### Gemini モデルの 403 Permission Denied
 
 これは通常、KubernetesサービスアカウントがGemini platform APIにアクセスするために必要な権限を持っていないことを意味します。[Google Cloud 用 Kubernetes サービスアカウントの設定](#configure-kubernetes-service-account-for-google-cloud)セクションで説明されているように、サービスアカウントを作成し、`Agent Platform User`ロールにバインドしたことを確認してください。`adk deploy gke`でデプロイした場合は、[Google Cloud の Workload Identity 設定](#configure-workload-identity-for-google-cloud)セクションの説明に従って、代わりに`default`サービスアカウントをバインドしてください。AI Studioを使用している場合は、デプロイメントマニフェストに`GOOGLE_API_KEY`環境変数を設定し、それが有効であることを確認してください。
 
@@ -774,6 +799,9 @@ kubectl logs $POD_NAME
 ```
 
 ### 読み取り専用データベースへの書き込み試行
+
+!!! note "Pythonのみ"
+    このエラーは、セッションストレージとしてSQLiteを使用するPythonデプロイメントに適用されます。Goデプロイメントはデフォルトでインメモリセッションサービスを使用するため、この問題の影響を受けません。
 
 UIでセッションIDが作成されず、エージェントがどのメッセージにも応答しないことがあります。これは通常、SQLiteデータベースが読み取り専用であることが原因です。エージェントをローカルで実行した後にコンテナイメージを作成すると、SQLiteデータベースがコンテナにコピーされることで、この問題が発生する可能性があります。その結果、データベースはコンテナ内で読み取り専用になります。
 
@@ -806,7 +834,7 @@ sessions.db
 
 [コンテナイメージのビルド](#build-the-container-image)セクションのコマンドを使用して、イメージがビルドされ、Artifact Registryにプッシュされたことを確認することもできます。
 
-### Gemini-2.0-FlashがLive Apiでサポートされていない
+### Live API でサポートされていない Gemini モデル
 
 デプロイされたエージェントにADK Dev UIを使用している場合、テキストベースのチャットは機能しますが、音声（例：マイクボタンのクリック）は失敗します。ポッドログに、モデルが「live apiでサポートされていない」ことを示す`websockets.exceptions.ConnectionClosedError`が表示されることがあります。
 

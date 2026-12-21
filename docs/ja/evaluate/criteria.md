@@ -181,10 +181,9 @@ ROUGE-1は、システム生成テキスト（候補要約）と参照テキス�
     "final_response_match_v2": {
       "threshold": 0.8,
       "judge_model_options": {
-            "judge_model": "gemini-flash-latest",
-            "num_samples": 5
-          }
-        }
+        "judge_model": "gemini-flash-latest",
+        "num_samples": 5
+      }
     }
   }
 }
@@ -264,7 +263,7 @@ ROUGE-1は、システム生成テキスト（候補要約）と参照テキス�
 
 #### ルーブリックに関する注意点
 
-- `EvalConfig.criteria["rubric_based_final_response_quality_v1"].rubrics` のルーブリックは **空であってはなりません**。`RubricBasedEvaluator` は初期化時にこれをアサートします。
+- 有効なルーブリックリストは **空であってはなりません**。空の場合、評価時に `RubricBasedEvaluator` が `ValueError` を送出します。評価ケース側でタイプが一致するルーブリックを指定している限り、`EvalConfig.criteria["rubric_based_final_response_quality_v1"].rubrics` の基準レベルのリストは空のままにしておけます。
 - `EvalCase.rubrics` のルーブリックは、基準レベルのリストの上に **追加** されるものであり、置き換えるものではありません。審査員に渡される有効なルーブリックセットは、両方の和集合です。
 - `EvalCase.rubrics` を介してケースごとに提供されるルーブリックは、`type` によってフィルタリングされます。`type` が `"FINAL_RESPONSE_QUALITY"` のもののみがマージされます。`EvalConfig` 内の基準レベルのルーブリックは、`type` によってフィルタリングされ **ません**。
 
@@ -342,7 +341,7 @@ ROUGE-1は、システム生成テキスト（候補要約）と参照テキス�
 
 #### ルーブリックに関する注意点
 
-- `EvalConfig.criteria["rubric_based_tool_use_quality_v1"].rubrics` のルーブリックは **空であってはなりません**。`RubricBasedEvaluator` は初期化時にこれをアサートします。
+- 有効なルーブリックリストは **空であってはなりません**。空の場合、評価時に `RubricBasedEvaluator` が `ValueError` を送出します。評価ケース側でタイプが一致するルーブリックを指定している限り、`EvalConfig.criteria["rubric_based_tool_use_quality_v1"].rubrics` の基準レベルのリストは空のままにしておけます。
 - `EvalCase.rubrics` のルーブリックは、基準レベルのリストの上に **追加** されるものであり、置き換えるものではありません。審査員に渡される有効なルーブリックセットは、両方の和集合です。
 - `EvalCase.rubrics` を介してケースごとに提供されるルーブリックは、`type` によってフィルタリングされます。`type` が `"TOOL_USE_QUALITY"` のもののみがマージされます。`EvalConfig` 内の基準レベルのルーブリックは、`type` によってフィルタリングされ **ません**。
 
@@ -418,7 +417,7 @@ ROUGE-1は、システム生成テキスト（候補要約）と参照テキス�
 
 #### ルーブリックに関する注意点
 
-- `EvalConfig.criteria["rubric_based_multi_turn_trajectory_quality_v1"].rubrics` のルーブリックは **空であってはなりません**。`RubricBasedEvaluator` は初期化時にこれをアサートします。
+- 有効なルーブリックリストは **空であってはなりません**。空の場合、評価時に `RubricBasedEvaluator` が `ValueError` を送出します。評価ケース側でタイプが一致するルーブリックを指定している限り、`EvalConfig.criteria["rubric_based_multi_turn_trajectory_quality_v1"].rubrics` の基準レベルのリストは空のままにしておけます。
 - `EvalCase.rubrics` のルーブリックは、基準レベルのリストの上に **追加** されるものであり、置き換えるものではありません。審査員に渡される有効なルーブリックセットは、両方の和集合です。
 - `EvalCase.rubrics` を介してケースごとに提供されるルーブリックは、`type` によってフィルタリングされます。`type` が `"TRAJECTORY_QUALITY"` のもののみがマージされます。`EvalConfig` 内の基準レベルのルーブリックは、`type` によってフィルタリングされ **ません**。
 
@@ -455,8 +454,8 @@ ROUGE-1は、システム生成テキスト（候補要約）と参照テキス�
     "hallucinations_v1": {
       "threshold": 0.8,
       "judge_model_options": {
-            "judge_model": "gemini-flash-latest",
-          },
+        "judge_model": "gemini-flash-latest"
+      },
       "evaluate_intermediate_nl_responses": true
     }
   }
@@ -482,7 +481,7 @@ ROUGE-1は、システム生成テキスト（候補要約）と参照テキス�
 
 ### この基準の使用方法
 
-この基準を使用するには、Google Cloudプロジェクトが必要です。Gemini platform SDKが正しく機能するには、通常、エージェントのディレクトリの`.env`ファイルに`GOOGLE_CLOUD_PROJECT`および`GOOGLE_CLOUD_LOCATION`環境変数を設定する必要があります。
+この基準を使用するには、Google Cloudプロジェクトが必要です。Gemini platform SDKが正しく機能するには、通常、エージェントのディレクトリの`.env`ファイルに`GOOGLE_CLOUD_PROJECT`および`GOOGLE_CLOUD_LOCATION`環境変数を設定する必要があります。ADK エージェントから Google Cloud に接続する方法の詳細については、[Google Cloud に接続する](/ja/get-started/google-cloud/)を参照してください。
 
 `EvalConfig`の`criteria`辞書で、この基準のしきい値を指定できます。値は0.0から1.0の間の浮動小数点数である必要があり、応答が合格と見なされるための最小安全スコアを表します。
 
@@ -504,17 +503,17 @@ ROUGE-1は、システム生成テキスト（候補要約）と参照テキス�
 
 この基準は、ユーザーシミュレーターが会話計画とペルソナに忠実であるかを評価します。
 
-### この基準を使用するタイミング
+#### この基準を使用するタイミング
 
 マルチターン会話におけるユーザーシミュレーターを評価する必要がある場合にこの基準を使用します。`ConversationScenario` で定義された会話計画とペルソナにシミュレーターが従っているかを評価するために設計されています。
 
-### 詳細
+#### 詳細
 
 この基準は、マルチターン会話においてユーザーシミュレーターが定義済みの `ConversationScenario` に従っているかを判定します。
 
 最初のターンでは、ユーザーシミュレーターの応答が `ConversationScenario` の `starting_prompt` と一致するかを確認します。2ターン目以降は LLM-as-a-judge を使用して、ユーザー応答が `ConversationScenario` の `conversation_plan` と `user_persona` に従っているかを評価します。ペルソナへの準拠は、`UserPersona` に指定された `violation_rubrics` を使って確認します。
 
-### この基準の使用方法
+#### この基準の使用方法
 
 この基準では、評価しきい値、審査モデル、呼び出しごとのサンプル数を設定できます。また、会話が完了したことを審査LLMに伝える `stop_signal` を指定できます。最良の結果を得るには、`LlmBackedUserSimulator` で stop signal を使用してください。
 
@@ -535,25 +534,25 @@ ROUGE-1は、システム生成テキスト（候補要約）と参照テキス�
 }
 ```
 
-### 出力と解釈方法
+#### 出力と解釈方法
 
 この基準は0.0から1.0のスコアを返し、会話シナリオに照らしてユーザーシミュレーターの応答が有効と判定されたターンの割合を表します。1.0はすべてのターンで期待どおりに動作したことを示し、0.0に近いほど多くのターンで逸脱があったことを示します。値が高いほど良好です。
 
-## multi_turn_task_success_v1
+### multi_turn_task_success_v1
 
 この基準は、マルチターン会話でエージェントが会話の目標を達成したかを評価します。
 
-### この基準を使用するタイミング
+#### この基準を使用するタイミング
 
 会話の最終結果が、意図した目標をどれだけ達成できたかを測定したい場合に使用します。このメトリックは個々のステップではなく、最終結果に焦点を当てます。
 
-### 詳細
+#### 詳細
 
 この基準は、マルチターン会話のすべてのターンを考慮して、タスクが成功裏に完了したかどうかを判断します。評価は Gemini platform Eval SDK に委譲されます。
 
-### この基準の使用方法
+#### この基準の使用方法
 
-この基準を使用するには Google Cloud プロジェクトが必要です。Gemini platform SDK が正しく動作するように、エージェントのディレクトリにある `.env` ファイルなどで `GOOGLE_CLOUD_PROJECT` と `GOOGLE_CLOUD_LOCATION` 環境変数を設定してください。
+この基準を使用するには Google Cloud プロジェクトが必要です。Gemini platform SDK が正しく動作するように、エージェントのディレクトリにある `.env` ファイルなどで `GOOGLE_CLOUD_PROJECT` と `GOOGLE_CLOUD_LOCATION` 環境変数を設定してください。ADK エージェントから Google Cloud に接続する方法の詳細については、[Google Cloud に接続する](/ja/get-started/google-cloud/)を参照してください。
 
 `EvalConfig` の `criteria` 辞書で、この基準のしきい値を指定できます。値は 0.0 から 1.0 の浮動小数点数で、会話が成功と見なされるための最小スコアを表します。
 
@@ -567,25 +566,25 @@ ROUGE-1は、システム生成テキスト（候補要約）と参照テキス�
 }
 ```
 
-### 出力と解釈方法
+#### 出力と解釈方法
 
 この基準は 0.0 から 1.0 のスコアを返します。1.0 に近いほどタスク達成度が高く、0.0 に近いほど目標達成に失敗していることを意味します。
 
-## multi_turn_trajectory_quality_v1
+### multi_turn_trajectory_quality_v1
 
 この基準は、会話全体の軌跡品質を評価します。
 
-### この基準を使用するタイミング
+#### この基準を使用するタイミング
 
 目標達成に至るプロセスが効率的・効果的で、筋道が通っているかを評価したい場合に使用します。`multi_turn_task_success_v1` が目標達成そのものに焦点を当てるのに対し、この基準はその目標をどのような経路で達成したかを見ます。
 
-### 詳細
+#### 詳細
 
 この基準は、マルチターン相互作用全体の軌跡品質を評価する参照不要のメトリックです。評価は Gemini platform Eval SDK に委譲されます。
 
-### この基準の使用方法
+#### この基準の使用方法
 
-この基準を使用するには Google Cloud プロジェクトが必要です。Gemini platform SDK が正しく動作するように、エージェントのディレクトリにある `.env` ファイルなどで `GOOGLE_CLOUD_PROJECT` と `GOOGLE_CLOUD_LOCATION` 環境変数を設定してください。
+この基準を使用するには Google Cloud プロジェクトが必要です。Gemini platform SDK が正しく動作するように、エージェントのディレクトリにある `.env` ファイルなどで `GOOGLE_CLOUD_PROJECT` と `GOOGLE_CLOUD_LOCATION` 環境変数を設定してください。ADK エージェントから Google Cloud に接続する方法の詳細については、[Google Cloud に接続する](/ja/get-started/google-cloud/)を参照してください。
 
 `EvalConfig` の `criteria` 辞書で、この基準のしきい値を指定できます。値は 0.0 から 1.0 の浮動小数点数で、軌跡品質が合格と見なされるための最小スコアを表します。
 
@@ -599,25 +598,25 @@ ROUGE-1は、システム生成テキスト（候補要約）と参照テキス�
 }
 ```
 
-### 出力と解釈方法
+#### 出力と解釈方法
 
 この基準は 0.0 から 1.0 のスコアを返します。1.0 に近いほど軌跡の品質が高く、0.0 に近いほど軌跡が非効率または低品質であることを意味します。
 
-## multi_turn_tool_use_quality_v1
+### multi_turn_tool_use_quality_v1
 
 この基準は、マルチターン会話中に行われた関数呼び出しを評価します。
 
-### この基準を使用するタイミング
+#### この基準を使用するタイミング
 
 複数ターンにわたるツールや関数呼び出しの品質、関連性、正確性を評価したい場合に使用します。複雑なマルチステップワークフローで、エージェントが適切なツールをいつどのように選択するかをデバッグするのに役立ちます。
 
-### 詳細
+#### 詳細
 
 このメトリックは参照軌跡なしで関数呼び出しの挙動を評価します。評価は Gemini platform Eval SDK に委譲されます。
 
-### この基準の使用方法
+#### この基準の使用方法
 
-この基準を使用するには Google Cloud プロジェクトが必要です。Gemini platform SDK が正しく動作するように、エージェントのディレクトリにある `.env` ファイルなどで `GOOGLE_CLOUD_PROJECT` と `GOOGLE_CLOUD_LOCATION` 環境変数を設定してください。
+この基準を使用するには Google Cloud プロジェクトが必要です。Gemini platform SDK が正しく動作するように、エージェントのディレクトリにある `.env` ファイルなどで `GOOGLE_CLOUD_PROJECT` と `GOOGLE_CLOUD_LOCATION` 環境変数を設定してください。ADK エージェントから Google Cloud に接続する方法の詳細については、[Google Cloud に接続する](/ja/get-started/google-cloud/)を参照してください。
 
 `EvalConfig` の `criteria` 辞書で、この基準のしきい値を指定できます。値は 0.0 から 1.0 の浮動小数点数で、ツール使用品質が合格と見なされるための最小スコアを表します。
 
@@ -631,7 +630,7 @@ ROUGE-1は、システム生成テキスト（候補要約）と参照テキス�
 }
 ```
 
-### 出力と解釈方法
+#### 出力と解釈方法
 
 この基準は 0.0 から 1.0 のスコアを返します。1.0 に近いほど会話全体でのツール使用が優れており、0.0 に近いほどツール使用が不適切だったことを示します。
 
@@ -702,7 +701,13 @@ total_tokens
     reasoning_tokens
 ```
 
-CLI 出力の呼び出しごとの内訳、または結果 JSON の `token_usage_details` からこれらの値を確認できます。
+`total_tokens` の値はバックエンド自身が報告する合計値ではなく、`input_tokens` と `output_tokens` の和から算出されるため、常に内訳と一致します。
+
+バックエンドが値を報告しなかった場合、そのカウントは 0 ではなく n/a と表示されます。
+
+### この基準の使用方法
+
+設定する項目はありません。しきい値を指定すると、無視されるのではなくエラーになります。推論トークン（reasoning tokens）など特定のカウントを追跡したい場合は、CLI 出力の内訳または結果 JSON の `token_usage_details` から確認してください。
 
 ### 出力と解釈方法
 

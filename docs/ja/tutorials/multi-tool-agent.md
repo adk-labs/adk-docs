@@ -1,7 +1,7 @@
 # マルチツールエージェントを構築する
 
 <div class="language-support-tag">
-  <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python v0.1.0</span><span class="lst-typescript">Typescript v0.2.0</span><span class="lst-go">Go v0.1.0</span><span class="lst-java">Java v0.1.0</span><span class="lst-kotlin">Kotlin v0.1.0</span>
+  <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python v0.1.0</span><span class="lst-typescript">TypeScript v0.2.0</span><span class="lst-go">Go v0.1.0</span><span class="lst-java">Java v0.1.0</span><span class="lst-kotlin">Kotlin v0.1.0</span>
 </div>
 
 このクイックスタートでは、Agent Development Kit (ADK) をインストールし、複数のツールを備えた基本的なエージェントを設定し、ターミナルまたは対話型のブラウザーベースの開発UIでローカルで実行する方法を説明します。
@@ -60,15 +60,9 @@
     }
     ```
 
-=== "Java"
-
-    ADK Java をインストールして環境をセットアップするには、[Java Quickstart](/ja/get-started/java/)を参照してください。
-
-=== "Kotlin"
-
-    ADK Kotlin をインストールして環境をセットアップするには、[Kotlin Quickstart](/ja/get-started/kotlin/)を参照してください。
-
 === "Go"
+
+    ## 新しい Go モジュールの作成
 
     新しいプロジェクトを始める場合は、新しいGoモジュールを作成できます:
 
@@ -78,6 +72,8 @@
     go mod init example.com/my-agent
     ```
 
+    ## ADK のインストール
+
     ADKをプロジェクトに追加するには、次のコマンドを実行します:
 
     ```bash
@@ -85,6 +81,14 @@
     ```
 
     これで、ADKが`go.mod`ファイルの依存関係として追加されます。
+
+=== "Java"
+
+    ADK Java をインストールして環境をセットアップするには、[Java Quickstart](/ja/get-started/java/)を参照してください。
+
+=== "Kotlin"
+
+    ADK Kotlin をインストールして環境をセットアップするには、[Kotlin Quickstart](/ja/get-started/kotlin/)を参照してください。
 
 ## 2. エージェントプロジェクトを作成する { #create-agent-project }
 
@@ -126,7 +130,7 @@
     --8<-- "examples/python/snippets/get-started/multi_tool_agent/__init__.py"
     ```
 
-    ### `agent.py`
+    ### `agent.py` { #agentpy }
 
     同じフォルダーに`agent.py`ファイルを作成します。
 
@@ -137,7 +141,7 @@
 
     === "Windows"
         ```shell
-        type nul > multi_tool_agent\.env
+        type nul > multi_tool_agent/agent.py
         ```
 
     次のコードを`agent.py`にコピーして貼り付けます。
@@ -210,55 +214,6 @@
 
     このファイルに関する詳細は、次の [モデルのセットアップ](#set-up-the-model) セクションで説明します。
 
-=== "Java"
-
-    Javaプロジェクトは通常、次のプロジェクト構造を特徴とします。
-
-    ```console
-    project_folder/
-    ├── pom.xml (または build.gradle)
-    ├── src/
-    ├──    └── main/
-    │       └── java/
-    │           └── agents/
-    │               └── multitool/
-    └── test/
-    ```
-
-    ### `MultiToolAgent.java`を作成する
-
-    `src/main/java/agents/multitool/`ディレクトリの`agents.multitool`パッケージに`MultiToolAgent.java`ソースファイルを作成します。
-
-    次のコードを`MultiToolAgent.java`にコピーして貼り付けます。
-
-    ```java title="agents/multitool/MultiToolAgent.java"
-    --8<-- "examples/java/cloud-run/src/main/java/agents/multitool/MultiToolAgent.java:full_code"
-    ```
-
-=== "Kotlin"
-
-    Kotlinプロジェクトでは、一般的に次のプロジェクト構造を使用します。
-
-    ```console
-    project_folder/
-    ├── build.gradle.kts
-    ├── src/
-    ├── └── main/
-    │       └── kotlin/
-    │           └── agents/
-    │               └── multitool/
-    ```
-
-    ### `MultiToolAgent.kt`を作成する
-
-    `src/main/kotlin/agents/multitool/`ディレクトリに`MultiToolAgent.kt`ソースファイルを作成します。
-
-    次のコードを`MultiToolAgent.kt`にコピーして貼り付けます。
-
-    ```kotlin title="src/main/kotlin/agents/multitool/MultiToolAgent.kt"
-    --8<-- "examples/kotlin/snippets/get-started/multi_tool_agent/MultiToolAgent.kt"
-    ```
-
 === "Go"
 
     次のプロジェクト構造を作成する必要があります。
@@ -304,115 +259,82 @@
         type nul > .env
         ```
 
+=== "Java"
+
+    Javaプロジェクトは通常、次のプロジェクト構造を特徴とします。
+
+    ```console
+    project_folder/
+    ├── pom.xml (または build.gradle)
+    ├── src/
+    ├── └── main/
+    │       └── java/
+    │           └── agents/
+    │               └── multitool/
+    └── test/
+    ```
+
+    ### `MultiToolAgent.java`を作成する
+
+    `src/main/java/agents/multitool/`ディレクトリの`agents.multitool`パッケージに`MultiToolAgent.java`ソースファイルを作成します。
+
+    次のコードを`MultiToolAgent.java`にコピーして貼り付けます。
+
+    ```java title="agents/multitool/MultiToolAgent.java"
+    --8<-- "examples/java/cloud-run/src/main/java/agents/multitool/MultiToolAgent.java:full_code"
+    ```
+
+=== "Kotlin"
+
+    Kotlinプロジェクトでは、一般的に次のプロジェクト構造を使用します。
+
+    ```console
+    project_folder/
+    ├── build.gradle.kts
+    ├── src/
+    ├── └── main/
+    │       └── kotlin/
+    │           └── agents/
+    │               └── multitool/
+    ```
+
+    ### `MultiToolAgent.kt`を作成する
+
+    `src/main/kotlin/agents/multitool/`ディレクトリに`MultiToolAgent.kt`ソースファイルを作成します。
+
+    次のコードを`MultiToolAgent.kt`にコピーして貼り付けます。
+
+    ```kotlin title="src/main/kotlin/agents/multitool/MultiToolAgent.kt"
+    --8<-- "examples/kotlin/snippets/get-started/multi_tool_agent/MultiToolAgent.kt"
+    ```
+
 ![intro_components.png](../assets/quickstart-flow-tool.png)
 
 ## 3. モデルをセットアップする { #set-up-the-model }
 
-エージェントがユーザー要求を理解し、応答を生成する能力は、大規模言語モデル (LLM) によって強化されています。エージェントは、この外部LLMサービスに安全な呼び出しを行う必要があり、これには**認証情報**が必要です。有効な認証がないと、LLMサービスはエージェントの要求を拒否し、エージェントは機能できません。
+エージェントがユーザーのリクエストを理解して応答を生成する機能は、生成 AI モデルまたは大規模言語モデル（LLM）によって提供されます。このガイドでは Gemini モデルを例として使用しますが、ADK は Google やその他のプロバイダーの多くの AI モデルに対応しています。利用可能なモデルとその設定方法の詳細については、[ADK エージェント向けの AI モデル](/ja/agents/models/)を参照してください。
 
-!!! tip "モデル認証ガイド"
-    さまざまなモデルの認証に関する詳細なガイドについては、[認証ガイド](/ja/agents/models/google-gemini#google-ai-studio)を参照してください。
-    これは、エージェントがLLMサービスに呼び出しを行えるようにするための重要なステップです。
+### モデルの接続と認証
 
-=== "Gemini - Google AI Studio"
-    1. [Google AI Studio](https://aistudio.google.com/apikey)からAPIキーを取得します。
-    2. Pythonを使用している場合は、(`multi_tool_agent/`) 内にある**`.env`**ファイルを開き、次のコードをコピーして貼り付けます。
+Gemini API や Google Cloud などのサービスを通じて AI モデルを使用する場合、API キーを提供するか、サービスで認証する必要があります。この情報を提供する最も直接的な方法は、環境変数または `.env` ファイルを使用することです。次の例では、Gemini API または Google Cloud で使用するためにエージェントを設定する最も一般的な方法を示します。
 
-        ```env title="multi_tool_agent/.env"
-        GOOGLE_GENAI_USE_ENTERPRISE=FALSE
-        GOOGLE_API_KEY=PASTE_YOUR_ACTUAL_API_KEY_HERE
-        ```
+=== "Gemini API"
 
-        Javaを使用している場合は、環境変数を定義します。
+    ```
+    # .env configuration file
+    GOOGLE_API_KEY="PASTE_YOUR_GEMINI_API_KEY_HERE"
+    ```
 
-        ```console title="terminal"
-        export GOOGLE_GENAI_USE_ENTERPRISE=FALSE
-        export GOOGLE_API_KEY=PASTE_YOUR_ACTUAL_API_KEY_HERE
-        ```
+=== "Google Cloud"
 
-        TypeScript を使用する場合、`.env` ファイルは `agent.ts` の先頭にある `import 'dotenv/config';` 行によって自動的に読み込まれます。
+    ```
+    # .env configuration file
+    GOOGLE_CLOUD_PROJECT=your-project-id
+    GOOGLE_CLOUD_LOCATION=location-code        # example: us-central1
+    GOOGLE_GENAI_USE_ENTERPRISE=True
+    ```
 
-        ```env title="multi_tool_agent/.env"
-        GOOGLE_GENAI_USE_ENTERPRISE=FALSE
-        GOOGLE_GENAI_API_KEY=PASTE_YOUR_ACTUAL_API_KEY_HERE
-        ```
-
-        Goを使用している場合は、ターミナルで環境変数を定義するか、`.env`ファイルを使用します:
-
-        ```bash title="terminal"
-        export GOOGLE_GENAI_USE_ENTERPRISE=FALSE
-        export GOOGLE_API_KEY=PASTE_YOUR_ACTUAL_API_KEY_HERE
-        ```
-
-    3. `PASTE_YOUR_ACTUAL_API_KEY_HERE`を実際の`API KEY`に置き換えます。
-
-=== "Gemini - Google Cloud"
-    1. [Google Cloudプロジェクト](https://cloud.google.com/vertex-ai/generative-ai/docs/start/quickstarts/quickstart-multimodal#setup-gcp)をセットアップし、[Gemini platform APIを有効](https://console.cloud.google.com/flows/enableapi?apiid=aiplatform.googleapis.com)にします。
-    2. [gcloud CLI](https://cloud.google.com/vertex-ai/generative-ai/docs/start/quickstarts/quickstart-multimodal#setup-local)をセットアップします。
-    3. ターミナルから`gcloud auth application-default login`を実行してGoogle Cloudに認証します。
-    4. Pythonを使用している場合は、(`multi_tool_agent/`) 内にある**`.env`**ファイルを開きます。次のコードをコピーして貼り付け、プロジェクトIDとロケーションを更新します。
-
-        ```env title="multi_tool_agent/.env"
-        GOOGLE_GENAI_USE_ENTERPRISE=TRUE
-        GOOGLE_CLOUD_PROJECT=YOUR_PROJECT_ID
-        GOOGLE_CLOUD_LOCATION=LOCATION
-        ```
-
-        Javaを使用している場合は、環境変数を定義します。
-
-        ```console title="terminal"
-        export GOOGLE_GENAI_USE_ENTERPRISE=TRUE
-        export GOOGLE_CLOUD_PROJECT=YOUR_PROJECT_ID
-        export GOOGLE_CLOUD_LOCATION=LOCATION
-        ```
-
-        TypeScript を使用する場合、`.env` ファイルは `agent.ts` の先頭にある `import 'dotenv/config';` 行によって自動的に読み込まれます。
-
-        ```env title="multi_tool_agent/.env"
-        GOOGLE_GENAI_USE_ENTERPRISE=TRUE
-        GOOGLE_CLOUD_PROJECT=YOUR_PROJECT_ID
-        GOOGLE_CLOUD_LOCATION=LOCATION
-        ```
-
-        Goを使用している場合は、ターミナルで環境変数を定義するか、`.env`ファイルを使用します:
-
-        ```bash title="terminal"
-        export GOOGLE_GENAI_USE_ENTERPRISE=TRUE
-        export GOOGLE_CLOUD_PROJECT=YOUR_PROJECT_ID
-        export GOOGLE_CLOUD_LOCATION=LOCATION
-        ```
-
-=== "Gemini - Google Cloud Expressモードの使用"
-    1. 無料のGoogle Cloudプロジェクトにサインアップし、対象となるアカウントでGeminiを無料で利用できます！
-        * [Google Cloud ExpressモードのGoogle Cloudプロジェクト](https://cloud.google.com/vertex-ai/generative-ai/docs/start/express-mode/overview)をセットアップします。
-        * ExpressモードプロジェクトからAPIキーを取得します。このキーはADKでGeminiモデルを無料で利用したり、Agent Engineサービスにアクセスしたりするために使用できます。
-    2. Pythonを使用している場合は、(`multi_tool_agent/`) 内にある**`.env`**ファイルを開きます。次のコードをコピーして貼り付け、プロジェクトIDとロケーションを更新します。
-
-        ```env title="multi_tool_agent/.env"
-        GOOGLE_GENAI_USE_ENTERPRISE=TRUE
-        GOOGLE_API_KEY=PASTE_YOUR_ACTUAL_EXPRESS_MODE_API_KEY_HERE
-        ```
-
-        Javaを使用している場合は、環境変数を定義します。
-
-        ```console title="terminal"
-        export GOOGLE_GENAI_USE_ENTERPRISE=TRUE
-        export GOOGLE_API_KEY=PASTE_YOUR_ACTUAL_EXPRESS_MODE_API_KEY_HERE
-        ```
-
-        TypeScript を使用する場合、`.env` ファイルは `agent.ts` の先頭にある `import 'dotenv/config';` 行によって自動的に読み込まれます。
-
-        ```env title="multi_tool_agent/.env"
-        GOOGLE_GENAI_USE_ENTERPRISE=TRUE
-        GOOGLE_GENAI_API_KEY=PASTE_YOUR_ACTUAL_EXPRESS_MODE_API_KEY_HERE
-        ```
-
-        Goを使用している場合は、ターミナルで環境変数を定義するか、`.env`ファイルを使用します:
-
-        ```bash title="terminal"
-        export GOOGLE_GENAI_USE_ENTERPRISE=TRUE
-        export GOOGLE_API_KEY=PASTE_YOUR_ACTUAL_EXPRESS_MODE_API_KEY_HERE
-        ```
+ADK エージェントを Google Cloud でホストされているモデルやサービスに接続する方法の詳細については、[Google Cloud に接続する](/ja/get-started/google-cloud/)ガイドを参照してください。
 
 ## 4. エージェントを実行する { #run-your-agent }
 
@@ -447,6 +369,10 @@
         ```shell
         adk web
         ```
+
+        !!! warning "注意: ADK Web は開発専用です"
+
+            ADK Web は ***本番環境でのデプロイを目的としていません***。開発およびデバッグの目的でのみ使用してください。
 
         !!!info "Windowsユーザーへの注意"
 
@@ -631,7 +557,7 @@
     project_folder/                <-- このディレクトリに移動
     ├── pom.xml (または build.gradle)
     ├── src/
-    ├──    └── main/
+    ├── └── main/
     │       └── java/
     │           └── agents/
     │               └── multitool/
@@ -667,6 +593,10 @@
         **ステップ4.** 個々の関数呼び出し、応答、モデル応答をアクションをクリックして検査することもできます。
 
         ![adk-web-dev-ui-function-call.png](../assets/adk-web-dev-ui-function-call.png)
+
+        !!! warning "注意: ADK Web は開発専用です"
+
+            ADK Web は ***本番環境でのデプロイを目的としていません***。開発およびデバッグの目的でのみ使用してください。
 
     === "Maven"
 

@@ -4,11 +4,17 @@
   <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python v0.1.0</span><span class="lst-typescript">TypeScript v0.2.0</span><span class="lst-go">Go v0.1.0</span><span class="lst-java">Java v0.1.0</span><span class="lst-kotlin">Kotlin v0.1.0</span>
 </div>
 
-エージェントをデプロイする前に、意図したとおりに動作するかどうかをテストする必要があります。開発環境でエージェントをテストする最も簡単な方法は、ADK APIサーバーを使用することです。
+エージェントをデプロイする前に、意図したとおりに動作するかどうかをテストする必要があります。ADK の API サーバーを使用して、プログラムによるテストや統合のために REST API を通じてエージェントを公開します。
+
+![ADK API Server](../assets/adk-api-server.png)
+
+## APIサーバーの起動
+
+次のコマンドを使用して、ADK API サーバーでエージェントを実行します。
 
 === "Python"
 
-    ```py
+    ```shell
     adk api_server
     ```
 
@@ -20,28 +26,48 @@
 
 === "Go"
 
-    ```go
+    ADK Go ランチャーをエージェントの `main.go` ファイルに直接組み込みます。
+
+    ```go title="main.go"
+    import (
+        "google.golang.org/adk/v2/cmd/launcher"
+        "google.golang.org/adk/v2/cmd/launcher/full"
+    )
+
+    func main() {
+        // ... build your agent and config ...
+        l := full.NewLauncher()
+        if err := l.Execute(ctx, config, os.Args[1:]); err != nil {
+            log.Fatalf("Run failed: %v\n\n%s", err, l.CommandLineSyntax())
+        }
+    }
+    ```
+
+    コマンドラインで `web` と `api` サブコマンドを渡して API サーバーを起動します。
+
+    ```shell
     go run agent.go web -port 8000 api
     ```
 
 === "Java"
 
     === "Maven"
-        MavenでADK Webサーバーをコンパイルして実行します。
+        Maven で ADK Web サーバーをコンパイルして実行します。
         ```console
         mvn compile exec:java \
          -Dexec.args="--adk.agents.source-dir=src/main/java/agents --server.port=8000"
         ```
     === "Gradle"
-        Gradleの場合、`build.gradle` または `build.gradle.kts` ビルドファイルのプラグインセクションに、次のJavaプラグインが必要です。
+        `build.gradle` または `build.gradle.kts` の `plugins` セクションに Java プラグインを追加します。
 
         ```groovy
         plugins {
             id('java')
-            // 他のプラグイン
+            // other plugins
         }
         ```
-        次に、ビルドファイルの別の場所、トップレベルに新しいタスクを作成します。
+
+        ビルドファイルのトップレベルに新しいタスクを作成します。
 
         ```groovy
         tasks.register('runADKWebServer', JavaExec) {
@@ -52,14 +78,15 @@
         }
         ```
 
-        最後に、コマンドラインで次のコマンドを実行します。
+        次のコマンドを実行して API サーバーを起動します。
+
         ```console
         gradle runADKWebServer
         ```
 
 === "Kotlin"
 
-    ビルドにADK Webサーバーライブラリを追加し、エージェントの `main` 関数から `AdkApiServer` を起動します。
+    ビルドに ADK Web サーバーライブラリを追加し、エージェントの `main` 関数から `AdkApiServer` を起動します。
 
     ```kotlin title="build.gradle.kts (add to dependencies)"
     dependencies {
@@ -86,37 +113,35 @@
     }
     ```
 
-    たとえば、Gradleの `application` プラグインを使用してmainクラスを実行します。
+    たとえば、Gradle の `application` プラグインを使用して main クラスを実行します。
 
     ```shell
     gradle run
     ```
 
-    ADK Kotlinサーバーは、リクエストでアプリ名として使用されるエージェントの `name` 配下でエージェントを提供します。
+    ADK Kotlin サーバーは、リクエストでアプリ名として使用されるエージェントの `name` 配下でエージェントを提供します。
 
-このコマンドはローカルWebサーバーを起動し、cURLコマンドを実行したりAPIリクエストを送信したりしてエージェントをテストできます。通常、サーバーは `http://localhost:8000` で利用できます。
+このコマンドはローカル Web サーバーを起動し、cURL コマンドを実行したり API リクエストを送信したりしてエージェントをテストできます。通常、サーバーは `http://localhost:8000` で利用できます。
 
 !!! tip "Go と Kotlin のデフォルトポート: 8080"
 
     ADK Go と ADK Kotlin はどちらも、ポートを指定しない場合はデフォルトでポート `8080` を使用します。
 
-!!! tip "高度な使用法とデバッグ"
-
-    利用可能なすべてのエンドポイント、リクエスト/レスポンス形式、およびデバッグのヒント（インタラクティブAPIドキュメントの使用方法を含む）に関する完全なリファレンスについては、以下の **ADK APIサーバーガイド** を参照してください。
-
 ## ローカルテスト
 
-ローカルテストでは、ローカルWebサーバーを起動し、セッションを作成し、エージェントにクエリを送信します。まず、正しい作業ディレクトリにいることを確認してください。
+ローカルテストでは、ローカル Web サーバーを起動し、セッションを作成し、エージェントにクエリを送信します。まず、正しい作業ディレクトリにいることを確認してください。
+
+TypeScript の場合は、エージェントプロジェクトディレクトリ自体の中にいる必要があります。
 
 ```console
 parent_folder/
-└── my_sample_agent/
-    └── agent.py (または Agent.java)
+└── my_sample_agent/  <-- TypeScript の場合はここからコマンドを実行します
+    └── agent.py (または Agent.java または agent.ts)
 ```
 
 **新しいセッションの作成**
 
-APIサーバーを実行したまま、新しいターミナルウィンドウまたはタブを開き、以下を使用してエージェントとの新しいセッションを作成します。
+API サーバーを実行したまま、新しいターミナルウィンドウまたはタブを開き、以下を使用してエージェントとの新しいセッションを作成します。
 
 ```shell
 curl -X POST http://localhost:8000/apps/my_sample_agent/users/u_123/sessions \
@@ -129,7 +154,7 @@ curl -X POST http://localhost:8000/apps/my_sample_agent/users/u_123/sessions \
 * `http://localhost:8000/apps/my_sample_agent/users/u_123/sessions`: エージェントフォルダーの名前である `my_sample_agent` に対して、ユーザー ID (`u_123`) の新しいセッションを作成します。`my_sample_agent` は実際のエージェントフォルダー名に、`u_123` は特定のユーザー ID に置き換えることができます。
 * `{"sessionId": "s_123", "state": {"key1": "value1", "key2": 42}}`: このリクエストボディでは、任意の `sessionId` とエージェントの任意の初期状態（`state`）を指定します。`sessionId` を省略すると、API サーバーは `400 Bad Request` エラーを返します。
 
-セッションが正常に作成された場合、セッション情報が返されるはずです。出力は次のようになります。
+セッションが正常に作成された場合、セッション情報が返されます。出力は次のようになります。
 
 ```json
 {"id":"s_123","appName":"my_sample_agent","userId":"u_123","state":{"key1":"value1","key2":42},"events":[],"lastUpdateTime":1743711430.022186}
@@ -137,11 +162,11 @@ curl -X POST http://localhost:8000/apps/my_sample_agent/users/u_123/sessions \
 
 !!! info
 
-    まったく同じユーザーIDとセッションIDで複数のセッションを作成することはできません。試行した場合、`{"detail":"Session already exists: s_123"}` のようなレスポンスが表示されることがあります。これを修正するには、そのセッション (例: `s_123`) を削除するか、別のセッションIDを選択します。
+    まったく同じユーザー ID とセッション ID で複数のセッションを作成することはできません。試行した場合、`{"detail":"Session already exists: s_123"}` のようなレスポンスが返されることがあります。これを修正するには、そのセッション（例: `s_123`）を削除するか、別のセッション ID を選択します。
 
 **クエリの送信**
 
-POST経由でエージェントにクエリを送信するには、`/run` または `/run_sse` の2つのルートがあります。
+POST 経由でエージェントにクエリを送信するには、`/run` または `/run_sse` の 2 つのルートがあります。
 
 * `POST http://localhost:8000/run`: すべてのイベントをリストとして収集し、一度にまとめて返します。ほとんどのユーザーに適しています（どちらを使うべきかわからない場合は、こちらを使用することをお勧めします）。
 * `POST http://localhost:8000/run_sse`: Server-Sent Events（SSE）としてイベントオブジェクトのストリームを返します。イベントが生成され次第すぐに通知を受け取りたい場合に適しています。`/run_sse` では、`streaming` を `true` に設定してトークンレベルのストリーミングを有効にすることもできます。
@@ -152,10 +177,10 @@ POST経由でエージェントにクエリを送信するには、`/run` また
 curl -X POST http://localhost:8000/run \
 -H "Content-Type: application/json" \
 -d '{
-"app_name": "my_sample_agent",
-"user_id": "u_123",
-"session_id": "s_123",
-"new_message": {
+"appName": "my_sample_agent",
+"userId": "u_123",
+"sessionId": "s_123",
+"newMessage": {
     "role": "user",
     "parts": [{
     "text": "Hey whats the weather in new york today"
@@ -164,7 +189,9 @@ curl -X POST http://localhost:8000/run \
 }'
 ```
 
-`/run`を使用すると、イベントの完全な出力がリストとして一度に表示されます。出力は次のようになります。
+TypeScript では現在、`camelCase` のフィールド名（`appName`、`userId`、`sessionId` など）のみがサポートされています。
+
+`/run` を使用すると、イベントの完全な出力がリストとして一度に表示されます。出力は次のようになります。
 
 ```json
 [{"content":{"parts":[{"functionCall":{"id":"af-e75e946d-c02a-4aad-931e-49e4ab859838","args":{"city":"new york"},"name":"get_weather"}}],"role":"model"},"invocationId":"e-71353f1e-aea1-4821-aa4b-46874a766853","author":"weather_time_agent","actions":{"stateDelta":{},"artifactDelta":{},"requestedAuthConfigs":{}},"longRunningToolIds":[],"id":"2Btee6zW","timestamp":1743712220.385936},{"content":{"parts":[{"functionResponse":{"id":"af-e75e946d-c02a-4aad-931e-49e4ab859838","name":"get_weather","response":{"status":"success","report":"The weather in New York is sunny with a temperature of 25 degrees Celsius (41 degrees Fahrenheit)."}}}],"role":"user"},"invocationId":"e-71353f1e-aea1-4821-aa4b-46874a766853","author":"weather_time_agent","actions":{"stateDelta":{},"artifactDelta":{},"requestedAuthConfigs":{}},"id":"PmWibL2m","timestamp":1743712221.895042},{"content":{"parts":[{"text":"OK. The weather in New York is sunny with a temperature of 25 degrees Celsius (41 degrees Fahrenheit).\n"}],"role":"model"},"invocationId":"e-71353f1e-aea1-4821-aa4b-46874a766853","author":"weather_time_agent","actions":{"stateDelta":{},"artifactDelta":{},"requestedAuthConfigs":{}},"id":"sYT42eVC","timestamp":1743712221.899018}]
@@ -176,10 +203,10 @@ curl -X POST http://localhost:8000/run \
 curl -X POST http://localhost:8000/run_sse \
 -H "Content-Type: application/json" \
 -d '{
-"app_name": "my_sample_agent",
-"user_id": "u_123",
-"session_id": "s_123",
-"new_message": {
+"appName": "my_sample_agent",
+"userId": "u_123",
+"sessionId": "s_123",
+"newMessage": {
     "role": "user",
     "parts": [{
     "text": "Hey whats the weather in new york today"
@@ -202,8 +229,8 @@ data: {"content":{"parts":[{"text":"OK. The weather in New York is sunny with a 
 
 ```shell
 curl -X POST http://localhost:8000/run \
---H 'Content-Type: application/json' \
---d '{
+-H 'Content-Type: application/json' \
+-d '{
    "appName":"my_sample_agent",
    "userId":"u_123",
    "sessionId":"s_123",
@@ -230,54 +257,35 @@ curl -X POST http://localhost:8000/run \
 
 ## インテグレーション
 
-ADKは [コールバック](../callbacks/index.md) を使用して、サードパーティの可観測性ツールと統合します。これらのインテグレーションは、エージェントの呼び出しとインタラクションの詳細なトレースをキャプチャし、これは振る舞いの理解、問題のデバッグ、パフォーマンスの評価に不可欠です。
+ADK は [コールバック](../callbacks/index.md) を使用して、サードパーティの可観測性ツールと統合します。これらのインテグレーションは、エージェントの呼び出しとインタラクションの詳細なトレースをキャプチャし、振る舞いの理解、問題のデバッグ、パフォーマンスの評価に不可欠です。
 
-* [Comet Opik](https://github.com/comet-ml/opik) は、オープンソースのLLM可観測性および評価プラットフォームであり、[ADKをネイティブにサポート](https://www.comet.com/docs/opik/tracing/integrations/adk)しています。
+* [Comet Opik](https://github.com/comet-ml/opik) は、オープンソースの LLM 可観測性および評価プラットフォームであり、[ADK をネイティブにサポート](https://www.comet.com/docs/opik/tracing/integrations/adk)しています。
 
 ## エージェントのデプロイ
 
-エージェントのローカルでの動作を確認したので、エージェントのデプロイに進む準備ができました！エージェントをデプロイする方法はいくつかあります。
+エージェントのローカルでの動作を確認したので、エージェントのデプロイに進む準備が整いました。エージェントをデプロイする方法はいくつかあります。
 
 * [Agent Runtime](../deploy/agent-runtime/index.md) にデプロイする: ADK エージェントを Google Cloud のマネージドサービスにデプロイする最も簡単な方法です。
-* [Cloud Run](../deploy/cloud-run.md) にデプロイする: Google Cloud上のサーバーレスアーキテクチャを使用して、エージェントのスケーリングと管理を完全に制御できます。
+* [Cloud Run](../deploy/cloud-run.md) にデプロイする: Google Cloud 上のサーバーレスアーキテクチャを使用して、エージェントのスケーリングと管理を完全に制御できます。
 
-
-## ADK APIサーバー
-
-ADK APIサーバーは、エージェントをRESTful APIを介して公開する、事前にパッケージ化された [FastAPI](https://fastapi.tiangolo.com/) Webサーバーです。これはローカルテストと開発のための主要なツールであり、デプロイ前にエージェントとプログラムで対話できます。
-
-## サーバーの実行
-
-サーバーを起動するには、プロジェクトのルートディレクトリから次のコマンドを実行します。
-
-```shell
-adk api_server
-```
-
-デフォルトでは、サーバーは `http://localhost:8000` で実行されます。サーバーが起動したことを確認する出力が表示されます。
-
-```shell
-INFO:     Uvicorn running on http://localhost:8000 (Press CTRL+C to quit)
-```
-
-## インタラクティブAPIドキュメントによるデバッグ
+## インタラクティブAPIドキュメント
 
 !!! note "Python および TypeScript のみ"
 
     Swagger UI のインタラクティブドキュメントは、Python および TypeScript の ADK API サーバーでのみ `/docs` で提供されます。Go の API サーバーは `/docs` エンドポイントを提供していません。Go REST API を確認するには、以下のエンドポイントリファレンスを参照するか、`curl` で直接リクエストを送信してください。
 
-APIサーバーは、Swagger UIを使用してインタラクティブなAPIドキュメントを自動的に生成します。これは、エンドポイントの探索、リクエスト形式の理解、ブラウザーから直接エージェントをテストするための非常に価値のあるツールです。
+API サーバーは、Swagger UI を使用してインタラクティブな API ドキュメントを自動的に生成します。これは、エンドポイントの探索、リクエスト形式の理解、ブラウザーから直接エージェントをテストするための非常に価値のあるツールです。
 
-インタラクティブドキュメントにアクセスするには、APIサーバーを起動し、Webブラウザーで [http://localhost:8000/docs](http://localhost:8000/docs) に移動します。
+インタラクティブドキュメントにアクセスするには、API サーバーを起動し、Web ブラウザーで [http://localhost:8000/docs](http://localhost:8000/docs) に移動します。
 
-利用可能なすべてのAPIエンドポイントの完全でインタラクティブなリストが表示されます。これを展開して、パラメータ、リクエストボディ、レスポンススキーマに関する詳細情報を確認できます。「Try it out」をクリックして、実行中のエージェントにライブリクエストを送信することもできます。
+利用可能なすべての API エンドポイントの完全でインタラクティブなリストが表示されます。これを展開して、パラメータ、リクエストボディ、レスポンススキーマに関する詳細情報を確認できます。「Try it out」をクリックして、実行中のエージェントにライブリクエストを送信することもできます。
 
 ## APIエンドポイント
 
 以下のセクションでは、エージェントと対話するための主要なエンドポイントについて詳しく説明します。
 
 !!! note "JSON命名規則"
-    - **リクエストボディとレスポンスボディのどちらも**フィールド名に `camelCase` を使用します（例: `"appName"`）。なお、Python の API サーバーはリクエストで `snake_case`（例: `"app_name"`）も受け付けます。
+    - **リクエストボディとレスポンスボディのどちらも**フィールド名に `camelCase` を使用します（例: `"appName"`）。
 
 ### ユーティリティエンドポイント
 
@@ -375,7 +383,7 @@ curl -X DELETE http://localhost:8000/apps/my_sample_agent/users/u_123/sessions/s
 
 #### エージェントの実行（単一レスポンス）
 
-エージェントを実行し、実行が完了した後に生成されたすべてのイベントを単一のJSON配列で返します。
+エージェントを実行し、実行が完了した後に生成されたすべてのイベントを単一の JSON 配列で返します。
 
 *   **メソッド:** `POST`
 *   **パス:** `/run`
@@ -383,10 +391,10 @@ curl -X DELETE http://localhost:8000/apps/my_sample_agent/users/u_123/sessions/s
 **リクエストボディ**
 ```json
 {
-  "app_name": "my_sample_agent",
-  "user_id": "u_123",
-  "session_id": "s_abc",
-  "new_message": {
+  "appName": "my_sample_agent",
+  "userId": "u_123",
+  "sessionId": "s_abc",
+  "newMessage": {
     "role": "user",
     "parts": [
       { "text": "What is the capital of France?" }
@@ -395,15 +403,17 @@ curl -X DELETE http://localhost:8000/apps/my_sample_agent/users/u_123/sessions/s
 }
 ```
 
+TypeScript では現在、`camelCase` のフィールド名（`appName`、`userId`、`sessionId` など）のみがサポートされています。
+
 **リクエスト例**
 ```shell
 curl -X POST http://localhost:8000/run \
   -H "Content-Type: application/json" \
   -d '{
-    "app_name": "my_sample_agent",
-    "user_id": "u_123",
-    "session_id": "s_abc",
-    "new_message": {
+    "appName": "my_sample_agent",
+    "userId": "u_123",
+    "sessionId": "s_abc",
+    "newMessage": {
       "role": "user",
       "parts": [{"text": "What is the capital of France?"}]
     }
@@ -421,10 +431,10 @@ curl -X POST http://localhost:8000/run \
 リクエストボディは `/run` と同じですが、オプションの `streaming` フラグが追加されています。
 ```json
 {
-  "app_name": "my_sample_agent",
-  "user_id": "u_123",
-  "session_id": "s_abc",
-  "new_message": {
+  "appName": "my_sample_agent",
+  "userId": "u_123",
+  "sessionId": "s_abc",
+  "newMessage": {
     "role": "user",
     "parts": [
       { "text": "What is the weather in New York?" }
@@ -440,10 +450,10 @@ curl -X POST http://localhost:8000/run \
 curl -X POST http://localhost:8000/run_sse \
   -H "Content-Type: application/json" \
   -d '{
-    "app_name": "my_sample_agent",
-    "user_id": "u_123",
-    "session_id": "s_abc",
-    "new_message": {
+    "appName": "my_sample_agent",
+    "userId": "u_123",
+    "sessionId": "s_abc",
+    "newMessage": {
       "role": "user",
       "parts": [{"text": "What is the weather in New York?"}]
     },

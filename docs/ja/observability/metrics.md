@@ -38,7 +38,7 @@ ADK のメトリクスに対するアプローチは、軽量で標準化され�
 エージェントのライフサイクル、ワークフローステップ、ツール実行を自動的に計測します。
 次の主要なメトリクスが出力されます。
 
-| メトリクス名 | タイプ | 説明 | 主要な属性（次元） |
+| メトリクス名 | 型 | 説明 | 主要な属性（次元） |
 | :--- | :--- | :--- | :--- |
 | **`gen_ai.invoke_agent.duration`** | Histogram (seconds) | エージェントがプロンプトを処理して応答を返すまでにかかった合計時間。 | `gen_ai.agent.name`, `error.type` |
 | **`gen_ai.invoke_workflow.duration`** | Histogram (seconds) | ワークフローの実行にかかった時間。 | `gen_ai.operation.name`, `gen_ai.workflow.name`, `gen_ai.workflow.nested` (ネストされたワークフローのみ), `error.type` |
@@ -75,7 +75,7 @@ run_config = RunConfig(
 
 8 つの `invoke_workflow` 行にはもう 1 つ設定が必要です: Agent Runtime ではデフォルトで有効、それ以外の環境では無効になっているテレメトリスキーマ v2 です。他の環境では `ADK_TELEMETRY_SCHEMA_VERSION_OPT_IN=2` を設定してください。設定しない場合、それらの行は空のままになります。`invoke_agent` 行は影響を受けず、`Workflow` エンジン上に構築されたアプリはどちらのバージョンでもノードごとのデータポイントを記録します。
 
-| メトリクス名 | タイプ | 説明 | 主要な属性（次元） |
+| メトリクス名 | 型 | 説明 | 主要な属性（次元） |
 | :--- | :--- | :--- | :--- |
 | **`adk.experimental.invoke_agent.input_tokens`** | Histogram (tokens) | サーバー側ツール結果やキャッシュされたプロンプトトークンを含め、1 回のエージェント呼び出しで合算された入力（プロンプト）トークン。 | `gen_ai.agent.name` |
 | **`adk.experimental.invoke_agent.output_tokens`** | Histogram (tokens) | 推論トークンおよびツール呼び出しの出力に消費されたトークンを含め、1 回のエージェント呼び出しで合算された出力（補完）トークン。 | `gen_ai.agent.name` |
@@ -168,6 +168,10 @@ maybe_set_otel_providers([gcp_exporters])
 ### Kotlinのプログラムによる設定
 
 Kotlinでは、ADKは標準の`GlobalOpenTelemetry`を使用してメトリクスを管理します。OpenTelemetry SDKに`MeterProvider`を構成すると、メトリクス収集を有効にできます。
+
+#### OTLP エクスポート設定
+
+メトリクスを有効にして OpenTelemetry Collector へエクスポートするには、適切なメトリクス exporter を使用して OpenTelemetry SDK を構成します。
 
 ```kotlin
 --8<-- "examples/kotlin/snippets/observability/SetupExample.kt:full_example"

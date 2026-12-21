@@ -7,26 +7,7 @@ Google Cloud の MLOps エコシステムとの統合や、エンタープライ
 
 ## Google Cloud のセットアップ
 
-環境が Google Cloud 用に構成されていることを確認します。詳細については、[Google Cloud に接続](/ja/get-started/google-cloud/) ガイドを参照してください。
-
-1. **認証:** アプリケーションのデフォルト認証情報（ADC）を使用します:
-
-    ```shell
-    gcloud auth application-default login
-    ```
-
-2. **環境変数:** プロジェクトとロケーションを設定します:
-
-    ```shell
-    export GOOGLE_CLOUD_PROJECT="YOUR_PROJECT_ID"
-    export GOOGLE_CLOUD_LOCATION="YOUR_VERTEX_AI_LOCATION" # e.g., us-central1
-    ```
-
-3. **Google Cloud バックエンドを有効にする:** `google-genai` ライブラリが Google Cloud をターゲットにするよう環境変数を設定します:
-
-    ```shell
-    export GOOGLE_GENAI_USE_ENTERPRISE=TRUE
-    ```
+Google Cloud でホストされているモデルやサービスに ADK エージェントを接続する方法の詳細については、[Google Cloud に接続](/ja/get-started/google-cloud/)ガイドを参照してください。
 
 ## Model Garden のデプロイ
 
@@ -138,7 +119,7 @@ Google Cloud の MLOps エコシステムとの統合や、エンタープライ
     <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python v0.2.0</span><span class="lst-typescript">TypeScript v2.4.0</span><span class="lst-go">Go v2.7.0</span><span class="lst-java">Java v0.1.0</span><span class="lst-kotlin">Kotlin v1.4.0</span>
 </div>
 
-Anthropic などの一部のプロバイダーは、Google Cloud を通じてモデルを直接提供しています。拡張思考（extended thinking）やプロンプト キャッシングを含め、Google Cloud 上で Claude モデルをセットアップして使用する方法については、Claude モデルガイドの [Google Cloud 経由で接続する](/ja/agents/models/anthropic/#connect-through-agent-platform)を参照してください。
+Anthropic などの一部のプロバイダーは、Google Cloud を通じてモデルを直接提供しています。拡張思考（extended thinking）やプロンプトキャッシングを含め、Google Cloud 上で Claude モデルをセットアップして使用する方法については、Claude モデルガイドの [Google Cloud 経由で接続する](/ja/agents/models/anthropic/#connect-through-agent-platform)を参照してください。
 
 ## Google Cloud 上のオープンモデル {#open-models}
 
@@ -146,21 +127,21 @@ Anthropic などの一部のプロバイダーは、Google Cloud を通じてモ
     <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python v0.1.0</span><span class="lst-java">Java v0.1.0</span>
 </div>
 
-Google Cloud は、Model-as-a-Service (MaaS) を通じて、Meta Llama などの厳選されたオープンソース モデルを提供します。これらのモデルはマネージド API 経由でアクセスできるため、基盤となるインフラストラクチャを管理せずにデプロイおよび拡張できます。利用可能なオプションの完全なリストについては、[Google Cloud open models for MaaS](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/maas/use-open-models#open-models) のドキュメントを参照してください。
+Google Cloud は、Model-as-a-Service (MaaS) を通じて、Meta Llama などの厳選されたオープンソースモデルを提供します。これらのモデルはマネージド API 経由でアクセスできるため、基盤となるインフラストラクチャを管理せずにデプロイおよび拡張できます。利用可能なオプションの完全なリストについては、[Google Cloud open models for MaaS](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/maas/use-open-models#open-models) のドキュメントを参照してください。
 
 === "Python"
 
     [LiteLLM](https://docs.litellm.ai/) ライブラリを使用して、Google Cloud MaaS 上の Meta Llama などのオープンモデルにアクセスできます。
 
-    **統合方法:** `LiteLlm` ラッパークラスを使用し、`LlmAgent` の `model` パラメータとして設定します。ADK で LiteLLM を使用する方法については、[LiteLLM model connector for ADK agents](/agents/models/litellm/#litellm-model-connector-for-adk-agents) のドキュメントを参照してください。
+    **統合方法:** `LiteLlm` ラッパークラスを使用し、`LlmAgent` の `model` パラメータとして設定します。ADK で LiteLLM を使用する方法については、[ADK エージェント用の LiteLLM モデルコネクター](/ja/agents/models/litellm/#litellm-model-connector-for-adk-agents)のドキュメントを参照してください。
 
     **セットアップ:**
 
     1. **Google Cloud 環境:** Google Cloud の共通セットアップ（ADC、環境変数、`GOOGLE_GENAI_USE_ENTERPRISE=TRUE`）が完了していることを確認します。
 
-    2. **LiteLLM のインストール:**
+    2. **LiteLLM のインストール:** ADK では `litellm>=1.84` が必要です。
             ```shell
-            pip install litellm
+            pip install "litellm>=1.84"
             ```
 
     **例:**

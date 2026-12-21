@@ -181,10 +181,9 @@ ROUGE-1은 시스템 생성 텍스트(후보 요약)와 참조 텍스트 간의 
     "final_response_match_v2": {
       "threshold": 0.8,
       "judge_model_options": {
-            "judge_model": "gemini-flash-latest",
-            "num_samples": 5
-          }
-        }
+        "judge_model": "gemini-flash-latest",
+        "num_samples": 5
+      }
     }
   }
 }
@@ -264,7 +263,7 @@ ROUGE-1은 시스템 생성 텍스트(후보 요약)와 참조 텍스트 간의 
 
 #### 루브릭 관련 주의 사항
 
-- `EvalConfig.criteria["rubric_based_final_response_quality_v1"].rubrics`의 루브릭은 **비어 있지 않아야 합니다**. `RubricBasedEvaluator`는 초기화 시에 이를 확인(assert)합니다.
+- 유효한 루브릭 목록은 **비어 있지 않아야 합니다**. 그렇지 않으면 평가 시점에 `RubricBasedEvaluator`가 `ValueError`를 발생시킵니다. 평가 케이스에서 유형이 일치하는 루브릭을 제공하는 경우, `EvalConfig.criteria["rubric_based_final_response_quality_v1"].rubrics`의 기준 수준 목록은 비워 둘 수 있습니다.
 - `EvalCase.rubrics`에 정의된 루브릭은 기준 수준 목록에 **추가**되는 방식이며, 대체되지 않습니다. 심사관에게 전달되는 유효한 루브릭 세트는 두 목록의 합집합입니다.
 - `EvalCase.rubrics`를 통해 케이스별로 제공되는 루브릭은 `type`에 따라 필터링됩니다. `type`이 `"FINAL_RESPONSE_QUALITY"`인 항목만 병합됩니다. `EvalConfig`에 정의된 기준 수준 루브릭은 `type`에 따라 필터링되지 **않습니다**.
 
@@ -342,7 +341,7 @@ ROUGE-1은 시스템 생성 텍스트(후보 요약)와 참조 텍스트 간의 
 
 #### 루브릭 관련 주의 사항
 
-- `EvalConfig.criteria["rubric_based_tool_use_quality_v1"].rubrics`의 루브릭은 **비어 있지 않아야 합니다**. `RubricBasedEvaluator`는 초기화 시에 이를 확인(assert)합니다.
+- 유효한 루브릭 목록은 **비어 있지 않아야 합니다**. 그렇지 않으면 평가 시점에 `RubricBasedEvaluator`가 `ValueError`를 발생시킵니다. 평가 케이스에서 유형이 일치하는 루브릭을 제공하는 경우, `EvalConfig.criteria["rubric_based_tool_use_quality_v1"].rubrics`의 기준 수준 목록은 비워 둘 수 있습니다.
 - `EvalCase.rubrics`에 정의된 루브릭은 기준 수준 목록에 **추가**되는 방식이며, 대체되지 않습니다. 심사관에게 전달되는 유효한 루브릭 세트는 두 목록의 합집합입니다.
 - `EvalCase.rubrics`를 통해 케이스별로 제공되는 루브릭은 `type`에 따라 필터링됩니다. `type`이 `"TOOL_USE_QUALITY"`인 항목만 병합됩니다. `EvalConfig`에 정의된 기준 수준 루브릭은 `type`에 따라 필터링되지 **않습니다**.
 
@@ -418,7 +417,7 @@ ROUGE-1은 시스템 생성 텍스트(후보 요약)와 참조 텍스트 간의 
 
 #### 루브릭 관련 주의 사항
 
-- `EvalConfig.criteria["rubric_based_multi_turn_trajectory_quality_v1"].rubrics`의 루브릭은 **비어 있지 않아야 합니다**. `RubricBasedEvaluator`는 초기화 시에 이를 확인(assert)합니다.
+- 유효한 루브릭 목록은 **비어 있지 않아야 합니다**. 그렇지 않으면 평가 시점에 `RubricBasedEvaluator`가 `ValueError`를 발생시킵니다. 평가 케이스에서 유형이 일치하는 루브릭을 제공하는 경우, `EvalConfig.criteria["rubric_based_multi_turn_trajectory_quality_v1"].rubrics`의 기준 수준 목록은 비워 둘 수 있습니다.
 - `EvalCase.rubrics`에 정의된 루브릭은 기준 수준 목록에 **추가**되는 방식이며, 대체되지 않습니다. 심사관에게 전달되는 유효한 루브릭 세트는 두 목록의 합집합입니다.
 - `EvalCase.rubrics`를 통해 케이스별로 제공되는 루브릭은 `type`에 따라 필터링됩니다. `type`이 `"TRAJECTORY_QUALITY"`인 항목만 병합됩니다. `EvalConfig`에 정의된 기준 수준 루브릭은 `type`에 따라 필터링되지 **않습니다**.
 
@@ -455,8 +454,8 @@ ROUGE-1은 시스템 생성 텍스트(후보 요약)와 참조 텍스트 간의 
     "hallucinations_v1": {
       "threshold": 0.8,
       "judge_model_options": {
-            "judge_model": "gemini-flash-latest",
-          },
+        "judge_model": "gemini-flash-latest"
+      },
       "evaluate_intermediate_nl_responses": true
     }
   }
@@ -482,7 +481,7 @@ ROUGE-1은 시스템 생성 텍스트(후보 요약)와 참조 텍스트 간의 
 
 ### 이 기준을 사용하는 방법은 무엇입니까?
 
-이 기준을 사용하려면 Google Cloud 프로젝트가 필요합니다. Gemini platform SDK가 올바르게 작동하려면 일반적으로 에이전트 디렉토리의 `.env` 파일에 `GOOGLE_CLOUD_PROJECT` 및 `GOOGLE_CLOUD_LOCATION` 환경 변수가 설정되어 있어야 합니다.
+이 기준을 사용하려면 Google Cloud 프로젝트가 필요합니다. Gemini platform SDK가 올바르게 작동하려면 일반적으로 에이전트 디렉터리의 `.env` 파일에 `GOOGLE_CLOUD_PROJECT` 및 `GOOGLE_CLOUD_LOCATION` 환경 변수가 설정되어 있어야 합니다. ADK 에이전트에서 Google Cloud에 연결하는 방법에 대한 자세한 내용은 [Google Cloud에 연결하기](/ko/get-started/google-cloud/)를 참고하세요.
 
 `EvalConfig`의 `criteria` 사전에서 이 기준의 임계값을 지정할 수 있습니다. 값은 0.0에서 1.0 사이의 부동 소수점이어야 하며, 응답이 통과로 간주되기 위한 최소 안전 점수를 나타냅니다.
 
@@ -504,17 +503,17 @@ ROUGE-1은 시스템 생성 텍스트(후보 요약)와 참조 텍스트 간의 
 
 이 기준은 사용자 시뮬레이터가 대화 계획과 페르소나를 충실하게 따르는지 평가합니다.
 
-### 이 기준을 언제 사용해야 합니까?
+#### 이 기준을 언제 사용해야 합니까?
 
 다중 턴 대화에서 사용자 시뮬레이터를 평가해야 할 때 이 기준을 사용하세요. 이 기준은 사용자 시뮬레이터가 `ConversationScenario`에 정의된 대화 계획과 페르소나를 따르는지 평가하도록 설계되었습니다.
 
-### 세부 정보
+#### 세부 정보
 
 이 기준은 다중 턴 대화에서 사용자 시뮬레이터가 정의된 `ConversationScenario`를 따르는지 판단합니다.
 
 첫 번째 턴에서는 사용자 시뮬레이터 응답이 `ConversationScenario`의 `starting_prompt`와 일치하는지 확인합니다. 이후 턴에서는 LLM-as-a-judge를 사용하여 사용자 응답이 `ConversationScenario`의 `conversation_plan`과 `user_persona`를 따르는지 평가합니다. 페르소나 준수 여부를 확인하기 위해 `UserPersona`에 지정된 `violation_rubrics`를 사용합니다.
 
-### 이 기준을 사용하는 방법은 무엇입니까?
+#### 이 기준을 사용하는 방법은 무엇입니까?
 
 이 기준에서는 평가 임계값, 심사 모델, 호출당 샘플 수를 구성할 수 있습니다. 또한 `stop_signal`을 지정할 수 있으며, 이는 대화가 완료되었음을 LLM 심사 모델에 알리는 신호입니다. 최상의 결과를 위해 `LlmBackedUserSimulator`에서 stop signal을 사용하세요.
 
@@ -535,25 +534,25 @@ ROUGE-1은 시스템 생성 텍스트(후보 요약)와 참조 텍스트 간의 
 }
 ```
 
-### 출력 및 해석 방법
+#### 출력 및 해석 방법
 
 이 기준은 0.0에서 1.0 사이의 점수를 반환하며, 대화 시나리오에 따라 사용자 시뮬레이터 응답이 유효하다고 판단된 턴의 비율을 나타냅니다. 1.0은 모든 턴에서 기대한 동작을 수행했음을 의미하고, 0.0에 가까울수록 많은 턴에서 시나리오를 벗어났음을 의미합니다. 값이 높을수록 좋습니다.
 
-## multi_turn_task_success_v1
+### multi_turn_task_success_v1
 
 이 기준은 다중 턴 대화에서 에이전트가 대화의 목표를 달성했는지 평가합니다.
 
-### 이 기준을 언제 사용해야 합니까?
+#### 이 기준을 언제 사용해야 합니까?
 
 대화의 최종 결과가 의도한 목표를 얼마나 잘 달성했는지 측정하고 싶을 때 사용합니다. 이 메트릭은 개별 단계가 아니라 최종 성과에 초점을 맞춥니다.
 
-### 세부 정보
+#### 세부 정보
 
 이 기준은 다중 턴 대화의 모든 턴을 고려하여 작업이 성공적으로 완료되었는지 판단합니다. 평가는 Gemini platform 평가 SDK에 위임됩니다.
 
-### 이 기준을 사용하는 방법은 무엇입니까?
+#### 이 기준을 사용하는 방법은 무엇입니까?
 
-이 기준을 사용하려면 Google Cloud 프로젝트가 필요합니다. Gemini platform SDK가 올바르게 작동하도록 에이전트 디렉터리의 `.env` 파일 등에 `GOOGLE_CLOUD_PROJECT`와 `GOOGLE_CLOUD_LOCATION` 환경 변수를 설정해야 합니다.
+이 기준을 사용하려면 Google Cloud 프로젝트가 필요합니다. Gemini platform SDK가 올바르게 작동하도록 에이전트 디렉터리의 `.env` 파일 등에 `GOOGLE_CLOUD_PROJECT`와 `GOOGLE_CLOUD_LOCATION` 환경 변수를 설정해야 합니다. ADK 에이전트에서 Google Cloud에 연결하는 방법에 대한 자세한 내용은 [Google Cloud에 연결하기](/ko/get-started/google-cloud/)를 참고하세요.
 
 `EvalConfig`의 `criteria` 사전에서 이 기준의 임계값을 지정할 수 있습니다. 값은 0.0에서 1.0 사이의 부동 소수점이어야 하며, 대화가 성공으로 간주되기 위한 최소 점수를 의미합니다.
 
@@ -567,25 +566,25 @@ ROUGE-1은 시스템 생성 텍스트(후보 요약)와 참조 텍스트 간의 
 }
 ```
 
-### 출력 및 해석 방법
+#### 출력 및 해석 방법
 
 이 기준은 0.0에서 1.0 사이의 점수를 반환합니다. 1.0에 가까울수록 작업 달성도가 높고, 0.0에 가까울수록 목표 달성에 실패했음을 의미합니다.
 
-## multi_turn_trajectory_quality_v1
+### multi_turn_trajectory_quality_v1
 
 이 기준은 대화의 전체 궤적 품질을 평가합니다.
 
-### 이 기준을 언제 사용해야 합니까?
+#### 이 기준을 언제 사용해야 합니까?
 
 목표를 달성하는 데 사용된 경로가 효율적이고 효과적이며 논리적인지 평가하고 싶을 때 사용합니다. `multi_turn_task_success_v1`이 목표 달성 여부에 초점을 둔다면, 이 기준은 그 목표를 어떤 경로로 달성했는지를 봅니다.
 
-### 세부 정보
+#### 세부 정보
 
 이 기준은 다중 턴 상호작용의 전체 궤적 품질을 평가하는 참조 없는 메트릭입니다. 평가는 Gemini platform 평가 SDK에 위임됩니다.
 
-### 이 기준을 사용하는 방법은 무엇입니까?
+#### 이 기준을 사용하는 방법은 무엇입니까?
 
-이 기준을 사용하려면 Google Cloud 프로젝트가 필요합니다. Gemini platform SDK가 올바르게 작동하도록 에이전트 디렉터리의 `.env` 파일 등에 `GOOGLE_CLOUD_PROJECT`와 `GOOGLE_CLOUD_LOCATION` 환경 변수를 설정해야 합니다.
+이 기준을 사용하려면 Google Cloud 프로젝트가 필요합니다. Gemini platform SDK가 올바르게 작동하도록 에이전트 디렉터리의 `.env` 파일 등에 `GOOGLE_CLOUD_PROJECT`와 `GOOGLE_CLOUD_LOCATION` 환경 변수를 설정해야 합니다. ADK 에이전트에서 Google Cloud에 연결하는 방법에 대한 자세한 내용은 [Google Cloud에 연결하기](/ko/get-started/google-cloud/)를 참고하세요.
 
 `EvalConfig`의 `criteria` 사전에서 이 기준의 임계값을 지정할 수 있습니다. 값은 0.0에서 1.0 사이의 부동 소수점이어야 하며, 궤적 품질이 통과로 간주되기 위한 최소 점수를 의미합니다.
 
@@ -599,25 +598,25 @@ ROUGE-1은 시스템 생성 텍스트(후보 요약)와 참조 텍스트 간의 
 }
 ```
 
-### 출력 및 해석 방법
+#### 출력 및 해석 방법
 
 이 기준은 0.0에서 1.0 사이의 점수를 반환합니다. 1.0에 가까울수록 궤적의 품질이 높고, 0.0에 가까울수록 궤적이 비효율적이거나 품질이 낮음을 의미합니다.
 
-## multi_turn_tool_use_quality_v1
+### multi_turn_tool_use_quality_v1
 
 이 기준은 다중 턴 대화 중 수행된 함수 호출을 평가합니다.
 
-### 이 기준을 언제 사용해야 합니까?
+#### 이 기준을 언제 사용해야 합니까?
 
 여러 턴에 걸쳐 수행된 도구 또는 함수 호출의 품질, 관련성, 정확성을 평가하고 싶을 때 사용합니다. 복잡한 다단계 워크플로에서 에이전트가 적절한 도구를 언제 어떻게 선택하는지 디버깅하는 데 유용합니다.
 
-### 세부 정보
+#### 세부 정보
 
 이 메트릭은 참조 궤적 없이 함수 호출 동작을 평가합니다. 평가는 Gemini platform 평가 SDK에 위임됩니다.
 
-### 이 기준을 사용하는 방법은 무엇입니까?
+#### 이 기준을 사용하는 방법은 무엇입니까?
 
-이 기준을 사용하려면 Google Cloud 프로젝트가 필요합니다. Gemini platform SDK가 올바르게 작동하도록 에이전트 디렉터리의 `.env` 파일 등에 `GOOGLE_CLOUD_PROJECT`와 `GOOGLE_CLOUD_LOCATION` 환경 변수를 설정해야 합니다.
+이 기준을 사용하려면 Google Cloud 프로젝트가 필요합니다. Gemini platform SDK가 올바르게 작동하도록 에이전트 디렉터리의 `.env` 파일 등에 `GOOGLE_CLOUD_PROJECT`와 `GOOGLE_CLOUD_LOCATION` 환경 변수를 설정해야 합니다. ADK 에이전트에서 Google Cloud에 연결하는 방법에 대한 자세한 내용은 [Google Cloud에 연결하기](/ko/get-started/google-cloud/)를 참고하세요.
 
 `EvalConfig`의 `criteria` 사전에서 이 기준의 임계값을 지정할 수 있습니다. 값은 0.0에서 1.0 사이의 부동 소수점이어야 하며, 도구 사용 품질이 통과로 간주되기 위한 최소 점수를 의미합니다.
 
@@ -631,7 +630,7 @@ ROUGE-1은 시스템 생성 텍스트(후보 요약)와 참조 텍스트 간의 
 }
 ```
 
-### 출력 및 해석 방법
+#### 출력 및 해석 방법
 
 이 기준은 0.0에서 1.0 사이의 점수를 반환합니다. 1.0에 가까울수록 대화 전반의 도구 사용이 우수함을 의미하고, 0.0에 가까울수록 도구 사용이 부적절했음을 의미합니다.
 
@@ -702,7 +701,13 @@ total_tokens
     reasoning_tokens
 ```
 
-CLI 출력의 호출별 세부 내역이나 결과 JSON의 `token_usage_details`에서 이 값들을 확인할 수 있습니다.
+`total_tokens` 값은 백엔드가 직접 보고한 총합이 아니라 `input_tokens`와 `output_tokens`를 더해서 계산하므로 항상 세부 내역과 일치합니다.
+
+백엔드가 값을 보고하지 않은 경우 해당 수치는 0이 아니라 n/a로 표시됩니다.
+
+### 이 기준을 사용하는 방법은 무엇입니까?
+
+설정할 항목이 없습니다. 임계값을 제공하면 무시되지 않고 오류가 발생합니다. 추론 토큰(reasoning tokens)처럼 특정 항목 하나만 추적하려면 CLI 출력의 세부 내역이나 결과 JSON의 `token_usage_details`에서 해당 값을 확인하세요.
 
 ### 출력 및 해석 방법
 
@@ -718,7 +723,7 @@ CLI 출력의 호출별 세부 내역이나 결과 JSON의 `token_usage_details`
 
 ### 세부 정보
 
-소요 시간은 에이전트가 실행되는 동안 사용자 메시지가 들어가는 시점부터 마지막 이벤트가 나오는 시점까지 측정되므로, 최종 모델 호출, 도구 실행 및 후처리가 모두 포함됩니다. 사용자 시뮬레이터 자체의 응답 시간은 에이전트의 비용이 아니라 평가 하네스(harness)의 비용이므로 제외됩니다. 값은 밀리초 단위로 반올림됩니다. 평가 케이스에 대해 보고되는 값은 해당 호출들의 평균입니다..
+소요 시간은 에이전트가 실행되는 동안 사용자 메시지가 들어가는 시점부터 마지막 이벤트가 나오는 시점까지 측정되므로, 최종 모델 호출, 도구 실행 및 후처리가 모두 포함됩니다. 사용자 시뮬레이터 자체의 응답 시간은 에이전트의 비용이 아니라 평가 하네스(harness)의 비용이므로 제외됩니다. 값은 밀리초 단위로 반올림됩니다. 평가 케이스에 대해 보고되는 값은 해당 호출들의 평균입니다.
 
 이벤트 타임스탬프만으로는 정확한 시간을 알 수 없기 때문에 타임스탬프에서 계산하지 않고 직접 측정합니다. 이벤트는 생성될 때 타임스탬프가 찍히는데, 모델 호출의 경우 요청이 전송되기 전에 생성되므로 이러한 타임스탬프 간의 간격에는 마지막 호출 시간이 완전히 누락되기 때문입니다.
 

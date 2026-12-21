@@ -20,7 +20,7 @@ ADK エージェントをトレースしている場合は、1行で OTel 自動
 - **ツール軌跡評価 (Tool trajectory evaluation)**: エージェントが正しいツールを正しい順序で呼び出したかを、`EXACT`、`IN_ORDER`、または `ANY_ORDER` マッチングで検証します。
 - **応答の類似性 (Response similarity)**: ROUGE-1 F-measure を使用して、参照回答に対するエージェントの最終応答のスコアを算出します。
 - **LLM 判定の応答品質 (LLM-judged response quality)**: 多数決投票を用いて、エージェントの応答が想定される応答と意味的に一致するかを Gemini に評価させます。
-- **ハルシネーション検出 (Hallucination detection)**: Gemini を使用して、エージェント의 応答に捏造された事実が含まれているかを評価します。
+- **ハルシネーション検出 (Hallucination detection)**: Gemini を使用して、エージェントの応答に捏造された事実が含まれているかを評価します。
 - **安全性チェック (Safety checks)**: 判定モデルを管理することなく、Google Cloud の組み込み SAFETY メトリクスを使用して危険な出力にフラグを立てます。
 - **スコアリングの混在 (Mix-and-match scoring)**: 単一の `mlflow.genai.evaluate()` 呼び出しで決定論的スコアラーと LLM 判定を一緒に実行し、高コストの判定モデル呼び出しの下に安価な構造チェックを重ねます。
 

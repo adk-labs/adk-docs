@@ -9,7 +9,7 @@ hide:
 
 === "Python"
 
-    ## 仮想環境の作成とアクティブ化
+    **仮想環境の作成とアクティブ化**
 
     [venv](https://docs.python.org/3/library/venv.html)を使用して仮想Python環境を作成することをお勧めします。
 
@@ -30,7 +30,7 @@ hide:
     .venv\Scripts\Activate.ps1
     ```
 
-    ### ADKのインストール
+    **ADKのインストール**
 
     ```bash
     pip install google-adk
@@ -44,7 +44,7 @@ hide:
 
 === "TypeScript"
 
-    ### ADK と ADK DevTools をインストールする
+    **ADK と ADK DevTools のインストール**
 
     ```bash
     npm install @google/adk @google/adk-devtools
@@ -160,8 +160,3 @@ hide:
     ```
 
     KSP プロセッサは、関数ツールの登録に使用する `@Tool` アノテーション用のコードを生成します。完全なプロジェクト設定については、[Kotlin Quickstart](/ja/get-started/kotlin/)を参照してください。
-
-
-## 次のステップ
-
-* [**はじめに**](/ja/get-started/)で最初のエージェントを作成してみてください

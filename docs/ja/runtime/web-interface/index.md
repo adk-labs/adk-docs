@@ -13,9 +13,17 @@ ADK Web インターフェースを使用すると、ブラウザーからエー
     ADK Web は***本番環境へのデプロイでの使用を意図して設計されていません***。
     ADK Web は開発およびデバッグ目的でのみ使用してください。
 
+ADK Web インターフェースの主な機能は次のとおりです。
+
+- **チャット インターフェース**: エージェントにメッセージを送信し、リアルタイムの応答を確認
+- **セッション管理**: セッションの作成と切り替え
+- **状態の検査**: 開発中にセッション状態を検査および変更
+- **イベント履歴**: エージェントの実行中に生成されたすべてのイベントを検査
+- **Visual Builder**: ドラッグ＆ドロップのワークフローエディターと AI 搭載アシスタントでエージェントを視覚的に設計（Python のみ、[詳細を見る](/ja/visual-builder/)）
+
 ## Web インターフェースの起動
 
-次のコマンドを使用して、ADK Web インターフェースでエージェントを実行します。
+次のコマンドを使用して、ADK Web インターフェースを起動します。
 
 === "Python"
 
@@ -31,13 +39,32 @@ ADK Web インターフェースを使用すると、ブラウザーからエー
 
 === "Go"
 
+    Go では、Web インターフェースはスタンドアロンの CLI ツールではありません。代わりに、ランチャーをエージェントの `main.go` に直接組み込み、実行時に引数を渡します。`full.NewLauncher()` ヘルパーは、Web サーバー、REST API、Web UI を単一のバイナリにバンドルします。
+
+    ```go title="main.go"
+    import (
+        "google.golang.org/adk/v2/cmd/launcher"
+        "google.golang.org/adk/v2/cmd/launcher/full"
+    )
+
+    func main() {
+        // ... build your agent and config ...
+        l := full.NewLauncher()
+        if err := l.Execute(ctx, config, os.Args[1:]); err != nil {
+            log.Fatalf("Run failed: %v\n\n%s", err, l.CommandLineSyntax())
+        }
+    }
+    ```
+
+    次に、コマンドラインで `web`、`api`、`webui` サブコマンドを渡して Web インターフェースを起動します。
+
     ```shell
     go run agent.go web api webui
     ```
 
-    Go では、Web インターフェースと API サーバーが一緒に実行されます。Web インターフェースを併用するには `api` と `webui` の両方が必要です。API または UI のみを個別に必要とする場合は、いずれかを省略できます。
+    `web` キーワードは HTTP サーバーを有効にします。`api` は ADK REST API バックエンドを追加し、`webui` はブラウザーベースのチャットインターフェースを提供します。Web インターフェースを併用するには `api` と `webui` の両方が必要です。API または UI のみを個別に必要とする場合は、いずれかを省略できます。
 
-    `launcher.Config` の `AgentLoader` フィールドは、ランチャーが提供するエージェントを設定します。1 つのランチャーから複数のエージェントを提供するには、`agent.NewMultiLoader` で作成します。各エージェントは、Web インターフェースで選択できる個別のアプリとして一覧表示されます。エージェント名は一意である必要があります:
+    `launcher.Config` の `AgentLoader` フィールドは、ランチャーが提供するエージェントを設定します。1 つのランチャーから複数のエージェントを提供するには、`agent.NewMultiLoader` で作成します。各エージェントは、Web インターフェースで選択できる個別のアプリとして一覧表示されます。エージェント名は一意である必要があります。
 
     ```go
     loader, err := agent.NewMultiLoader(rootAgent, otherAgent)
@@ -54,7 +81,7 @@ ADK Web インターフェースを使用すると、ブラウザーからエー
         Maven を使用して ADK Web サーバーをコンパイルして実行します。
         ```console
         mvn compile exec:java \
-         -Dexec.args="--adk.agents.source-dir=src/main/java/agents --server.port=8080"
+         -Dexec.args="--adk.agents.source-dir=src/main/java/agents --server.port=8000"
         ```
     === "Gradle"
         Gradle を使用する場合、`build.gradle` または `build.gradle.kts` ビルド ファイルの plugins セクションに次の Java プラグインが必要です。
@@ -72,7 +99,7 @@ ADK Web インターフェースを使用すると、ブラウザーからエー
             dependsOn classes
             classpath = sourceSets.main.runtimeClasspath
             mainClass = 'com.google.adk.web.AdkWebServer'
-            args '--adk.agents.source-dir=src/main/java/agents', '--server.port=8080'
+            args '--adk.agents.source-dir=src/main/java/agents', '--server.port=8000'
         }
         ```
 
@@ -81,7 +108,10 @@ ADK Web インターフェースを使用すると、ブラウザーからエー
         gradle runADKWebServer
         ```
 
+
     Java では、Web インターフェースと API サーバーが一緒にバンドルされています。
+
+起動すると、サーバーはアクセス URL をコンソールに出力します。ブラウザーでその URL を開いて Web インターフェースを使用します。
 
 === "Python"
 
@@ -121,16 +151,6 @@ ADK Web インターフェースを使用すると、ブラウザーからエー
     | For local testing, access at http://localhost:8000.                         |
     +-----------------------------------------------------------------------------+
     ```
-
-## 機能
-
-ADK Web インターフェースの主な機能:
-
-- **チャット インターフェース**: エージェントにメッセージを送信し、リアルタイムの応答を確認
-- **セッション管理**: セッションの作成と切り替え
-- **状態の検査**: 開発中にセッション状態を検査および変更
-- **イベント履歴**: エージェントの実行中に生成されたすべてのイベントを検査
-
 ## 共通オプション
 
 === "Python"
@@ -217,7 +237,7 @@ ADK Web インターフェースの主な機能:
     go run agent.go web -port 9090 api -path_prefix /myapi webui -api_server_address http://localhost:9090/myapi
     ```
 
-## 使用状況テレメトリ (Usage telemetry)
+## 使用状況テレメトリ
 
 ADK Web UI は、機能の採用状況を理解し、使いやすさの問題を発見し、全体的な開発者エクスペリエンスを向上させるために、匿名の使用状況テレメトリ データを収集します。データ収集は、明示的に有効にすることを選択するまで、デフォルトでオフ (OFF) になっています。
 

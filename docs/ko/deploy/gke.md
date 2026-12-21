@@ -1,14 +1,16 @@
 # Google Kubernetes Engine (GKE)에 배포하기
 
 <div class="language-support-tag">
-  <span class="lst-supported">ADK에서 지원</span><span class="lst-python">Python</span>
+  <span class="lst-supported">ADK에서 지원</span>
+  <span class="lst-python">Python</span>
+  <span class="lst-go">Go</span>
 </div>
 
 [GKE](https://cloud.google.com/gke)는 Google Cloud의 관리형 Kubernetes 서비스입니다. Kubernetes를 사용하여 컨테이너화된 애플리케이션을 배포하고 관리할 수 있습니다.
 
 에이전트를 배포하려면 GKE에서 실행 중인 Kubernetes 클러스터가 필요합니다. Google Cloud 콘솔이나 `gcloud` 명령줄 도구를 사용하여 클러스터를 생성할 수 있습니다.
 
-이 예제에서는 간단한 에이전트를 GKE에 배포합니다. 이 에이전트는 LLM으로 `Gemini 2.0 Flash`를 사용하는 FastAPI 애플리케이션입니다. 환경 변수 `GOOGLE_GENAI_USE_ENTERPRISE`를 사용하여 Google Cloud 또는 AI Studio를 LLM 제공자로 사용할 수 있습니다.
+이 예제에서는 간단한 에이전트를 GKE에 배포하는 방법을 보여줍니다. Python 에이전트는 LLM으로 `Gemini Flash`를 사용하는 FastAPI 애플리케이션입니다. Go 에이전트는 최소 컨테이너에서 ADK 런처와 정적 링크된 바이너리를 사용합니다. 환경 변수 `GOOGLE_GENAI_USE_ENTERPRISE`를 사용하여 Google Cloud 또는 AI Studio를 LLM 제공자로 사용할 수 있습니다.
 
 ## 환경 변수
 
@@ -17,7 +19,7 @@
 ```bash
 export GOOGLE_CLOUD_PROJECT=your-project-id # GCP 프로젝트 ID
 export GOOGLE_CLOUD_LOCATION=us-central1 # 또는 선호하는 위치
-export GOOGLE_GENAI_USE_ENTERPRISE=true # Vertex AI를 사용하는 경우 true로 설정
+export GOOGLE_GENAI_USE_ENTERPRISE=true # Agent Platform을 사용하는 경우 true로 설정
 export GOOGLE_CLOUD_PROJECT_NUMBER=$(gcloud projects describe --format json $GOOGLE_CLOUD_PROJECT | jq -r ".projectNumber")
 ```
 
@@ -78,13 +80,15 @@ ADK 에이전트 워크플로를 Google Cloud GKE에 배포하면 다음 콘텐�
 
 에이전트를 GKE에 **Kubernetes 매니페스트를 사용하여 수동으로 배포**하거나 **`adk deploy gke` 명령어를 사용하여 자동으로 배포**할 수 있습니다. 워크플로에 가장 적합한 접근 방식을 선택하세요.
 
-## 옵션 1: gcloud와 kubectl을 사용한 수동 배포
+## 옵션 1: gcloud와 kubectl을 사용한 수동 배포 {#option-1-manual-deployment-using-gcloud-and-kubectl}
 
 ### GKE 클러스터 생성
 
 `gcloud` 명령줄 도구를 사용하여 GKE 클러스터를 생성할 수 있습니다. 이 예제에서는 `us-central1` 리전에 `adk-cluster`라는 이름의 Autopilot 클러스터를 생성합니다.
 
-> GKE Standard 클러스터를 생성하는 경우, [Workload Identity](https://cloud.google.com/kubernetes-engine/docs/how-to/workload-identity)가 활성화되었는지 확인하세요. Workload Identity는 AutoPilot 클러스터에서 기본적으로 활성화됩니다.
+!!! note "GKE Standard 클러스터를 생성하는 경우"
+
+    [Workload Identity](https://cloud.google.com/kubernetes-engine/docs/how-to/workload-identity)가 활성화되었는지 확인하세요. Workload Identity는 AutoPilot 클러스터에서 기본적으로 활성화됩니다.
 
 ```bash
 gcloud container clusters create-auto adk-cluster \
@@ -356,7 +360,7 @@ gcloud container clusters get-credentials adk-cluster \
 
     **보안:** `webui` 서브 런처가 제공하는 ADK 웹 인터페이스는 개발용이며, 외부에 공개된 프로덕션 엔드포인트 용도로는 적합하지 않습니다.
 
-### 컨테이너 이미지 빌드
+### 컨테이너 이미지 빌드 {#build-the-container-image}
 
 컨테이너 이미지를 저장할 Google Artifact Registry 저장소를 만들어야 합니다. `gcloud` 명령줄 도구를 사용하여 이 작업을 수행할 수 있습니다.
 
@@ -414,7 +418,9 @@ gcloud artifacts docker images list \
 
 에이전트가 Google Cloud를 사용하는 경우, 필요한 권한을 가진 Kubernetes 서비스 계정을 생성해야 합니다. 이 예제는 `adk-agent-sa`라는 서비스 계정을 생성하고 `Agent Platform User` 역할에 바인딩합니다.
 
-> AI Studio를 사용하고 API 키로 모델에 접근하는 경우 이 단계를 건너뛸 수 있습니다.
+!!! note "AI Studio를 사용하는 경우 생략 가능"
+
+    AI Studio를 사용하고 API 키로 모델에 접근하는 경우 이 단계를 건너뛸 수 있습니다.
 
 ```bash
 kubectl create serviceaccount adk-agent-sa
@@ -481,7 +487,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: adk-agent
-spec:       
+spec:
   type: LoadBalancer
   ports:
     - port: 80
@@ -522,6 +528,10 @@ kubectl get svc adk-agent -o=jsonpath='{.status.loadBalancer.ingress[0].ip}'
 ```
 
 ## 옵션 2: `adk deploy gke`를 사용한 자동 배포
+
+!!! note "Python 전용"
+
+    `adk deploy gke` 명령어는 Python에서만 사용할 수 있습니다. Go에는 이에 해당하는 CLI 명령어가 없습니다. Go 에이전트는 [옵션 1](#option-1-manual-deployment-using-gcloud-and-kubectl)에 설명된 수동 방식으로 배포해야 합니다.
 
 ADK는 GKE 배포를 간소화하는 CLI 명령어를 제공합니다. 이를 통해 수동으로 이미지를 빌드하거나, Kubernetes 매니페스트를 작성하거나, Artifact Registry에 푸시할 필요가 없습니다.
 
@@ -585,8 +595,9 @@ adk deploy gke [OPTIONS] AGENT_PATH
 | --project    | GKE 클러스터가 위치한 Google Cloud 프로젝트 ID입니다.          | 예        |
 | --cluster_name | GKE 클러스터의 이름입니다.                                    | 예        |
 | --region     | 클러스터의 Google Cloud 리전입니다 (예: us-central1).         | 예        |
+| --service_type | 생성할 Kubernetes 서비스 타입입니다. `ClusterIP`(기본값) 또는 `LoadBalancer`를 허용합니다. | 아니요 |
 | --with_ui    | 에이전트의 백엔드 API와 동반 프론트엔드 사용자 인터페이스를 모두 배포합니다. | 아니요    |
-| --log_level  | 배포 프로세스의 로깅 수준을 설정합니다. 옵션: debug, info, warning, error. | 아니요    |
+| --log_level  | 배포 프로세스의 로깅 수준을 설정합니다. 옵션: debug, info, warning, error, critical. | 아니요    |
 
 ### 작동 방식
 `adk deploy gke` 명령어를 실행하면 ADK가 다음 단계를 자동으로 수행합니다.
@@ -601,7 +612,7 @@ adk deploy gke [OPTIONS] AGENT_PATH
 
 `Deployment`는 GKE에 Artifact Registry에서 컨테이너 이미지를 가져와 하나 이상의 파드에서 실행하도록 지시합니다.
 
-`Service`는 에이전트를 위한 안정적인 네트워크 엔드포인트를 생성합니다. 기본적으로 LoadBalancer 서비스로 생성되며, 외부 인터넷에서 에이전트에 접근할 수 있도록 공인 IP 주소를 프로비저닝합니다.
+`Service`는 에이전트를 위한 안정적인 네트워크 엔드포인트를 생성합니다. 기본값은 클러스터 내부에서만 접근 가능한 `ClusterIP` 서비스입니다. 공인 IP 주소를 통해 인터넷에 에이전트를 공개하려면 `--service_type=LoadBalancer`를 지정해야 합니다.
 
 ### 사용 예시
 다음은 `~/agents/multi_tool_agent/`에 위치한 에이전트를 test라는 GKE 클러스터에 배포하는 실제 예시입니다.
@@ -630,11 +641,25 @@ kubectl get pods
 
 ```bash
 kubectl get service
-NAME                       TYPE           CLUSTER-IP      EXTERNAL-IP     PORT(S)        AGE
-adk-default-service-name   LoadBalancer   34.118.228.70   34.63.153.253   80:32581/TCP   5d20h
 ```
 
-외부 IP로 이동하여 UI를 통해 에이전트와 상호 작용할 수 있습니다.
+기본적으로 서비스 타입은 `ClusterIP`이며 `EXTERNAL-IP`는 `<none>`입니다.
+
+```bash
+NAME                       TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE
+adk-default-service-name   ClusterIP   10.12.1.2       <none>        80/TCP    2m
+```
+
+에이전트를 테스트하려면 포트 포워딩을 사용할 수 있습니다.
+
+```bash
+kubectl port-forward svc/adk-default-service-name 8080:80
+```
+
+그런 다음 `http://localhost:8080`에서 에이전트에 액세스할 수 있습니다.
+
+`--service_type=LoadBalancer`로 배포한 경우 외부 IP가 할당되기까지 몇 분 정도 걸릴 수 있습니다.
+`EXTERNAL-IP`가 표시되면 해당 주소로 이동하여 에이전트와 상호 작용할 수 있습니다.
 ![alt text](../assets/agent-gke-deployment.png)
 
 ## 에이전트 테스트
@@ -760,7 +785,7 @@ adk-default-service-name   LoadBalancer   34.118.228.70   34.63.153.253   80:325
 
 GKE에 에이전트를 배포할 때 발생할 수 있는 몇 가지 일반적인 문제입니다.
 
-### `Gemini 2.0 Flash`에 대한 403 권한 거부
+### Gemini 모델에 대한 403 권한 거부
 
 이것은 일반적으로 Kubernetes 서비스 계정이 Gemini platform API에 접근하는 데 필요한 권한이 없음을 의미합니다. [Google Cloud용 Kubernetes 서비스 계정 구성](#configure-kubernetes-service-account-for-google-cloud) 섹션에 설명된 대로 서비스 계정을 생성하고 `Agent Platform User` 역할에 바인딩했는지 확인하세요. `adk deploy gke`로 배포한 경우, [Google Cloud용 Workload Identity 구성](#configure-workload-identity-for-google-cloud) 섹션의 설명에 따라 `default` 서비스 계정을 대신 바인딩하세요. AI Studio를 사용하는 경우, 배포 매니페스트에 `GOOGLE_API_KEY` 환경 변수를 설정하고 유효한지 확인하세요.
 
@@ -775,6 +800,9 @@ kubectl logs $POD_NAME
 ```
 
 ### 읽기 전용 데이터베이스에 쓰기 시도
+
+!!! note "Python 전용"
+    이 오류는 세션 저장소로 SQLite를 사용하는 Python 배포에 적용됩니다. Go 배포는 기본적으로 인메모리 세션 서비스를 사용하므로 이 문제의 영향을 받지 않습니다.
 
 UI에서 세션 ID가 생성되지 않고 에이전트가 어떤 메시지에도 응답하지 않는 것을 볼 수 있습니다. 이것은 일반적으로 SQLite 데이터베이스가 읽기 전용이기 때문에 발생합니다. 에이전트를 로컬에서 실행한 다음 컨테이너 이미지를 생성할 때 SQLite 데이터베이스가 컨테이너에 복사되면 이런 일이 발생할 수 있습니다. 그러면 데이터베이스는 컨테이너 내에서 읽기 전용이 됩니다.
 
@@ -807,7 +835,7 @@ sessions.db
 
 [컨테이너 이미지 빌드](#build-the-container-image) 섹션의 명령어를 사용하여 이미지가 빌드되어 Artifact Registry에 푸시되었는지 확인할 수도 있습니다.
 
-### Gemini-2.0-Flash가 라이브 API에서 지원되지 않음
+### 라이브 API에서 지원되지 않는 Gemini 모델
 
 배포된 에이전트에 ADK Dev UI를 사용할 때 텍스트 기반 채팅은 작동하지만 음성(예: 마이크 버튼 클릭)은 실패합니다. 파드 로그에 모델이 "라이브 API에서 지원되지 않는다"는 `websockets.exceptions.ConnectionClosedError`가 표시될 수 있습니다.
 
