@@ -1,7 +1,7 @@
 # Web インターフェースの使用
 
 <div class="language-support-tag">
-  <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python v0.1.0</span><span class="lst-typescript">TypeScript v0.2.0</span><span class="lst-go">Go v0.1.0</span><span class="lst-java">Java v0.1.0</span>
+  <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python v0.1.0</span><span class="lst-typescript">TypeScript v0.2.0</span><span class="lst-go">Go v0.1.0</span><span class="lst-java">Java v0.1.0</span><span class="lst-kotlin">Kotlin v0.1.0</span>
 </div>
 
 ADK Web インターフェースを使用すると、ブラウザーからエージェントを直接テストできます。このツールは、エージェントを対話型で開発およびデバッグするための簡単な方法を提供します。
@@ -39,7 +39,7 @@ ADK Web インターフェースの主な機能は次のとおりです。
 
 === "Go"
 
-    Go では、Web インターフェースはスタンドアロンの CLI ツールではありません。代わりに、ランチャーをエージェントの `main.go` に直接組み込み、実行時に引数を渡します。`full.NewLauncher()` ヘルパーは、Web サーバー、REST API、Web UI を単一のバイナリにバンドルします。
+    ADK Go では、Web インターフェースはスタンドアロンの CLI ツールではありません。代わりに、ランチャーをエージェントの `main.go` に直接組み込み、実行時に引数を渡します。`full.NewLauncher()` ヘルパーは、Web サーバー、REST API、Web UI を単一のバイナリにバンドルします。
 
     ```go title="main.go"
     import (
@@ -62,27 +62,17 @@ ADK Web インターフェースの主な機能は次のとおりです。
     go run agent.go web api webui
     ```
 
-    `web` キーワードは HTTP サーバーを有効にします。`api` は ADK REST API バックエンドを追加し、`webui` はブラウザーベースのチャットインターフェースを提供します。Web インターフェースを併用するには `api` と `webui` の両方が必要です。API または UI のみを個別に必要とする場合は、いずれかを省略できます。
-
-    `launcher.Config` の `AgentLoader` フィールドは、ランチャーが提供するエージェントを設定します。1 つのランチャーから複数のエージェントを提供するには、`agent.NewMultiLoader` で作成します。各エージェントは、Web インターフェースで選択できる個別のアプリとして一覧表示されます。エージェント名は一意である必要があります。
-
-    ```go
-    loader, err := agent.NewMultiLoader(rootAgent, otherAgent)
-    if err != nil {
-        log.Fatalf("Failed to create agent loader: %v", err)
-    }
-    config := &launcher.Config{AgentLoader: loader}
-    ```
-
 === "Java"
 
-    ポート番号を必ず更新してください。
+      ADK Java では、Web インターフェースと API サーバーが一緒にバンドルされています。
+
     === "Maven"
         Maven を使用して ADK Web サーバーをコンパイルして実行します。
         ```console
         mvn compile exec:java \
          -Dexec.args="--adk.agents.source-dir=src/main/java/agents --server.port=8000"
         ```
+
     === "Gradle"
         Gradle を使用する場合、`build.gradle` または `build.gradle.kts` ビルド ファイルの plugins セクションに次の Java プラグインが必要です。
 
@@ -108,54 +98,37 @@ ADK Web インターフェースの主な機能は次のとおりです。
         gradle runADKWebServer
         ```
 
+=== "Kotlin"
 
-    Java では、Web インターフェースと API サーバーが一緒にバンドルされています。
+    ADK Kotlin では、Web インターフェースはスタンドアロンの CLI ツールではありません。[Kotlin クイックスタート](/ja/get-started/kotlin/#run-with-web-interface) に示すように `build.gradle.kts` に `google-adk-kotlin-webserver` の依存関係を追加し、`application` プラグインを設定して Web エントリポイントを起動します。
 
-起動すると、サーバーはアクセス URL をコンソールに出力します。ブラウザーでその URL を開いて Web インターフェースを使用します。
+    ```kotlin title="WebMain.kt"
+    package com.example.agent
 
-=== "Python"
+    import com.google.adk.kt.webserver.AdkServerConfig
+    import com.google.adk.kt.webserver.dev.AdkDevServer
 
-    ```shell
-    +-----------------------------------------------------------------------------+
-    | ADK Web Server started                                                      |
-    |                                                                             |
-    | For local testing, access at http://localhost:8000.                         |
-    +-----------------------------------------------------------------------------+
+    fun main() {
+        // inMemory() はエージェントローダーとセッションおよびアーティファクトサービスを提供し、
+        // 状態をプロセス内に保持します。
+        val server = AdkDevServer(AdkServerConfig.inMemory(HelloTimeAgent.rootAgent))
+
+        println("Starting ADK dev server on http://localhost:8080")
+        server.start(wait = true)
+    }
     ```
 
-=== "TypeScript"
+    Gradle の `-PmainClass` プロパティで Web エントリポイントを指定し、コマンドラインから Web サーバーを起動します。
 
-    ```shell
-    +-----------------------------------------------------------------------------+
-    | ADK Web Server started                                                      |
-    |                                                                             |
-    | For local testing, access at http://localhost:8000.                         |
-    +-----------------------------------------------------------------------------+
+    ```console
+    gradle run -PmainClass=com.example.agent.WebMainKt
     ```
 
-=== "Go"
-
-    ```shell
-    2025/01/01 00:00:00 Starting the web server: &{port:8080 ...}
-    2025/01/01 00:00:00 Web servers starts on http://localhost:8080
-    2025/01/01 00:00:00        webui:  you can access API using http://localhost:8080/ui/
-    2025/01/01 00:00:00        api:  you can access API using http://localhost:8080/api
-    ```
-
-=== "Java"
-
-    ```shell
-    +-----------------------------------------------------------------------------+
-    | ADK Web Server started                                                      |
-    |                                                                             |
-    | For local testing, access at http://localhost:8000.                         |
-    +-----------------------------------------------------------------------------+
-    ```
 ## 共通オプション
 
-=== "Python"
+次の表に、Web インターフェースの構成でよく使用されるオプションを示します。
 
-    `adk web` コマンドの一般的なオプションです。使用可能なすべてのオプションを確認するには、`adk web --help` を実行してください。
+=== "Python"
 
     | オプション | 説明 | デフォルト |
     |--------|-------------|---------|
@@ -165,17 +138,7 @@ ADK Web インターフェースの主な機能は次のとおりです。
     | `--artifact_service_uri` | カスタム アーティファクト ストレージ URI | `<agents_dir>/<agent>/.adk/artifacts` のエージェントごとのディレクトリ |
     | `--reload/--no-reload` | コード変更時の自動リロードを有効化 | `true` |
 
-    ローカルの `.adk` フォルダーの代わりにインメモリのセッションおよびアーティファクト サービスにフォールバックするには、`--no_use_local_storage` を渡します。
-
-    例:
-
-    ```shell
-    adk web --port 3000 --session_service_uri "sqlite:///sessions.db"
-    ```
-
 === "TypeScript"
-
-    `adk web` コマンドの一般的なオプションです。使用可能なすべてのオプションを確認するには、`adk web --help` を実行してください。
 
     | オプション | 説明 | デフォルト |
     |--------|-------------|---------|
@@ -185,24 +148,14 @@ ADK Web インターフェースの主な機能は次のとおりです。
     | `--artifact_service_uri` | カスタム アーティファクト ストレージ URI | ローカル `.adk/artifacts` |
     | `--reload/--no-reload` | コード変更時の自動リロードを有効化 | `true` |
 
-    例:
-
-    ```shell
-    adk web --port 3000 --session_service_uri "sqlite:///sessions.db"
-    ```
-
 === "Go"
 
-    !!! note "Go フラグは Python/TypeScript と異なります"
-
-        Go Web ランチャーは、Python または TypeScript の `adk web` と同じフラグを使用しません。`--session_service_uri`、`--artifact_service_uri`、`--reload` などのオプションは使用できません。セッションおよびアーティファクト サービスは、コマンドライン フラグではなく、`launcher.Config` を構築するときに Go コードで構成されます。
-
-    フラグは `web`、`api`、`webui` サブコマンドに分割されています。関連するサブコマンド キーワードの後にフラグを渡します。
+    オプションは `web`、`api`、`webui` サブコマンドに分割されています。関連するサブコマンド キーワードの後に設定を渡します。
 
     **`web` サブコマンド フラグ** (`web` の直後に渡す):
 
-    | フラグ | 説明 | デフォルト |
-    |------|-------------|---------|
+    | オプション | 説明 | デフォルト |
+    |--------|-------------|---------|
     | `-host` | ホストのバインドアドレス。コンテナ内などすべてのネットワークインターフェースでリッスンする場合は `0.0.0.0` を使用します（ADK Go v2.5.0 以降。それ以前のリリースではデフォルトですべてのインターフェースでリッスンします）。 | `127.0.0.1` |
     | `-port` | HTTP サーバーのポート | `8080` |
     | `-write-timeout` | HTTP 応答書き込みタイムアウト | `15s` |
@@ -215,8 +168,8 @@ ADK Web インターフェースの主な機能は次のとおりです。
 
     **`api` サブコマンド フラグ** (`api` の後に渡す):
 
-    | フラグ | 説明 | デフォルト |
-    |------|-------------|---------|
+    | オプション | 説明 | デフォルト |
+    |--------|-------------|---------|
     | `-webui_address` | ブラウザーから見た ADK Web インターフェースの CORS 許可オリジン。ADK Go v2.5.0 以降では、REST API はその他のクロスオリジンのブラウザーリクエストも HTTP 403 で拒否します。値 `*` を指定するとすべてのオリジンが許可され、このチェックと DNS リバインディングチェックの両方が無効になるため、公開サービスでは使用しないでください。 | `localhost:8080` |
     | `-path_prefix` | REST API の URL パス プレフィックス | `/api` |
     | `-sse-write-timeout` | SSE (ストリーミング) 応答のタイムアウト | `120s` |
@@ -227,15 +180,28 @@ ADK Web インターフェースの主な機能は次のとおりです。
 
     **`webui` サブコマンド フラグ** (`webui` の後に渡す):
 
-    | フラグ | 説明 | デフォルト |
-    |------|-------------|---------|
+    | オプション | 説明 | デフォルト |
+    |--------|-------------|---------|
     | `-api_server_address` | ブラウザーから見た REST API URL | `http://localhost:8080/api` |
 
-    たとえば、カスタム API プレフィックスを使用してポート 9090 で実行するには:
+=== "Kotlin"
 
-    ```shell
-    go run agent.go web -port 9090 api -path_prefix /myapi webui -api_server_address http://localhost:9090/myapi
-    ```
+    Kotlin のオプションは `AdkServerConfig` の設定で構成します。
+
+    **`AdkServerConfig` プロパティ:**
+
+    | プロパティ | 説明 | デフォルト |
+    |----------|-------------|---------|
+    | `port` | サーバーを実行するポート (`AdkServerConfig.DEFAULT_PORT`) | `8080` |
+    | `host` | ホストのバインドアドレス (`AdkServerConfig.DEFAULT_HOST`) | `127.0.0.1` |
+    | `sessionService` | セッションストレージの実装（例: `InMemorySessionService`） | 必須（`inMemory()` による `InMemorySessionService`） |
+    | `artifactService` | アーティファクトストレージの実装（例: `InMemoryArtifactService`） | 必須（`inMemory()` による `InMemoryArtifactService`） |
+    | `appLoader` | 提供する `App` インスタンスを供給するローダー（例: `InMemoryAppLoader`） | 必須（`inMemory()` による `InMemoryAppLoader`） |
+    | `captureMessageContent` | Dev UI のトレースビューに表示できるように、テレメトリスパンにプロンプトと応答のコンテンツを記録します（ローカル開発専用） | `false` |
+    | `webUiEnabled` | Development UI をマウントするかどうか。`adk.web.ui.enabled` JVM システムプロパティ（`true`/`false`）でオーバーライドされます | `AdkDevServer` では `true` |
+    | `allowOrigins` | 同一オリジンリクエストに加えて許可するクロスオリジンのブラウザーオリジン（リテラルオリジン、`"*"`、または `"regex:<pattern>"`）。信頼できるローカル開発環境以外では `"*"` の使用を避けてください | `emptyList()` |
+    | `allowRemoteRequests` | 非ループバックのピアおよびプロキシ経由・トンネル経由のリクエストを許可するかどうか。`AdkDevServer` は `host` を広げてもデフォルトでリモートからの呼び出しを拒否します | `AdkDevServer` では `false` |
+
 
 ## 使用状況テレメトリ
 

@@ -1,7 +1,7 @@
 # 명령줄 사용
 
 <div class="language-support-tag">
-  <span class="lst-supported">ADK에서 지원</span><span class="lst-python">Python v0.1.0</span><span class="lst-typescript">TypeScript v0.2.0</span><span class="lst-go">Go v0.1.0</span><span class="lst-java">Java v0.1.0</span>
+  <span class="lst-supported">ADK에서 지원</span><span class="lst-python">Python v0.1.0</span><span class="lst-typescript">TypeScript v0.2.0</span><span class="lst-go">Go v0.1.0</span><span class="lst-java">Java v0.1.0</span><span class="lst-kotlin">Kotlin v0.1.0</span>
 </div>
 
 ADK는 에이전트를 테스트하기 위한 대화형 터미널 인터페이스를 제공합니다. 이는 빠른 테스트, 스크립트 기반 상호작용, CI/CD 파이프라인에 유용합니다.
@@ -58,6 +58,27 @@ ADK는 에이전트를 테스트하기 위한 대화형 터미널 인터페이�
     mvn compile exec:java -Dexec.mainClass="com.example.agent.AgentCliRunner"
     ```
 
+=== "Kotlin"
+
+    Kotlin에서는 명령줄 인터페이스가 독립형 `adk` 도구가 아닙니다. 대신 진입점에서 에이전트를 `ReplRunner`에 전달합니다:
+
+    ```kotlin title="Main.kt"
+    package com.example.agent
+
+    import com.google.adk.kt.runners.ReplRunner
+
+    fun main() {
+        // ... 에이전트(rootAgent) 빌드 ...
+        ReplRunner(rootAgent).start()
+    }
+    ```
+
+    [Kotlin 빠른 시작](../get-started/kotlin.md#configure-project-and-dependencies)과 같이 프로젝트의 `build.gradle.kts` 파일을 구성한 상태에서 대화형 모드로 에이전트를 실행하세요:
+
+    ```shell
+    gradle run -q --console=plain
+    ```
+
 그러면 질의를 입력하고 터미널에서 에이전트 응답을 직접 확인할 수 있는 대화형 세션이 시작됩니다:
 
 === "Python"
@@ -66,7 +87,6 @@ ADK는 에이전트를 테스트하기 위한 대화형 터미널 인터페이�
     Running agent my_agent, type exit to exit.
     [user]: What's the weather in New York?
     [my_agent]: The weather in New York is sunny with a temperature of 25°C.
-    [user]: exit
     ```
 
 === "TypeScript"
@@ -75,7 +95,6 @@ ADK는 에이전트를 테스트하기 위한 대화형 터미널 인터페이�
     Running agent my_agent, type exit to exit.
     [user]: What's the weather in New York?
     [my_agent]: The weather in New York is sunny with a temperature of 25°C.
-    [user]: exit
     ```
 
 === "Go"
@@ -84,11 +103,7 @@ ADK는 에이전트를 테스트하기 위한 대화형 터미널 인터페이�
     User -> What's the weather in New York?
 
     Agent -> The weather in New York is sunny with a temperature of 25°C.
-
-    User ->
     ```
-
-    종료하려면 **Ctrl+C**를 누르거나 EOF(**Ctrl+D**)를 전송합니다.
 
 === "Java"
 
@@ -96,7 +111,16 @@ ADK는 에이전트를 테스트하기 위한 대화형 터미널 인터페이�
     Running agent my_agent, type exit to exit.
     [user]: What's the weather in New York?
     [my_agent]: The weather in New York is sunny with a temperature of 25°C.
-    [user]: exit
+    ```
+
+=== "Kotlin"
+
+    ```shell
+    Agent my_agent is ready. Type 'exit' to quit.
+
+    You > What's the weather in New York?
+
+    my_agent > The weather in New York is sunny with a temperature of 25°C.
     ```
 
 ## 세션 옵션

@@ -1,7 +1,7 @@
 # 웹 인터페이스 사용
 
 <div class="language-support-tag">
-  <span class="lst-supported">ADK에서 지원</span><span class="lst-python">Python v0.1.0</span><span class="lst-typescript">TypeScript v0.2.0</span><span class="lst-go">Go v0.1.0</span><span class="lst-java">Java v0.1.0</span>
+  <span class="lst-supported">ADK에서 지원</span><span class="lst-python">Python v0.1.0</span><span class="lst-typescript">TypeScript v0.2.0</span><span class="lst-go">Go v0.1.0</span><span class="lst-java">Java v0.1.0</span><span class="lst-kotlin">Kotlin v0.1.0</span>
 </div>
 
 ADK 웹 인터페이스를 사용하면 브라우저에서 에이전트를 직접 테스트할 수 있습니다. 이 도구는 에이전트를 대화형으로 개발하고 디버깅하는 간단한 방법을 제공합니다.
@@ -39,7 +39,7 @@ ADK 웹 인터페이스의 주요 기능은 다음과 같습니다.
 
 === "Go"
 
-    Go에서는 웹 인터페이스가 독립 실행형 CLI 도구가 아닙니다. 대신 에이전트의 `main.go`에 런처를 직접 임베드하고 런타임에 인수를 전달합니다. `full.NewLauncher()` 헬퍼는 웹 서버, REST API, Web UI를 단일 바이너리로 묶어 제공합니다.
+    ADK Go에서는 웹 인터페이스가 독립 실행형 CLI 도구가 아닙니다. 대신 에이전트의 `main.go`에 런처를 직접 임베드하고 런타임에 인수를 전달합니다. `full.NewLauncher()` 헬퍼는 웹 서버, REST API, Web UI를 단일 바이너리로 묶어 제공합니다.
 
     ```go title="main.go"
     import (
@@ -62,27 +62,17 @@ ADK 웹 인터페이스의 주요 기능은 다음과 같습니다.
     go run agent.go web api webui
     ```
 
-    `web` 키워드는 HTTP 서버를 활성화합니다. `api`는 ADK REST API 백엔드를 추가하고, `webui`는 브라우저 기반 채팅 인터페이스를 제공합니다. 웹 인터페이스를 함께 사용하려면 `api`와 `webui`가 모두 필요하며, API나 UI만 독립적으로 필요한 경우 둘 중 하나를 생략할 수 있습니다.
-
-    `launcher.Config`의 `AgentLoader` 필드는 런처가 제공하는 에이전트를 설정합니다. 하나의 런처에서 여러 에이전트를 제공하려면 `agent.NewMultiLoader`로 로더를 생성하세요. 각 에이전트는 웹 인터페이스에서 선택할 수 있는 별도의 앱으로 나열됩니다. 에이전트 이름은 고유해야 합니다.
-
-    ```go
-    loader, err := agent.NewMultiLoader(rootAgent, otherAgent)
-    if err != nil {
-        log.Fatalf("Failed to create agent loader: %v", err)
-    }
-    config := &launcher.Config{AgentLoader: loader}
-    ```
-
 === "Java"
 
-    포트 번호를 반드시 업데이트하세요.
+      ADK Java에서는 웹 인터페이스와 API 서버가 함께 번들됩니다.
+
     === "Maven"
         Maven을 사용해 ADK 웹 서버를 컴파일하고 실행합니다.
         ```console
         mvn compile exec:java \
          -Dexec.args="--adk.agents.source-dir=src/main/java/agents --server.port=8000"
         ```
+
     === "Gradle"
         Gradle을 사용할 경우 `build.gradle` 또는 `build.gradle.kts` 빌드 파일의 plugins 섹션에 다음 Java 플러그인이 있어야 합니다.
 
@@ -108,54 +98,37 @@ ADK 웹 인터페이스의 주요 기능은 다음과 같습니다.
         gradle runADKWebServer
         ```
 
+=== "Kotlin"
 
-    Java에서는 웹 인터페이스와 API 서버가 함께 번들됩니다.
+    ADK Kotlin에서는 웹 인터페이스가 독립 실행형 CLI 도구가 아닙니다. [Kotlin 빠른 시작](/ko/get-started/kotlin/#run-with-web-interface)에 표시된 대로 `build.gradle.kts`에 `google-adk-kotlin-webserver` 의존성을 추가하고 `application` 플러그인을 구성하여 웹 진입점을 실행할 수 있습니다.
 
-서버가 시작되면 콘솔에 접속 URL이 출력됩니다. 브라우저에서 해당 URL을 열어 웹 인터페이스를 사용하세요.
+    ```kotlin title="WebMain.kt"
+    package com.example.agent
 
-=== "Python"
+    import com.google.adk.kt.webserver.AdkServerConfig
+    import com.google.adk.kt.webserver.dev.AdkDevServer
 
-    ```shell
-    +-----------------------------------------------------------------------------+
-    | ADK Web Server started                                                      |
-    |                                                                             |
-    | For local testing, access at http://localhost:8000.                         |
-    +-----------------------------------------------------------------------------+
+    fun main() {
+        // inMemory()는 에이전트 로더와 세션 및 아티팩트 서비스를 제공하며
+        // 상태를 프로세스 내에 유지합니다.
+        val server = AdkDevServer(AdkServerConfig.inMemory(HelloTimeAgent.rootAgent))
+
+        println("Starting ADK dev server on http://localhost:8080")
+        server.start(wait = true)
+    }
     ```
 
-=== "TypeScript"
+    Gradle의 `-PmainClass` 속성으로 웹 진입점을 선택하여 명령줄에서 웹 서버를 실행합니다.
 
-    ```shell
-    +-----------------------------------------------------------------------------+
-    | ADK Web Server started                                                      |
-    |                                                                             |
-    | For local testing, access at http://localhost:8000.                         |
-    +-----------------------------------------------------------------------------+
+    ```console
+    gradle run -PmainClass=com.example.agent.WebMainKt
     ```
 
-=== "Go"
-
-    ```shell
-    2025/01/01 00:00:00 Starting the web server: &{port:8080 ...}
-    2025/01/01 00:00:00 Web servers starts on http://localhost:8080
-    2025/01/01 00:00:00        webui:  you can access API using http://localhost:8080/ui/
-    2025/01/01 00:00:00        api:  you can access API using http://localhost:8080/api
-    ```
-
-=== "Java"
-
-    ```shell
-    +-----------------------------------------------------------------------------+
-    | ADK Web Server started                                                      |
-    |                                                                             |
-    | For local testing, access at http://localhost:8000.                         |
-    +-----------------------------------------------------------------------------+
-    ```
 ## 일반 옵션
 
-=== "Python"
+다음 표는 웹 인터페이스를 구성할 때 자주 사용하는 옵션을 보여줍니다.
 
-    `adk web` 명령의 주요 옵션입니다. 사용 가능한 모든 옵션을 보려면 `adk web --help`를 실행하세요.
+=== "Python"
 
     | 옵션 | 설명 | 기본값 |
     |--------|-------------|---------|
@@ -165,17 +138,7 @@ ADK 웹 인터페이스의 주요 기능은 다음과 같습니다.
     | `--artifact_service_uri` | 사용자 지정 아티팩트 저장소 URI | `<agents_dir>/<agent>/.adk/artifacts`에 위치한 에이전트별 디렉터리 |
     | `--reload/--no-reload` | 코드 변경 시 자동 리로드 활성화 | `true` |
 
-    로컬 `.adk` 폴더 대신 인메모리 세션 및 아티팩트 서비스로 대체하려면 `--no_use_local_storage`를 전달하세요.
-
-    예시:
-
-    ```shell
-    adk web --port 3000 --session_service_uri "sqlite:///sessions.db"
-    ```
-
 === "TypeScript"
-
-    `adk web` 명령의 주요 옵션입니다. 사용 가능한 모든 옵션을 보려면 `adk web --help`를 실행하세요.
 
     | 옵션 | 설명 | 기본값 |
     |--------|-------------|---------|
@@ -185,24 +148,14 @@ ADK 웹 인터페이스의 주요 기능은 다음과 같습니다.
     | `--artifact_service_uri` | 사용자 지정 아티팩트 저장소 URI | 로컬 `.adk/artifacts` |
     | `--reload/--no-reload` | 코드 변경 시 자동 리로드 활성화 | `true` |
 
-    예시:
-
-    ```shell
-    adk web --port 3000 --session_service_uri "sqlite:///sessions.db"
-    ```
-
 === "Go"
 
-    !!! note "Go 플래그는 Python/TypeScript와 다릅니다"
-
-        Go 웹 런처는 Python이나 TypeScript의 `adk web`과 동일한 플래그를 사용하지 않습니다. `--session_service_uri`, `--artifact_service_uri`, `--reload`와 같은 옵션은 제공되지 않습니다. 세션 및 아티팩트 서비스는 명령줄 플래그가 아닌 `launcher.Config`를 구성할 때 Go 코드에서 설정됩니다.
-
-    플래그는 `web`, `api`, `webui` 하위 명령으로 나뉩니다. 관련 하위 명령 키워드 뒤에 플래그를 전달하세요.
+    옵션은 `web`, `api`, `webui` 하위 명령으로 나뉩니다. 관련 하위 명령 키워드 뒤에 설정을 전달하세요.
 
     **`web` 하위 명령 플래그** (`web` 바로 뒤에 전달):
 
-    | 플래그 | 설명 | 기본값 |
-    |------|-------------|---------|
+    | 옵션 | 설명 | 기본값 |
+    |--------|-------------|---------|
     | `-host` | 호스트 바인딩 주소. 컨테이너 내부 등 모든 네트워크 인터페이스에서 수신 대기하려면 `0.0.0.0`을 사용하세요(ADK Go v2.5.0 이상. 이전 릴리스는 기본적으로 모든 인터페이스에서 수신 대기). | `127.0.0.1` |
     | `-port` | HTTP 서버 포트 | `8080` |
     | `-write-timeout` | HTTP 응답 쓰기 타임아웃 | `15s` |
@@ -215,8 +168,8 @@ ADK 웹 인터페이스의 주요 기능은 다음과 같습니다.
 
     **`api` 하위 명령 플래그** (`api` 뒤에 전달):
 
-    | 플래그 | 설명 | 기본값 |
-    |------|-------------|---------|
+    | 옵션 | 설명 | 기본값 |
+    |--------|-------------|---------|
     | `-webui_address` | 브라우저에서 접근하는 ADK 웹 인터페이스의 CORS 허용 출처(origin). ADK Go v2.5.0 이상에서는 REST API가 그 외의 교차 출처(cross-origin) 브라우저 요청을 HTTP 403으로 거부합니다. `*` 값을 지정하면 모든 출처를 허용하고 이 검사 및 DNS 리바인딩 검사를 비활성화하므로, 외부에 공개된 서비스에서는 사용하지 마세요. | `localhost:8080` |
     | `-path_prefix` | REST API용 URL 경로 접두사 | `/api` |
     | `-sse-write-timeout` | SSE(스트리밍) 응답 타임아웃 | `120s` |
@@ -227,15 +180,27 @@ ADK 웹 인터페이스의 주요 기능은 다음과 같습니다.
 
     **`webui` 하위 명령 플래그** (`webui` 뒤에 전달):
 
-    | 플래그 | 설명 | 기본값 |
-    |------|-------------|---------|
+    | 옵션 | 설명 | 기본값 |
+    |--------|-------------|---------|
     | `-api_server_address` | 브라우저에서 본 REST API URL | `http://localhost:8080/api` |
 
-    예를 들어 사용자 지정 API 접두사와 함께 포트 9090에서 실행하려면:
+=== "Kotlin"
 
-    ```shell
-    go run agent.go web -port 9090 api -path_prefix /myapi webui -api_server_address http://localhost:9090/myapi
-    ```
+    Kotlin 옵션은 `AdkServerConfig` 설정으로 구성합니다.
+
+    **`AdkServerConfig` 속성:**
+
+    | 속성 | 설명 | 기본값 |
+    |----------|-------------|---------|
+    | `port` | 서버 실행 포트 (`AdkServerConfig.DEFAULT_PORT`) | `8080` |
+    | `host` | 호스트 바인딩 주소 (`AdkServerConfig.DEFAULT_HOST`) | `127.0.0.1` |
+    | `sessionService` | 세션 저장소 구현체 (예: `InMemorySessionService`) | 필수 (`inMemory()`를 통한 `InMemorySessionService`) |
+    | `artifactService` | 아티팩트 저장소 구현체 (예: `InMemoryArtifactService`) | 필수 (`inMemory()`를 통한 `InMemoryArtifactService`) |
+    | `appLoader` | 제공할 `App` 인스턴스를 공급하는 로더 (예: `InMemoryAppLoader`) | 필수 (`inMemory()`를 통한 `InMemoryAppLoader`) |
+    | `captureMessageContent` | Dev UI 트레이스 뷰에 표시할 수 있도록 텔레메트리 스팬에 프롬프트 및 응답 내용을 기록 (로컬 개발 전용) | `false` |
+    | `webUiEnabled` | 개발 UI 마운트 여부. `adk.web.ui.enabled` JVM 시스템 속성(`true`/`false`)으로 재정의됨 | `AdkDevServer`에서는 `true` |
+    | `allowOrigins` | 동일 출처 요청 외에 허용할 교차 출처(cross-origin) 브라우저 출처 (리터럴 출처, `"*"` 또는 `"regex:<pattern>"`). 신뢰할 수 있는 로컬 개발 환경 외에서는 `"*"` 사용을 지양하세요 | `emptyList()` |
+    | `allowRemoteRequests` | 비루프백(non-loopback) 피어 및 프록시·터널링 요청 허용 여부. `AdkDevServer`는 `host`를 넓게 설정해도 기본적으로 원격 호출자를 거부합니다 | `AdkDevServer`에서는 `false` |
 
 ## 사용량 텔레메트리
 

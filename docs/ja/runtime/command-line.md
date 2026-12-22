@@ -1,7 +1,7 @@
 # コマンドラインの使用
 
 <div class="language-support-tag">
-  <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python v0.1.0</span><span class="lst-typescript">TypeScript v0.2.0</span><span class="lst-go">Go v0.1.0</span><span class="lst-java">Java v0.1.0</span>
+  <span class="lst-supported">ADKでサポート</span><span class="lst-python">Python v0.1.0</span><span class="lst-typescript">TypeScript v0.2.0</span><span class="lst-go">Go v0.1.0</span><span class="lst-java">Java v0.1.0</span><span class="lst-kotlin">Kotlin v0.1.0</span>
 </div>
 
 ADK は、エージェントをテストするための対話型ターミナル インターフェースを提供します。これは、簡単なテスト、スクリプト化された対話、および CI/CD パイプラインに役立ちます。
@@ -58,6 +58,27 @@ ADK は、エージェントをテストするための対話型ターミナル 
     mvn compile exec:java -Dexec.mainClass="com.example.agent.AgentCliRunner"
     ```
 
+=== "Kotlin"
+
+    Kotlin では、コマンドライン インターフェースはスタンドアロンの `adk` ツールではありません。代わりに、エントリポイントでエージェントを `ReplRunner` に渡します。
+
+    ```kotlin title="Main.kt"
+    package com.example.agent
+
+    import com.google.adk.kt.runners.ReplRunner
+
+    fun main() {
+        // ... エージェント（rootAgent）を構築 ...
+        ReplRunner(rootAgent).start()
+    }
+    ```
+
+    [Kotlin クイックスタート](../get-started/kotlin.md#configure-project-and-dependencies) のようにプロジェクトの `build.gradle.kts` ファイルを設定した状態で、対話モードでエージェントを実行します。
+
+    ```shell
+    gradle run -q --console=plain
+    ```
+
 これにより、クエリを入力してターミナルでエージェントの応答を直接確認できる対話型セッションが開始されます。
 
 === "Python"
@@ -66,7 +87,6 @@ ADK は、エージェントをテストするための対話型ターミナル 
     Running agent my_agent, type exit to exit.
     [user]: What's the weather in New York?
     [my_agent]: The weather in New York is sunny with a temperature of 25°C.
-    [user]: exit
     ```
 
 === "TypeScript"
@@ -75,7 +95,6 @@ ADK は、エージェントをテストするための対話型ターミナル 
     Running agent my_agent, type exit to exit.
     [user]: What's the weather in New York?
     [my_agent]: The weather in New York is sunny with a temperature of 25°C.
-    [user]: exit
     ```
 
 === "Go"
@@ -84,11 +103,7 @@ ADK は、エージェントをテストするための対話型ターミナル 
     User -> What's the weather in New York?
 
     Agent -> The weather in New York is sunny with a temperature of 25°C.
-
-    User ->
     ```
-
-    終了するには、**Ctrl+C** を押すか、EOF (**Ctrl+D**) を送信します。
 
 === "Java"
 
@@ -96,7 +111,16 @@ ADK は、エージェントをテストするための対話型ターミナル 
     Running agent my_agent, type exit to exit.
     [user]: What's the weather in New York?
     [my_agent]: The weather in New York is sunny with a temperature of 25°C.
-    [user]: exit
+    ```
+
+=== "Kotlin"
+
+    ```shell
+    Agent my_agent is ready. Type 'exit' to quit.
+
+    You > What's the weather in New York?
+
+    my_agent > The weather in New York is sunny with a temperature of 25°C.
     ```
 
 ## セッション オプション
