@@ -50,7 +50,7 @@ ADK에는 에이전트 워크플로에 즉시 추가할 수 있는 여러 플러
     각 호출에 대한 전체 디버그 정보를 YAML 파일로 캡처합니다.
 *   [**모델 반영 및 재시도(Reflect and Retry Model)**](https://github.com/google/adk-python/blob/main/src/google/adk/plugins/_reflect_retry_model_plugin.py):
     잘못된 형식의 함수 호출과 같이 응답이 오류로 끝날 때 모델에 다시 시도하도록 요청합니다.
-*   [**도구 호출 무결성(Tool Call Integrity)**](https://github.com/google/adk-python/blob/main/src/google/adk/plugins/_tool_call_integrity_plugin.py):
+*   [**도구 호출 무결성(Tool Call Integrity)**](/ko/integrations/tool-call-integrity/):
     세션에 저장된 각 함수 호출에 비밀 키로 서명하고 호출의 서명이 검증된 경우에만 도구를 실행합니다. 워크플로 노드로 실행되는 도구는 확인하지 않습니다.
 
 에이전트를 위한 추가 기본 플러그인 및 서드파티 플러그인은 [ADK 통합](/ko/integrations/) 페이지를 확인하세요.
@@ -816,7 +816,7 @@ Python에서 둘 이상의 플러그인을 등록할 때는 다음 동작에 유
     -   `LlmResponse` 객체를 반환하여 **예외를 억제**하고 대체 결과를 제공합니다.
     -   `None`을 반환하여 원래 예외가 발생하도록 허용합니다.
 
-**참고**: 모델 객체의 실행이 `LlmResponse`를 반환하면 시스템은 실행 흐름을 재개하고 `after_model_callback`이 정상적으로 트리ガー됩니다.
+**참고**: 모델 객체의 실행이 `LlmResponse`를 반환하면 시스템은 실행 흐름을 재개하고 `after_model_callback`이 정상적으로 트리거됩니다.
 
 다음 코드 예시는 이 콜백의 기본 구문을 보여줍니다.
 
@@ -871,7 +871,7 @@ Python에서 둘 이상의 플러그인을 등록할 때는 다음 동작에 유
 
 -   에이전트가 도구를 실행하면 `before_tool_callback`이 먼저 실행됩니다.
 -   도구가 성공적으로 실행되면 `after_tool_callback`이 다음으로 실행됩니다.
--   도구가 예외를 발생시키면 `on_tool_error_callback`이 대신 트리거되어 실패를 처리할 기회를 제공합니다. `on_tool_error_callback`이 dict를 반환하면 `after_tool_callback`이 정상적으로 트리ガー됩니다.
+-   도구가 예외를 발생시키면 `on_tool_error_callback`이 대신 트리거되어 실패를 처리할 기회를 제공합니다. `on_tool_error_callback`이 dict를 반환하면 `after_tool_callback`이 정상적으로 트리거됩니다.
 
 **주의:** 이러한 콜백을 구현하는 플러그인은 도구 수준 콜백이 실행되기 *전에* 실행됩니다. 또한 플러그인 수준 도구 콜백이 `None` 또는 null 응답 이외의 다른 값을 반환하면 도구 수준 콜백은 *실행되지 않습니다* (건너뜀).
 
@@ -883,7 +883,7 @@ Python에서 둘 이상의 플러그인을 등록할 때는 다음 동작에 유
 -   **목적:** 특정 도구 예외(`APIError`와 같은)를 포착하고, 실패를 로깅하고, LLM에 사용자 친화적인 오류 메시지를 다시 제공합니다.
 -   **흐름 제어:** `dict`를 반환하여 **예외를 억제**하고 대체 결과를 제공합니다. `None`을 반환하여 원래 예외가 발생하도록 허용합니다.
 
-**참고**: `dict`를 반환하면 실행 흐름이 재개되고 `after_tool_callback`이 정상적으로 트리ガー됩니다.
+**참고**: `dict`를 반환하면 실행 흐름이 재개되고 `after_tool_callback`이 정상적으로 트리거됩니다.
 
 다음 코드 예시는 이 콜백의 기본 구문을 보여줍니다.
 

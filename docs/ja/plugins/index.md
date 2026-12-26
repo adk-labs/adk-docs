@@ -50,7 +50,7 @@ ADKには、エージェントワークフローにすぐに追加できるい�
     各呼び出しの完全なデバッグ情報を YAML ファイルにキャプチャします。
 *   [**モデルのリフレクトとリトライ（Reflect and Retry Model）**](https://github.com/google/adk-python/blob/main/src/google/adk/plugins/_reflect_retry_model_plugin.py):
     不正な形式の関数呼び出しなど、応答がエラーで終了した場合にモデルに再試行を要求します。
-*   [**ツール呼び出しの整合性（Tool Call Integrity）**](https://github.com/google/adk-python/blob/main/src/google/adk/plugins/_tool_call_integrity_plugin.py):
+*   [**ツール呼び出しの整合性（Tool Call Integrity）**](/ja/integrations/tool-call-integrity/):
     セッションに保存された各関数呼び出しに秘密鍵で署名し、呼び出しの署名が検証された場合にのみツールを実行します。ワークフローノードとして実行されるツールはチェックされません。
 
 エージェント向けのネイティブおよびサードパーティの追加プラグインについては、[ADK インテグレーション](/ja/integrations/) ページをご覧ください。
@@ -790,7 +790,7 @@ Pythonで複数のプラグインを登録する場合は、次の動作に注�
 
 ### エージェント実行コールバック {#agent-execution-callbacks}
 
-*エージェント実行*コールバック (`before_agent`、`after_agent`) は、`Runner`オブジェクトがエージェントを呼び出したときに発生します。`before_agent_callback`はエージェントの主要な作業が開始される直전에実行されます。主要な作業には、モデルやツールの呼び出しを含む、リクエストを処理するためのエージェントのプロセス全体が含まれます。エージェントがすべてのステップを完了し、結果を準備した後、`after_agent_callback`が実行されます。Pythonでは、エージェントの実行で例外が発生した場合、`after_agent_callback`の代わりに`on_agent_error_callback(*, agent, callback_context, error)`が実行されます。このコールバックは失敗を監視するだけであり、戻り値は無視され、元の例外がそのまま送出されます。
+*エージェント実行*コールバック (`before_agent`、`after_agent`) は、`Runner`オブジェクトがエージェントを呼び出したときに発生します。`before_agent_callback`はエージェントの主要な作業が開始される直前に実行されます。主要な作業には、モデルやツールの呼び出しを含む、リクエストを処理するためのエージェントのプロセス全体が含まれます。エージェントがすべてのステップを完了し、結果を準備した後、`after_agent_callback`が実行されます。Pythonでは、エージェントの実行で例外が発生した場合、`after_agent_callback`の代わりに`on_agent_error_callback(*, agent, callback_context, error)`が実行されます。このコールバックは失敗を監視するだけであり、戻り値は無視され、元の例外がそのまま送出されます。
 
 **注意:** これらのコールバックを実装するプラグインは、エージェントレベルのコールバックが実行される*前に*実行されます。さらに、プラグインレベルのエージェントコールバックが`None`またはnull応答以外の何かを返す場合、エージェントレベルのコールバックは*実行されません* (スキップされます)。
 
