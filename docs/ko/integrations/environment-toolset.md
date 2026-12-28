@@ -17,7 +17,7 @@ ADK의 ***EnvironmentToolset*** 클래스는 에이전트가 환경과 상호작
 파일 작업을 수행하고 셸 명령을 실행할 수 있게 해 줍니다.
 Environment Toolset은 ADK 에이전트와 함께 사용할 로컬 또는 원격 실행 환경을
 구성하고 활용하기 위한 일반 프레임워크로 설계되었습니다.
-ADK는 [***LocalEnvironment***](#local-environment) 구현을 이 프레임워크용으로 제공합니다.
+ADK는 로컬 실행을 위한 [***LocalEnvironment***](#local-environment) 구현을 제공합니다. 원격 E2B 샌드박스는 [ADK용 E2B 샌드박스](/ko/integrations/e2b-sandbox/)를 참고하세요.
 
 !!! example "Kotlin 실험적 기능"
     Environment Toolset 기능은 ADK Kotlin에서 실험적 기능입니다. 이 기능은 향후 릴리스에서 변경될 수 있으며 프로덕션 환경에서의 사용은 권장되지 않습니다.

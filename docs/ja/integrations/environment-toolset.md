@@ -17,8 +17,9 @@ ADK の ***EnvironmentToolset*** クラスを使うと、エージェントは�
 ファイル操作を実行し、シェルコマンドを実行できます。
 Environment Toolset は、ADK エージェントで使用するローカルまたはリモート実行環境を
 構成・利用するための汎用フレームワークとして設計されています。
-ADK はこのフレームワーク向けに [***LocalEnvironment***](#local-environment)
-実装を提供しています。
+ADK はローカル実行向けに [***LocalEnvironment***](#local-environment)
+実装を提供しています。リモート E2B サンドボックスについては、
+[ADK 向け E2B サンドボックス](/ja/integrations/e2b-sandbox/)を参照してください。
 
 !!! example "Kotlin における実験的機能"
     Environment Toolset 機能は ADK Kotlin では実験的機能です。この機能は今後のリリースで変更される可能性があり、本番環境での使用は推奨されません。

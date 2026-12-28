@@ -438,6 +438,8 @@ Python에서 `google-api-python-client` 2.x의 디스커버리 문서는 다음�
 Python에서 더 많은 스코프를 요청하려면 `GoogleApiToolset`을 직접 생성하고 `additional_scopes`를 전달하세요. 도구 세트는 이를 기본 스코프에 추가합니다.
 
 ```python
+import os
+
 from google.adk.tools.google_api_tool import GoogleApiToolset
 
 gmail_toolset = GoogleApiToolset(
@@ -545,6 +547,8 @@ calendar_toolset = CalendarToolset(
 === "Python"
 
     ```python
+    import os
+
     from google.adk.tools.google_api_tool import GoogleApiToolset
 
     drive_toolset = GoogleApiToolset(
