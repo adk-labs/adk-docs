@@ -42,7 +42,7 @@ adk web path/to/your/agents_dir
 > **참고:** 트레이스 외에 메트릭과 로그도 동일한 엔드포인트로 보내려는 경우 일반 `OTEL_EXPORTER_OTLP_ENDPOINT` 환경 변수를 설정할 수도 있습니다.
 
 
-### Google Cloud 내보내기 설정
+### Google Cloud 내보내기
 
 Google Cloud Trace로 트레이스 내보내기를 활성화하려면 `--otel_to_cloud` 플래그를 사용하세요.
 
@@ -50,7 +50,7 @@ Google Cloud Trace로 트레이스 내보내기를 활성화하려면 `--otel_to
 adk web --otel_to_cloud path/to/your/agents_dir
 ```
 
-## ADK Python으로 트레이스 내보내기
+## 프로그래밍 방식 설정
 
 애플리케이션 코드에서 프로그래밍 방식으로 트레이스 내보내기를 구성할 수도 있습니다.
 
@@ -58,55 +58,101 @@ adk web --otel_to_cloud path/to/your/agents_dir
 
 트레이싱을 활성화하고 프로그래밍 방식으로 스팬을 OpenTelemetry Collector로 내보내려면 다음 안내를 따르세요.
 
-```python
-from google.adk.telemetry.setup import maybe_set_otel_providers
-import os
+=== "Python"
 
-os.environ["OTEL_EXPORTER_OTLP_TRACES_ENDPOINT"] = "http://your-collector:4318/v1/traces"
-os.environ["OTEL_SERVICE_NAME"] = "your-adk-agent"
-os.environ["OTEL_RESOURCE_ATTRIBUTES"] = "key1=value1,key2=value2"
-maybe_set_otel_providers()
-```
+    ```python
+    from google.adk.telemetry.setup import maybe_set_otel_providers
+    import os
+
+    os.environ["OTEL_EXPORTER_OTLP_TRACES_ENDPOINT"] = "http://your-collector:4318/v1/traces"
+    os.environ["OTEL_SERVICE_NAME"] = "your-adk-agent"
+    os.environ["OTEL_RESOURCE_ATTRIBUTES"] = "key1=value1,key2=value2"
+    maybe_set_otel_providers()
+    ```
+
+    > **참고:** ADK Python v1.27.0 이상에서 `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT`를 `SPAN_ONLY` 또는 `SPAN_AND_EVENT`로 설정하면 OTLP 및 Google Cloud Trace로 내보내는 스팬에 프롬프트와 응답 내용이 포함될 수 있으며, 이 내용에는 민감한 데이터나 개인 식별 정보가 포함될 수 있습니다. `true`, `1`, `EVENT_ONLY` 값은 로그 이벤트에만 내용을 기록합니다. 라이브 `send_data` 스팬, OpenTelemetry 시맨틱 규칙용 레거시 스키마 v1 스팬 및 v2.13.0 이전 릴리스에서 기본으로 활성화된 콘텐츠 캡처를 비활성화하려면 `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS=false`를 설정하세요. 자세한 내용은 [프롬프트 콘텐츠 캡처](/ko/observability/logging/#capture-prompt-content-in-adk-web)를 참고하세요.
+
+=== "Go"
+
+    ADK Go 런처로 에이전트를 실행하는 경우 이 설정을 건너뛰세요. 런처는 동일한 환경 변수에서 프로바이더를 등록하며, `-otel_to_cloud` 플래그로 Google Cloud 내보내기를 활성화합니다.
+
+    그렇지 않은 경우 ADK Go v2에서 `telemetry.New`를 호출하기 전에 표준 OpenTelemetry 환경 변수를 설정하세요.
+
+    ```go
+    package main
+
+    import (
+    	"context"
+    	"log"
+    	"os"
+    	"time"
+
+    	"google.golang.org/adk/v2/telemetry"
+    )
+
+    func main() {
+    	ctx := context.Background()
+
+    	os.Setenv("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT", "http://your-collector:4318/v1/traces")
+    	os.Setenv("OTEL_SERVICE_NAME", "your-adk-agent")
+    	os.Setenv("OTEL_RESOURCE_ATTRIBUTES", "key1=value1,key2=value2")
+
+    	providers, err := telemetry.New(ctx)
+    	if err != nil {
+    		log.Fatal(err)
+    	}
+    	defer func() {
+    		shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+    		defer cancel()
+    		if err := providers.Shutdown(shutdownCtx); err != nil {
+    			log.Printf("failed to shut down telemetry: %v", err)
+    		}
+    	}()
+    	providers.SetGlobalOtelProviders()
+
+    	// Create and run your agent here.
+    }
+    ```
+
+    > **참고:** ADK Go v2.3.0 이상에서 `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT`를 `SPAN_ONLY` 또는 `SPAN_AND_EVENT`로 설정하면 OTLP 및 Google Cloud Trace로 내보내는 스팬에 프롬프트와 응답 내용이 포함될 수 있으며, 이 내용에는 민감한 데이터나 개인 식별 정보가 포함될 수 있습니다. `true`, `1`, `EVENT_ONLY` 값은 로그 이벤트에만 내용을 기록합니다. 자세한 내용은 [프롬프트 콘텐츠 캡처](/ko/observability/logging/#capture-prompt-content-in-adk-web)를 참고하세요.
+
+=== "Java"
+
+    ADK는 `GlobalOpenTelemetry` 인스턴스를 사용하여 트레이스를 내보냅니다. 에이전트를 시작하기 전에 OpenTelemetry SDK를 구성하고 전역으로 등록하세요.
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/observability/SetupExample.java:full_example"
+    ```
+
+    > **참고:** ADK Java v1.14.0부터 트레이스에 전체 메시지 본문을 캡처하는 기능은 기본적으로 비활성화되어 있습니다. 활성화하려면 애플리케이션을 시작하기 전에 `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS=true`를 설정하세요(프로덕션 환경에서는 주의해서 사용하세요). ADK Java v0.6.0–v1.13.0에서는 메시지 본문 캡처가 기본적으로 활성화되어 있으므로, 민감한 데이터가 내보내지지 않도록 프로덕션 환경에서는 `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS=false`를 명시적으로 설정하세요.
+
+=== "Kotlin"
+
+    ADK는 `GlobalOpenTelemetry` 인스턴스를 사용하여 트레이스를 내보냅니다. 에이전트를 시작하기 전에 OpenTelemetry SDK를 구성하고 전역으로 등록하세요.
+
+    ```kotlin
+    --8<-- "examples/kotlin/snippets/observability/SetupExample.kt:full_example"
+    ```
 
 ### Google Cloud 내보내기 설정
 
-프로그래밍 방식으로 트레이스를 Google Cloud Trace로 내보내려면 OpenTelemetry Google Cloud 익스포터(exporter)를 사용하세요. 다음은 Python 예시입니다.
+프로그래밍 방식으로 트레이스를 Google Cloud Trace로 내보내려면:
 
-```python
-from google.adk.telemetry.google_cloud import get_gcp_exporters
-from google.adk.telemetry.setup import maybe_set_otel_providers
-import os
+=== "Python"
 
-gcp_exporters = get_gcp_exporters(
-  enable_cloud_tracing = True,
-)
-os.environ["OTEL_SERVICE_NAME"] = "your-adk-agent"
-os.environ["OTEL_RESOURCE_ATTRIBUTES"] = "key1=value1,key2=value2"
-maybe_set_otel_providers([gcp_exporters])
-```
+    ```python
+    from google.adk.telemetry.google_cloud import get_gcp_exporters
+    from google.adk.telemetry.setup import maybe_set_otel_providers
+    import os
 
-## ADK Java로 트레이스 내보내기
+    gcp_exporters = get_gcp_exporters(
+      enable_cloud_tracing = True,
+    )
+    os.environ["OTEL_SERVICE_NAME"] = "your-adk-agent"
+    os.environ["OTEL_RESOURCE_ATTRIBUTES"] = "key1=value1,key2=value2"
+    maybe_set_otel_providers([gcp_exporters])
+    ```
 
-Java에서 ADK는 자동으로 `GlobalOpenTelemetry` 인스턴스를 사용하여 트레이스를 내보냅니다. 에이전트를 시작하기 전에 OpenTelemetry SDK를 구성하고 전역으로 등록해야 합니다.
+=== "Go"
 
-### OTLP 내보내기 설정
-
-트레이싱을 활성화하고 OpenTelemetry Collector로 스팬을 내보내려면 OpenTelemetry SDK를 구성하고 전역으로 등록하세요.
-
-```java
---8<-- "examples/java/snippets/src/main/java/observability/SetupExample.java:full_example"
-```
-
-> **참고:** ADK Java v1.14.0부터 트레이스에 전체 메시지 본문을 캡처하는 기능은 기본적으로 비활성화되어 있습니다. 활성화하려면 애플리케이션을 시작하기 전에 `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS=true`를 설정하세요(프로덕션 환경에서는 주의해서 사용하세요). ADK Java v0.6.0–v1.13.0에서는 메시지 본문 캡처가 기본적으로 활성화되어 있으므로, 민감한 데이터가 내보내지지 않도록 프로덕션 환경에서는 `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS=false`를 명시적으로 설정하세요.
-
-## ADK Kotlin으로 트레이스 내보내기
-
-Kotlin에서 ADK는 자동으로 `GlobalOpenTelemetry` 인스턴스를 사용하여 트레이스를 내보냅니다. 에이전트를 시작하기 전에 OpenTelemetry SDK를 구성해야 합니다.
-
-### OTLP 내보내기 설정
-
-트레이싱을 활성화하고 OpenTelemetry Collector로 스팬을 내보내려면 OpenTelemetry SDK를 구성하고 전역으로 등록하세요.
-
-```kotlin
---8<-- "examples/kotlin/snippets/observability/SetupExample.kt:full_example"
-```
+    `telemetry.New`에 `telemetry.WithOtelToCloud(true)`를 전달하세요. 이 옵션은 Google Cloud로의 메트릭 내보내기도 활성화하며, Google Cloud 자격 증명과 프로젝트 ID가 필요합니다. 전체 예시는 [Cloud Trace](/ko/integrations/cloud-trace/#use-telemetry-modules)를 참고하세요.

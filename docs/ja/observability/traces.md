@@ -42,7 +42,7 @@ adk web path/to/your/agents_dir
 > **注:** トレースに加えてメトリクスとログを同じエンドポイントに送信したい場合は、一般的な `OTEL_EXPORTER_OTLP_ENDPOINT` 環境変数を設定することもできます。
 
 
-### Google Cloud エクスポートのセットアップ
+### Google Cloud エクスポート
 
 Google Cloud Trace へのトレースのエクスポートを有効にするには、`--otel_to_cloud` フラグを使用します。
 
@@ -50,7 +50,7 @@ Google Cloud Trace へのトレースのエクスポートを有効にするに�
 adk web --otel_to_cloud path/to/your/agents_dir
 ```
 
-## ADK Python でトレースをエクスポートする
+## プログラムによるセットアップ
 
 アプリケーション コードでプログラム的にトレース エクスポートを構成することもできます。
 
@@ -58,55 +58,101 @@ adk web --otel_to_cloud path/to/your/agents_dir
 
 トレースを有効にし、プログラムでスパンを OpenTelemetry Collector にエクスポートするには、次の手順を実行します。
 
-```python
-from google.adk.telemetry.setup import maybe_set_otel_providers
-import os
+=== "Python"
 
-os.environ["OTEL_EXPORTER_OTLP_TRACES_ENDPOINT"] = "http://your-collector:4318/v1/traces"
-os.environ["OTEL_SERVICE_NAME"] = "your-adk-agent"
-os.environ["OTEL_RESOURCE_ATTRIBUTES"] = "key1=value1,key2=value2"
-maybe_set_otel_providers()
-```
+    ```python
+    from google.adk.telemetry.setup import maybe_set_otel_providers
+    import os
+
+    os.environ["OTEL_EXPORTER_OTLP_TRACES_ENDPOINT"] = "http://your-collector:4318/v1/traces"
+    os.environ["OTEL_SERVICE_NAME"] = "your-adk-agent"
+    os.environ["OTEL_RESOURCE_ATTRIBUTES"] = "key1=value1,key2=value2"
+    maybe_set_otel_providers()
+    ```
+
+    > **注:** ADK Python v1.27.0 以降で `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` を `SPAN_ONLY` または `SPAN_AND_EVENT` に設定すると、OTLP および Google Cloud Trace へエクスポートされるスパンにプロンプトと応答のコンテンツが含まれる可能性があり、機密データや個人を特定できる情報が含まれることがあります。`true`、`1`、`EVENT_ONLY` の値はログイベントにのみコンテンツを記録します。ライブの `send_data` スパン、OpenTelemetry セマンティック規則のレガシー スキーマ v1 スパン、および v2.13.0 より前のリリースでデフォルト有効のコンテンツキャプチャを無効にするには、`ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS=false` を設定してください。詳細は [プロンプトコンテンツのキャプチャ](/ja/observability/logging/#capture-prompt-content-in-adk-web) を参照してください。
+
+=== "Go"
+
+    ADK Go ランチャーでエージェントを実行する場合は、このセットアップをスキップしてください。ランチャーは同じ環境変数からプロバイダーを登録し、`-otel_to_cloud` フラグで Google Cloud エクスポートを有効にします。
+
+    それ以外の場合は、ADK Go v2 で `telemetry.New` を呼び出す前に標準の OpenTelemetry 環境変数を設定してください。
+
+    ```go
+    package main
+
+    import (
+    	"context"
+    	"log"
+    	"os"
+    	"time"
+
+    	"google.golang.org/adk/v2/telemetry"
+    )
+
+    func main() {
+    	ctx := context.Background()
+
+    	os.Setenv("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT", "http://your-collector:4318/v1/traces")
+    	os.Setenv("OTEL_SERVICE_NAME", "your-adk-agent")
+    	os.Setenv("OTEL_RESOURCE_ATTRIBUTES", "key1=value1,key2=value2")
+
+    	providers, err := telemetry.New(ctx)
+    	if err != nil {
+    		log.Fatal(err)
+    	}
+    	defer func() {
+    		shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+    		defer cancel()
+    		if err := providers.Shutdown(shutdownCtx); err != nil {
+    			log.Printf("failed to shut down telemetry: %v", err)
+    		}
+    	}()
+    	providers.SetGlobalOtelProviders()
+
+    	// Create and run your agent here.
+    }
+    ```
+
+    > **注:** ADK Go v2.3.0 以降で `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` を `SPAN_ONLY` または `SPAN_AND_EVENT` に設定すると、OTLP および Google Cloud Trace へエクスポートされるスパンにプロンプトと応答のコンテンツが含まれる可能性があり、機密データや個人を特定できる情報が含まれることがあります。`true`、`1`、`EVENT_ONLY` の値はログイベントにのみコンテンツを記録します。詳細は [プロンプトコンテンツのキャプチャ](/ja/observability/logging/#capture-prompt-content-in-adk-web) を参照してください。
+
+=== "Java"
+
+    ADK は `GlobalOpenTelemetry` インスタンスを使用してトレースをエクスポートします。エージェントを起動する前に、OpenTelemetry SDK を構成してグローバルに登録してください。
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/observability/SetupExample.java:full_example"
+    ```
+
+    > **注:** ADK Java v1.14.0 以降では、トレース内の完全なメッセージコンテンツのキャプチャはデフォルトで無効になっています。有効にするには、アプリケーションを起動する前に `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS=true` を設定してください（本番環境では慎重に使用してください）。ADK Java v0.6.0–v1.13.0 ではメッセージコンテンツのキャプチャがデフォルトで有効になっているため、機密データがエクスポートされないよう本番環境では明示的に `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS=false` を設定してください。
+
+=== "Kotlin"
+
+    ADK は `GlobalOpenTelemetry` インスタンスを使用してトレースをエクスポートします。エージェントを起動する前に、OpenTelemetry SDK を構成してグローバルに登録してください。
+
+    ```kotlin
+    --8<-- "examples/kotlin/snippets/observability/SetupExample.kt:full_example"
+    ```
 
 ### Google Cloud エクスポートのセットアップ
 
-トレースをプログラムで Google Cloud Trace にエクスポートするには、OpenTelemetry Google Cloud エクスポータを使用します。Python での例を次に示します。
+トレースをプログラムで Google Cloud Trace にエクスポートするには:
 
-```python
-from google.adk.telemetry.google_cloud import get_gcp_exporters
-from google.adk.telemetry.setup import maybe_set_otel_providers
-import os
+=== "Python"
 
-gcp_exporters = get_gcp_exporters(
-  enable_cloud_tracing = True,
-)
-os.environ["OTEL_SERVICE_NAME"] = "your-adk-agent"
-os.environ["OTEL_RESOURCE_ATTRIBUTES"] = "key1=value1,key2=value2"
-maybe_set_otel_providers([gcp_exporters])
-```
+    ```python
+    from google.adk.telemetry.google_cloud import get_gcp_exporters
+    from google.adk.telemetry.setup import maybe_set_otel_providers
+    import os
 
-## ADK Java でトレースをエクスポートする
+    gcp_exporters = get_gcp_exporters(
+      enable_cloud_tracing = True,
+    )
+    os.environ["OTEL_SERVICE_NAME"] = "your-adk-agent"
+    os.environ["OTEL_RESOURCE_ATTRIBUTES"] = "key1=value1,key2=value2"
+    maybe_set_otel_providers([gcp_exporters])
+    ```
 
-Java では、ADK は自動的に `GlobalOpenTelemetry` インスタンスを使用してトレースをエクスポートします。エージェントを起動する前に、OpenTelemetry SDK を構成してグローバルに登録する必要があります。
+=== "Go"
 
-### OTLP エクスポートのセットアップ
-
-トレースを有効にし、スパンを OpenTelemetry Collector にエクスポートするには、OpenTelemetry SDK を構成してグローバルに登録します。
-
-```java
---8<-- "examples/java/snippets/src/main/java/observability/SetupExample.java:full_example"
-```
-
-> **注:** ADK Java v1.14.0 以降では、トレース内の完全なメッセージコンテンツのキャプチャはデフォルトで無効になっています。有効にするには、アプリケーションを起動する前に `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS=true` を設定してください（本番環境では慎重に使用してください）。ADK Java v0.6.0–v1.13.0 ではメッセージコンテンツのキャプチャがデフォルトで有効になっているため、機密データがエクスポートされないよう本番環境では明示的に `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS=false` を設定してください。
-
-## ADK Kotlin でトレースをエクスポートする
-
-Kotlin では、ADK は自動的に `GlobalOpenTelemetry` インスタンスを使用してトレースをエクスポートします。エージェントを起動する前に OpenTelemetry SDK を構成してください。
-
-### OTLP エクスポートのセットアップ
-
-トレースを有効にし、スパンを OpenTelemetry Collector にエクスポートするには、OpenTelemetry SDK を構成してグローバルに登録します。
-
-```kotlin
---8<-- "examples/kotlin/snippets/observability/SetupExample.kt:full_example"
-```
+    `telemetry.New` に `telemetry.WithOtelToCloud(true)` を渡してください。このオプションは Google Cloud へのメトリクスエクスポートも有効にし、Google Cloud の認証情報とプロジェクト ID が必要です。完全な例については [Cloud Trace](/ja/integrations/cloud-trace/#use-telemetry-modules) を参照してください。
