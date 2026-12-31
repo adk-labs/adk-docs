@@ -54,6 +54,7 @@ ADK Python v2.13.0 以降では、プラグインに次の機能が追加され�
 - **Human-in-the-Loop（HITL）トレース:** 認証情報リクエスト、確認プロンプト、およびユーザー入力リクエスト専用のイベントタイプを提供します。
 - **エージェントワークフローのトレース（ADK 2.0）:** 実行グラフを再構築するための `attributes.adk` エンベロープとともに、エージェント転送、状態チェックポイント、イベント圧縮、および長時間実行ツールの一時停止/再開をキャプチャします。
 - **クエリ可能なイベントビュー:** JSON ペイロードデータを unnest してダウンストリーム分析を簡素化する、イベントタイプごとのフラットな BigQuery ビュー（例: `v_llm_request`、`v_tool_completed`）を自動的に作成します。
+- **コーディングエージェントの分析（コンパニオン）:** 別個の [BigQuery Agent Analytics Plugins](https://github.com/GoogleCloudPlatform/BigQuery-Agent-Analytics-Plugins) を使用して、開発者のコーディングアシスタントセッション（Claude Code）を本番環境の ADK エージェントと同じ BigQuery テーブルにストリーミングします（[コーディングアシスタントのトレース](#coding-assistant-tracing-claude-code) を参照）。
 
 ### キャプチャされたイベントの概要
 
@@ -3309,6 +3310,36 @@ Python プラグインは fork を認識します。gRPC C-core ライブラリ�
 
 BigQuery Agent Analytics SDK には、エージェントのパフォーマンスデータをクエリして視覚化する方法を示す [サンプルの Jupyter ノートブック](https://github.com/GoogleCloudPlatform/BigQuery-Agent-Analytics-SDK/blob/main/examples/dashboard_v2.ipynb) が含まれています。これを起点として、BigQuery Agent Analytics データセットに合わせて調整された独自のカスタムダッシュボードを構築してください。[Colab Data Apps](https://docs.cloud.google.com/bigquery/docs/colab-data-apps) を使用して、ノートブックをインタラクティブなダッシュボードとして公開することもできます。
 
+## コーディングアシスタントのトレース（Claude Code） {#coding-assistant-tracing-claude-code}
+
+同じ `agent_events` テーブルで ADK エージェントと並べてコーディングアシスタントのワークフローをトレースし、開発者セッションを分析するには、Claude Code 用のコンパニオン [BigQuery Agent Analytics Plugins](https://github.com/GoogleCloudPlatform/BigQuery-Agent-Analytics-Plugins) を使用します。
+
+- **`bigquery-agent-analytics-mod`**（アーリーアクセス。サポートされている Claude Code のバージョンはプラグインリポジトリを参照してください）: セッション、ターン、モデルリクエスト（トークン数とレイテンシを含む）、およびツール呼び出しを記録し、ネットワークアップロードを待たずにインタラクティブなレイテンシを最小限に抑えるため、バックグラウンドバッチで BigQuery に書き込みます。
+- **`bigquery-agent-analytics-tracing`**: Python トレースパッケージを呼び出し、イベントを BigQuery にストリーミングするフックスクリプトです。
+
+!!! note "データプライバシーとサポート状況"
+
+    コーディングアシスタントのセッションには、ソースコード、ファイルの内容、コマンド出力、認証情報、および開発者の身元情報が含まれる可能性があります。トレースを有効にする前にプラグインリポジトリでリダクション（墨消し）とフィルタリングのオプションを確認し、それに応じて BigQuery データセットへのアクセスを制限してください。これらのコンパニオンプラグインは別のリポジトリでメンテナンスされており、Google の公式サポート対象製品ではありません。
+
+!!! warning "テーブルごとに 1 つのトレーサーのみを実行"
+
+    特定のテーブルに対しては、`bigquery-agent-analytics-mod` または `bigquery-agent-analytics-tracing` のどちらか一方のみをインストールしてください。これら 2 つのプラグインは同じイベントを書き込むため、両方を有効にするとすべてのイベントが二重に書き込まれます。
+
+`bigquery-agent-analytics-mod` でイベントをトレースする前に、次の点を確認してください。
+
+1. Google Cloud のアプリケーションのデフォルト認証情報（ADC）が構成されていること（`gcloud auth application-default login`）。
+2. 対象の BigQuery データセットがすでに存在し、既存の `agent_events` テーブルがある場合は `event_id STRING` カラムが含まれていること（たとえば、プラグインリポジトリの `setup.sh` を 1 回実行します）。
+
+`bqaa-tracing` マーケットプレイスから mod をインストールした後、`/reload-plugins` を実行するか新しい Claude Code セッションを開始してください。まだデータセットを作成していない場合や `event_id` を追加していない場合は、インストール後に `/bqaa-mod-setup` を実行すると、リポジトリをクローンせずにすぐ実行できる `setup.sh` コマンドが出力されます。
+
+```bash
+claude plugin marketplace add GoogleCloudPlatform/BigQuery-Agent-Analytics-Plugins
+claude plugin install bigquery-agent-analytics-mod@bqaa-tracing \
+  --config project=my-gcp-project --config dataset=agent_analytics
+```
+
+設定オプション、リダクション設定、およびステップバイステップのセットアップについては、[クイックスタート](https://github.com/GoogleCloudPlatform/BigQuery-Agent-Analytics-Plugins/blob/main/plugins/claude_code_mod/QUICKSTART.md) と [BigQuery-Agent-Analytics-Plugins リポジトリ](https://github.com/GoogleCloudPlatform/BigQuery-Agent-Analytics-Plugins) を参照してください。
+
 ## フィードバック
 
 BigQuery Agent Analytics に関するフィードバックを歓迎します。質問、提案、問題が
@@ -3318,6 +3349,7 @@ BigQuery Agent Analytics に関するフィードバックを歓迎します。�
 
 - [Python プラグインのソース](https://github.com/google/adk-python/blob/main/src/google/adk/plugins/bigquery_agent_analytics_plugin.py)
 - [Go プラグインのソース](https://github.com/google/adk-go/tree/main/plugin/agentanalytics)
+- [Claude Code トレースプラグインとマーケットプレイス](https://github.com/GoogleCloudPlatform/BigQuery-Agent-Analytics-Plugins)
 - [BigQuery Storage Write API](https://cloud.google.com/bigquery/docs/write-api)
 - [Introduction to Object Tables](https://docs.cloud.google.com/bigquery/docs/object-table-introduction)
 - [BigQuery Agent Analytics SDK の例](https://github.com/GoogleCloudPlatform/BigQuery-Agent-Analytics-SDK/tree/main/examples)

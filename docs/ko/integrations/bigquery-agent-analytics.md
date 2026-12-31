@@ -54,6 +54,7 @@ ADK Python v2.13.0 이상에서는 플러그인에 다음 기능이 추가되었
 - **Human-in-the-Loop(HITL) 추적:** 자격 증명 요청, 도구 실행 승인 프롬프트 및 사용자 입력 요청을 위한 전용 이벤트 유형을 제공합니다.
 - **에이전트 워크플로 추적(ADK 2.0):** 실행 그래프를 재구성하기 위한 `attributes.adk` 엔벨로프와 함께 에이전트 전송, 상태 체크포인트, 이벤트 압축 및 장기 실행 도구 일시중지/재개를 캡처합니다.
 - **쿼리 가능한 이벤트 뷰:** JSON 페이로드 데이터를 unnest하여 다운스트림 분석을 간소화하는 평면화된 이벤트 유형별 BigQuery 뷰(예: `v_llm_request`, `v_tool_completed`)를 자동으로 생성합니다.
+- **코딩 에이전트 분석(컴패니언):** 별도의 [BigQuery Agent Analytics Plugins](https://github.com/GoogleCloudPlatform/BigQuery-Agent-Analytics-Plugins)를 사용하여 개발자 코딩 어시스턴트 세션(Claude Code)을 프로덕션 ADK 에이전트와 동일한 BigQuery 테이블로 스트리밍합니다([코딩 어시스턴트 추적](#coding-assistant-tracing-claude-code) 참고).
 
 ### 캡처된 이벤트 요약
 
@@ -3294,6 +3295,36 @@ Python 플러그인은 fork를 인식합니다. gRPC C-core 라이브러리를 �
 
 BigQuery Agent Analytics SDK에는 에이전트의 성능 데이터를 쿼리하고 시각화하는 방법을 보여주는 [예제 Jupyter 노트북](https://github.com/GoogleCloudPlatform/BigQuery-Agent-Analytics-SDK/blob/main/examples/dashboard_v2.ipynb)이 포함되어 있습니다. 이를 시작점으로 삼아 BigQuery Agent Analytics 데이터 세트에 맞춘 커스텀 대시보드를 구축하세요. [Colab Data Apps](https://docs.cloud.google.com/bigquery/docs/colab-data-apps)를 사용하여 노트북을 대화형 대시보드로 게시할 수도 있습니다.
 
+## 코딩 어시스턴트 추적(Claude Code) {#coding-assistant-tracing-claude-code}
+
+동일한 `agent_events` 테이블에서 ADK 에이전트와 함께 코딩 어시스턴트 워크플로를 추적하고 개발자 세션을 분석하려면 Claude Code용 컴패니언 [BigQuery Agent Analytics Plugins](https://github.com/GoogleCloudPlatform/BigQuery-Agent-Analytics-Plugins)를 사용하세요:
+
+- **`bigquery-agent-analytics-mod`**(얼리 액세스; 지원되는 Claude Code 버전은 플러그인 저장소 참고): 세션, 턴(turn), 모델 요청(토큰 수 및 지연 시간 포함), 도구 호출을 기록하며, 네트워크 업로드를 기다리지 않고 대화형 지연 시간을 최소화하기 위해 백그라운드 배치로 BigQuery에 씁니다.
+- **`bigquery-agent-analytics-tracing`**: Python 트레이싱 패키지를 호출하여 이벤트를 BigQuery로 스트리밍하는 훅(hook) 스크립트입니다.
+
+!!! note "데이터 개인정보 보호 및 지원 상태"
+
+    코딩 어시스턴트 세션에는 소스 코드, 파일 내용, 명령 출력, 자격 증명 및 개발자 신원 정보가 포함될 수 있습니다. 추적을 활성화하기 전에 플러그인 저장소에서 마스킹(redaction) 및 필터링 옵션을 검토하고, BigQuery 데이터 세트에 대한 액세스를 적절히 제한하세요. 이 컴패니언 플러그인들은 별도의 저장소에서 유지 관리되며 공식적으로 지원되는 Google 제품이 아닙니다.
+
+!!! warning "테이블당 하나의 트레이서만 실행"
+
+    특정 테이블에 대해 `bigquery-agent-analytics-mod`와 `bigquery-agent-analytics-tracing` 중 하나만 설치하세요. 두 플러그인은 동일한 이벤트를 기록하므로 둘 다 활성화하면 모든 이벤트가 두 번 기록됩니다.
+
+`bigquery-agent-analytics-mod`로 이벤트를 추적하기 전에 다음 사항을 확인하세요:
+
+1. Google Cloud 애플리케이션 기본 사용자 인증 정보(ADC)가 구성되어 있는지 확인합니다(`gcloud auth application-default login`).
+2. 대상 BigQuery 데이터 세트가 이미 존재하며, 기존 `agent_events` 테이블이 있는 경우 `event_id STRING` 컬럼을 포함하고 있는지 확인합니다(예: 플러그인 저장소의 `setup.sh`를 한 번 실행).
+
+`bqaa-tracing` 마켓플레이스에서 모드를 설치한 다음 `/reload-plugins`를 실행하거나 새 Claude Code 세션을 시작하세요. 아직 데이터 세트를 생성하지 않았거나 `event_id`를 추가하지 않은 경우, 설치 후 `/bqaa-mod-setup`을 실행하면 저장소를 복제하지 않고도 바로 실행할 수 있는 `setup.sh` 명령을 출력할 수 있습니다:
+
+```bash
+claude plugin marketplace add GoogleCloudPlatform/BigQuery-Agent-Analytics-Plugins
+claude plugin install bigquery-agent-analytics-mod@bqaa-tracing \
+  --config project=my-gcp-project --config dataset=agent_analytics
+```
+
+구성 옵션, 마스킹(redaction) 설정 및 단계별 설정 방법은 [빠른 시작](https://github.com/GoogleCloudPlatform/BigQuery-Agent-Analytics-Plugins/blob/main/plugins/claude_code_mod/QUICKSTART.md)과 [BigQuery-Agent-Analytics-Plugins 저장소](https://github.com/GoogleCloudPlatform/BigQuery-Agent-Analytics-Plugins)를 참고하세요.
+
 ## 피드백
 
 BigQuery Agent Analytics에 대한 여러분의 피드백을 환영합니다. 질문이나 제안 사항이 있거나 문제를 발견한 경우 [bqaa-feedback@google.com](mailto:bqaa-feedback@google.com)으로 팀에 문의해 주세요.
@@ -3302,6 +3333,7 @@ BigQuery Agent Analytics에 대한 여러분의 피드백을 환영합니다. �
 
 - [Python 플러그인 소스](https://github.com/google/adk-python/blob/main/src/google/adk/plugins/bigquery_agent_analytics_plugin.py)
 - [Go 플러그인 소스](https://github.com/google/adk-go/tree/main/plugin/agentanalytics)
+- [Claude Code 트레이싱 플러그인 및 마켓플레이스](https://github.com/GoogleCloudPlatform/BigQuery-Agent-Analytics-Plugins)
 - [BigQuery Storage Write API](https://cloud.google.com/bigquery/docs/write-api)
 - [객체 테이블 소개](https://docs.cloud.google.com/bigquery/docs/object-table-introduction)
 - [BigQuery Agent Analytics SDK 예제](https://github.com/GoogleCloudPlatform/BigQuery-Agent-Analytics-SDK/tree/main/examples)
